@@ -1706,6 +1706,9 @@ export const sw: Strings = {
   oppApplyOfficial: "Omba kwenye tovuti rasmi",
   oppApplyOfficialNote:
     "Unaomba kwenye tovuti ya mtangazaji mwenyewe. Hakuna kinachotumwa kupitia programu hii.",
+  oppOfficialSearch: "Tovuti rasmi haina ukurasa wa tangazo hili pekee. Tafuta kwenye orodha yake:",
+  oppCopy: "Nakili",
+  oppCopied: "Imenakiliwa",
   oppPublicFeeUnknown:
     "Ada yoyote huwekwa na mtangazaji. Soma tangazo rasmi kabla ya kulipa chochote.",
   oppTenderTitle: "Maelezo ya zabuni",

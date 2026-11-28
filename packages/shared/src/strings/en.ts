@@ -1674,6 +1674,9 @@ export const en = {
   oppPublicFrom: (source: string) => `Public listing from ${source}`,
   oppApplyOfficial: "Apply on the official site",
   oppApplyOfficialNote: "You apply on the advertiser's own site. Nothing is sent through this app.",
+  oppOfficialSearch: "The official site has no page for this one notice. Search its list for:",
+  oppCopy: "Copy",
+  oppCopied: "Copied",
   oppPublicFeeUnknown:
     "Any fee is set by the advertiser. Read the official notice before you pay anything.",
   oppTenderTitle: "Tender details",

@@ -7,6 +7,8 @@ export type Listing = {
   summary?: string;
   details: Record<string, unknown>;
   original_url: string;
+  /** What to search for on the source's list when it has no page for this one notice. */
+  search_hint?: string;
   language: "en" | "sw";
   opens_on?: string;
   closing_on?: string;
@@ -109,6 +111,7 @@ export function readNest(answer: unknown): {
         procuring_entity: row.procuringEntityUuid,
       },
       original_url: NEST_PAGE,
+      search_hint: clean(row.entityNumber) ?? title,
       language: "en",
       opens_on: datePart(row.invitationDate),
       closing_on: datePart(row.submissionOrOpeningDate),
@@ -168,6 +171,7 @@ export function readAjira(answer: unknown): Listing[] {
         employer,
         details: { posts: row.noOfPost },
         original_url: AJIRA_PAGE,
+        search_hint: title,
         language: "sw" as const,
         opens_on: datePart(row.openDate),
         closing_on: datePart(row.closeDate),
@@ -203,6 +207,7 @@ export function readCrdb(answer: unknown): Listing[] {
         summary: [unit, clean(row.location)].filter(Boolean).join(", ") || undefined,
         details: { location: clean(row.location) },
         original_url: CRDB_PAGE,
+        search_hint: title,
         language: "en" as const,
         opens_on: datePart(row.creationDate),
         closing_on: datePart(row.deadline),
@@ -239,7 +244,6 @@ export function guessSector(text: string): string | undefined {
 
 export const AJIRA_ADVERTS_URL =
   "https://www.ajira.go.tz/api/v1/archive?page=1&limit=20&category=vacancies";
-export const AJIRA_ADVERTS_PAGE = "https://www.ajira.go.tz/archive?type=vacancies";
 export const ajiraAdvertPdf = (token: string) =>
   `https://www.ajira.go.tz/api/v1/vacancies/attachment/token/${token}/download`;
 
@@ -361,7 +365,7 @@ export function readAdvertPosts(answer: unknown, advert: Advert): Listing[] {
         employer,
         summary,
         details: { posts: p.number_of_posts ?? undefined, advert: advert.title },
-        original_url: AJIRA_ADVERTS_PAGE,
+        original_url: ajiraAdvertPdf(advert.token),
         language: p.language === "en" ? "en" : "sw",
         opens_on: advert.published_on,
         closing_on: datePart(p.closing_date ?? undefined),

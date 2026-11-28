@@ -16,6 +16,7 @@ import ChevronLeft from "lucide-react-native/icons/chevron-left";
 import ChevronRight from "lucide-react-native/icons/chevron-right";
 import CircleDollarSign from "lucide-react-native/icons/circle-dollar-sign";
 import Clock from "lucide-react-native/icons/clock";
+import Copy from "lucide-react-native/icons/copy";
 import Lock from "lucide-react-native/icons/lock";
 import MapPin from "lucide-react-native/icons/map-pin";
 import Plus from "lucide-react-native/icons/plus";
@@ -28,6 +29,7 @@ import type { JobAlertsApi } from "../lib/job-alerts";
 import { useLanguage } from "../lib/language";
 import { useSavedPosts } from "../lib/saved-posts";
 import { reasonText } from "../lib/scan";
+import { copyText } from "../lib/clipboard";
 import { useAct } from "./look";
 import {
   OPPORTUNITY_PAGE,
@@ -1081,7 +1083,40 @@ function TenderSection({
 
 /** S17: one post. Closed and expired posts are read-only; hidden or reported ones come back empty (O02). */
 /** O21: a public listing is applied for on the advertiser's site; nothing comes back through the app. */
-function OfficialApply({ url }: { url: string | null }) {
+function OfficialSearch({ text }: { text: string }) {
+  const { t } = useLanguage();
+  const palette = usePalette();
+  const [copied, setCopied] = useState(false);
+  return (
+    <View className="gap-1.5 rounded-xl bg-surface-2 px-3 py-2.5">
+      <Text className="font-figtree text-[13px] leading-5 text-ink-2">{t.oppOfficialSearch}</Text>
+      <View className="flex-row items-center gap-3">
+        <Text selectable className="flex-1 font-figtree-semibold text-[14px] leading-5 text-ink">
+          {text}
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={copied ? t.oppCopied : t.oppCopy}
+          onPress={() => {
+            void copyText(text).then(() => setCopied(true));
+          }}
+          className="flex-row items-center gap-1.5 rounded-lg px-2 py-1.5"
+        >
+          {copied ? (
+            <Check size={16} color={palette.navy} />
+          ) : (
+            <Copy size={16} color={palette.navy} />
+          )}
+          <Text className="font-figtree-semibold text-[13px] text-navy">
+            {copied ? t.oppCopied : t.oppCopy}
+          </Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
+function OfficialApply({ url, search }: { url: string | null; search: string | null }) {
   const { t } = useLanguage();
   const act = useAct();
   return (
@@ -1097,6 +1132,7 @@ function OfficialApply({ url }: { url: string | null }) {
       <Text className="font-figtree text-[13px] leading-5 text-ink-2">
         {t.oppApplyOfficialNote}
       </Text>
+      {search ? <OfficialSearch text={search} /> : null}
     </View>
   );
 }
@@ -1140,7 +1176,7 @@ export function OpportunityDetailScreen({
   const role = roleLine(t, post);
   const action = post.publicSource ? (
     post.readOnly ? null : (
-      <OfficialApply url={post.officialUrl ?? null} />
+      <OfficialApply url={post.officialUrl ?? null} search={post.officialSearch ?? null} />
     )
   ) : !post.isMine && !post.readOnly && respond ? (
     respond(post)

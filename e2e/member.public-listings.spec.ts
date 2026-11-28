@@ -10,7 +10,7 @@ import {
 const inDays = (days: number) =>
   new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
 
-test("a Member finds an approved public listing and is sent to its official site (O21)", async ({
+test("a Member finds an approved public listing and is sent to its official site (O21, O23)", async ({
   page,
 }) => {
   const stamp = Date.now();
@@ -20,6 +20,7 @@ test("a Member finds an approved public listing and is sent to its official site
     title,
     employer: "IKUNGI DISTRICT COUNCIL",
     original_url: "https://nest.go.tz/tenders/published-tenders",
+    search_hint: `LGA/134/2026/W/${stamp}`,
     language: "en",
     closing_on: inDays(14),
     fee_note: "Fees or bid security may apply. See the official notice.",
@@ -43,6 +44,10 @@ test("a Member finds an approved public listing and is sent to its official site
     page.getByText("Fees or bid security may apply. See the official notice.").first(),
   ).toBeVisible();
   await expect(page.getByRole("button", { name: /Send application|Send interest/ })).toHaveCount(0);
+  await expect(
+    page.getByText("The official site has no page for this one notice. Search its list for:"),
+  ).toBeVisible();
+  await expect(page.getByText(`LGA/134/2026/W/${stamp}`, { exact: true })).toBeVisible();
   if (process.env.SCREENSHOT_DIR)
     await page.screenshot({
       path: `${process.env.SCREENSHOT_DIR}/o21-public-listing.png`,

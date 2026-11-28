@@ -115,6 +115,7 @@ async function readAjiraAdvertsAll(): Promise<Read> {
     const ids = (known?.ids ?? []) as string[];
     if (ids.length > 0) {
       seen.push(...ids);
+      await sql`select private.set_public_listing_url('ajira_adverts', ${advert.id + "#"}, ${ajiraAdvertPdf(advert.token)})`;
       continue;
     }
     if (read >= MAX_ADVERTS_PER_RUN) continue;

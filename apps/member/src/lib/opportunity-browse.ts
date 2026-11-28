@@ -57,6 +57,7 @@ export type OpportunityDetail = OpportunityCard & {
   readOnly: boolean;
   /** O21: a public listing's notice; only verified members get the link. */
   officialUrl?: string | null;
+  officialSearch?: string | null;
   feeNote?: string | null;
 };
 
@@ -213,6 +214,7 @@ export const opportunityBrowseApi: OpportunityBrowseApi = {
         status: string;
         read_only: boolean;
         official_url?: string | null;
+        official_search?: string | null;
         fee_note?: string | null;
       })[]
     )[0];
@@ -223,6 +225,7 @@ export const opportunityBrowseApi: OpportunityBrowseApi = {
       status: row.status,
       readOnly: row.read_only,
       officialUrl: row.official_url ?? null,
+      officialSearch: row.official_search ?? null,
       feeNote: row.fee_note ?? null,
     };
   },

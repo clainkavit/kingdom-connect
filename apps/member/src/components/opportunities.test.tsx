@@ -12,6 +12,9 @@ import {
 } from "../lib/opportunity-browse";
 import { OpportunitiesList, OpportunityDetailScreen, SavedOpportunities } from "./opportunities";
 
+const clipboard = vi.hoisted(() => ({ setStringAsync: vi.fn().mockResolvedValue(true) }));
+vi.mock("expo-clipboard", () => clipboard);
+
 const en = stringsFor("en");
 const NOW = new Date("2026-11-10T09:00:00+03:00");
 
@@ -604,6 +607,38 @@ describe("Public listings (O21)", () => {
     expect(screen.queryByText(en.oppNoFeeNoteTender)).toBeNull();
     await press("Apply on the official site");
     expect(open).toHaveBeenCalledWith("https://nest.go.tz/tenders/published-tenders");
+  });
+
+  it("says what to search for on a source with no page for one notice, and copies it", async () => {
+    clipboard.setStringAsync.mockResolvedValue(true);
+    await show(
+      <OpportunityDetailScreen
+        api={fakeApi({
+          detail: vi
+            .fn()
+            .mockResolvedValue(
+              listing({ type: "job", officialSearch: "FA/2026/2027/13/TR112/G/03" }),
+            ),
+        })}
+        id="o1"
+      />,
+    );
+    expect(screen.getByText(en.oppOfficialSearch)).toBeTruthy();
+    expect(screen.getByText("FA/2026/2027/13/TR112/G/03")).toBeTruthy();
+    await press("Copy");
+    expect(clipboard.setStringAsync).toHaveBeenCalledWith("FA/2026/2027/13/TR112/G/03");
+    expect(await screen.findByRole("button", { name: "Copied" })).toBeTruthy();
+  });
+
+  it("says nothing about searching when the link opens the notice itself", async () => {
+    await show(
+      <OpportunityDetailScreen
+        api={fakeApi({ detail: vi.fn().mockResolvedValue(listing({ type: "job" })) })}
+        id="o1"
+      />,
+    );
+    expect(screen.getByText(en.oppApplyOfficialNote)).toBeTruthy();
+    expect(screen.queryByText(en.oppOfficialSearch)).toBeNull();
   });
 
   it("warns that the advertiser sets any fee when the listing names none", async () => {

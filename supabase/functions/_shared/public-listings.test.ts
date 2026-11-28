@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   AJIRA_PAGE,
+  ajiraAdvertPdf,
   councilDistrict,
   CRDB_PAGE,
   guessSector,
@@ -34,6 +35,7 @@ describe("readNest (O19)", () => {
       summary: "Goods, Closed Framework Contracts for Supplies of Goods",
       details: { reference_no: "FA/2026/2027/61162/TR140/015/G/02", type: "FRAMEWORK" },
       original_url: NEST_PAGE,
+      search_hint: "FA/2026/2027/61162/TR140/015/G/02",
       language: "en",
       opens_on: "2026-11-27",
       closing_on: "2026-12-04",
@@ -65,6 +67,7 @@ describe("readAjira (O19)", () => {
       employer: "Halmashauri ya Wilaya ya Siha",
       details: { posts: 4 },
       original_url: AJIRA_PAGE,
+      search_hint: "MWANDISHI MWENDESHA OFISI DARAJA LA II (OFFICE MANAGEMENT SECRETARY GRADE II)",
       language: "sw",
       closing_on: "2026-12-10",
       district: "Siha",
@@ -89,6 +92,7 @@ describe("readCrdb (O19)", () => {
       employer: "CRDB Bank",
       summary: "DEPARTMENT OF ICT, Tanzania Head Office",
       original_url: CRDB_PAGE,
+      search_hint: "MANAGER INTEGRATION SERVICES",
       closing_on: "2026-12-06",
       sector: "ICT",
     });
@@ -165,6 +169,7 @@ describe("readAdvertPosts (O19)", () => {
       title: "Mwandishi Mwendesha Ofisi Daraja la II",
       employer: "Halmashauri ya Wilaya ya Siha",
       details: { posts: 4 },
+      original_url: ajiraAdvertPdf("t"),
       language: "sw",
       opens_on: "2026-11-27",
       closing_on: "2026-12-10",
@@ -173,6 +178,7 @@ describe("readAdvertPosts (O19)", () => {
       sector: "Professional services",
       translated_title: "Office Management Secretary Grade II",
     });
+    expect(listings[0]!.search_hint).toBeUndefined();
     expect(listings[1]).toMatchObject({
       external_id: "0109dc0b-6421-4de6-9f9d-7047ecd7c9cb#2",
       sector: "Transport and logistics",

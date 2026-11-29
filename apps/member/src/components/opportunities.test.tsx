@@ -2,6 +2,7 @@ import "../test-router";
 import { COMPUTER, PHONE, setWidth } from "../test-width";
 import { stringsFor } from "@kingdom-connect/shared";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { Linking } from "react-native";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   OPPORTUNITY_PAGE,
@@ -10,6 +11,9 @@ import {
   type OpportunityDetail,
 } from "../lib/opportunity-browse";
 import { OpportunitiesList, OpportunityDetailScreen, SavedOpportunities } from "./opportunities";
+
+const clipboard = vi.hoisted(() => ({ setStringAsync: vi.fn().mockResolvedValue(true) }));
+vi.mock("expo-clipboard", () => clipboard);
 
 const en = stringsFor("en");
 const NOW = new Date("2026-11-10T09:00:00+03:00");
@@ -287,6 +291,17 @@ describe("OpportunityDetailScreen (S17)", () => {
     expect(bar.previousElementSibling?.textContent).toBe(en.oppNoFeeNote);
   });
 
+  it("says a member's tender may not charge a fee", async () => {
+    await show(
+      <OpportunityDetailScreen
+        api={fakeApi({ detail: vi.fn().mockResolvedValue(detail({ type: "tender" })) })}
+        id="o1"
+      />,
+    );
+    expect(screen.getByText(en.oppNoFeeNoteTender)).toBeTruthy();
+    expect(screen.queryByText(en.oppNoFeeNote)).toBeNull();
+  });
+
   it("says a hidden or reported post is not available", async () => {
     await show(
       <OpportunityDetailScreen
@@ -428,12 +443,12 @@ describe("Saving opportunities (O10)", () => {
 });
 
 describe("Opportunities layout (13 Nov 2026 redesign)", () => {
-  it("on a computer, follows the canvas: title and subtitle, top pills, Scan card and the no-fee line", async () => {
+  it("on a computer, follows the canvas: title and subtitle, top pills and Scan card, with no no-fee line", async () => {
     await show(<OpportunitiesList api={fakeApi()} />);
     expect(screen.getByRole("heading", { name: en.navOpportunities })).toBeTruthy();
     expect(screen.getByText(en.oppSubtitle)).toBeTruthy();
     expect(screen.getByRole("heading", { name: en.scanTitle })).toBeTruthy();
-    expect(screen.getByText(en.oppNoFeeNote)).toBeTruthy();
+    expect(screen.queryByText(en.oppNoFeeNote)).toBeNull();
     expect(screen.getByRole("link", { name: en.respMineTitle })).toBeTruthy();
     expect(screen.getByRole("link", { name: en.myPostsTitle })).toBeTruthy();
     expect(screen.getByRole("link", { name: en.savedCount(0) })).toBeTruthy();
@@ -471,7 +486,7 @@ describe("Opportunities layout (13 Nov 2026 redesign)", () => {
     expect(screen.getByRole("link", { name: en.respMineTitle })).toBeTruthy();
     expect(screen.queryByRole("heading", { name: en.oppStaySafe })).toBeNull();
     expect(screen.getByRole("link", { name: en.myPostsTitle })).toBeTruthy();
-    expect(screen.getByText(en.oppNoFeeNote)).toBeTruthy();
+    expect(screen.queryByText(en.oppNoFeeNote)).toBeNull();
   });
 });
 
@@ -540,5 +555,127 @@ describe("Post an opportunity button (O14)", () => {
     expect(screen.getByRole("link", { name: "Scan now" }).getAttribute("href")).toBe(
       "/opportunities/scan",
     );
+  });
+});
+
+describe("Public listings (O21)", () => {
+  const listing = (over: Partial<OpportunityDetail> = {}) =>
+    detail({
+      type: "tender",
+      title: "Constructions of Ikungi bus stand",
+      posterId: null,
+      posterName: "NeST",
+      publicSource: "NeST",
+      officialUrl: "https://nest.go.tz/tenders/published-tenders",
+      feeNote: "Fees or bid security may apply. See the official notice.",
+      ...over,
+    });
+
+  it("names the source on the list card, with no Level 2 lock on a public tender", async () => {
+    await show(
+      <OpportunitiesList
+        api={fakeApi({
+          list: vi
+            .fn()
+            .mockResolvedValue([
+              card({ type: "tender", posterName: "NeST", publicSource: "NeST" }),
+            ]),
+        })}
+      />,
+    );
+    expect(screen.getByText(/Public listing from NeST/)).toBeTruthy();
+    expect(screen.queryByText(en.oppVerifyToRespond)).toBeNull();
+  });
+
+  it("sends the member to the official site instead of responding, with the fee note", async () => {
+    const open = vi.spyOn(Linking, "openURL").mockResolvedValue(undefined);
+    const respond = vi.fn(() => <></>);
+    await show(
+      <OpportunityDetailScreen
+        api={fakeApi({ detail: vi.fn().mockResolvedValue(listing({ type: "job" })) })}
+        id="o1"
+        respond={respond}
+      />,
+    );
+    expect(screen.getByText("Public listing from NeST")).toBeTruthy();
+    expect(respond).not.toHaveBeenCalled();
+    expect(screen.getByText(en.oppApplyOfficialNote)).toBeTruthy();
+    expect(
+      screen.getByText("Fees or bid security may apply. See the official notice."),
+    ).toBeTruthy();
+    expect(screen.queryByText(en.oppNoFeeNote)).toBeNull();
+    expect(screen.queryByText(en.oppNoFeeNoteTender)).toBeNull();
+    await press("Apply on the official site");
+    expect(open).toHaveBeenCalledWith("https://nest.go.tz/tenders/published-tenders");
+  });
+
+  it("says what to search for on a source with no page for one notice, and copies it", async () => {
+    clipboard.setStringAsync.mockResolvedValue(true);
+    await show(
+      <OpportunityDetailScreen
+        api={fakeApi({
+          detail: vi
+            .fn()
+            .mockResolvedValue(
+              listing({ type: "job", officialSearch: "FA/2026/2027/13/TR112/G/03" }),
+            ),
+        })}
+        id="o1"
+      />,
+    );
+    expect(screen.getByText(en.oppOfficialSearch)).toBeTruthy();
+    expect(screen.getByText("FA/2026/2027/13/TR112/G/03")).toBeTruthy();
+    await press("Copy");
+    expect(clipboard.setStringAsync).toHaveBeenCalledWith("FA/2026/2027/13/TR112/G/03");
+    expect(await screen.findByRole("button", { name: "Copied" })).toBeTruthy();
+  });
+
+  it("says nothing about searching when the link opens the notice itself", async () => {
+    await show(
+      <OpportunityDetailScreen
+        api={fakeApi({ detail: vi.fn().mockResolvedValue(listing({ type: "job" })) })}
+        id="o1"
+      />,
+    );
+    expect(screen.getByText(en.oppApplyOfficialNote)).toBeTruthy();
+    expect(screen.queryByText(en.oppOfficialSearch)).toBeNull();
+  });
+
+  it("warns that the advertiser sets any fee when the listing names none", async () => {
+    await show(
+      <OpportunityDetailScreen
+        api={fakeApi({
+          detail: vi.fn().mockResolvedValue(listing({ type: "job", feeNote: null })),
+        })}
+        id="o1"
+      />,
+    );
+    expect(screen.getByText(en.oppPublicFeeUnknown)).toBeTruthy();
+  });
+
+  it("on a phone, keeps the official link in the bar at the bottom", async () => {
+    setWidth(PHONE);
+    await show(
+      <OpportunityDetailScreen
+        api={fakeApi({ detail: vi.fn().mockResolvedValue(listing({ type: "job" })) })}
+        id="o1"
+      />,
+    );
+    const bar = screen
+      .getByRole("button", { name: "Apply on the official site" })
+      .closest("[style*=sticky]");
+    expect(bar).toBeTruthy();
+  });
+
+  it("offers no link once the listing has closed", async () => {
+    await show(
+      <OpportunityDetailScreen
+        api={fakeApi({
+          detail: vi.fn().mockResolvedValue(listing({ type: "job", readOnly: true })),
+        })}
+        id="o1"
+      />,
+    );
+    expect(screen.queryByRole("button", { name: "Apply on the official site" })).toBeNull();
   });
 });

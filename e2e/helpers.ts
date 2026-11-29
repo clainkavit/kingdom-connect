@@ -390,9 +390,14 @@ export async function reportStatus(reportId: string) {
   return row!.status as string;
 }
 
-export async function addAuditEntry(action: string, before: object, after: object) {
+export async function addAuditEntry(
+  action: string,
+  before: object,
+  after: object,
+  targetType = "e2e",
+) {
   await db`insert into private.audit_log (action, target_type, before, after)
-    values (${action}, 'e2e', ${db.json(before as never)}, ${db.json(after as never)})`;
+    values (${action}, ${targetType}, ${db.json(before as never)}, ${db.json(after as never)})`;
 }
 
 export async function requestConnection(from: string, to: string, note: string) {
@@ -678,5 +683,40 @@ export async function answerPick(opportunityId: string, memberId: string, yes: b
 export async function pickRequestStatus(opportunityId: string) {
   const [row] =
     await db`select status from public.pick_requests where opportunity_id = ${opportunityId}`;
+  return row?.status as string | undefined;
+}
+
+/** A listing waiting in the public listings queue, as the daily import saves it (O19). */
+export async function addPublicListing(source: string, listing: Record<string, unknown>) {
+  const [row] =
+    await db`select private.save_public_listing(${source}, ${db.json(listing as never)}) as id`;
+  return row!.id as string;
+}
+
+/** Approves a waiting public listing as the staff member with this email, as the review queue does (O20). */
+export async function approvePublicListing(
+  id: string,
+  staffEmail: string,
+  region: string,
+  sector: string,
+) {
+  return db.begin(async (sql) => {
+    const [staff] = await sql`select id from auth.users where email = ${staffEmail}`;
+    await sql`select set_config('request.jwt.claims', ${JSON.stringify({
+      sub: staff!.id,
+      role: "authenticated",
+      otp_verified: true,
+    })}, true)`;
+    await sql`set local role authenticated`;
+    const [row] = await sql`
+      select result, opportunity_id from public.approve_public_listing(${id},
+        (select id from public.regions where name_en = ${region}), null, false,
+        (select id from public.sectors where name_en = ${sector}))`;
+    return row as unknown as { result: string; opportunity_id: string | null };
+  });
+}
+
+export async function publicListingStatus(id: string) {
+  const [row] = await db`select status from public.public_listings where id = ${id}`;
   return row?.status as string | undefined;
 }

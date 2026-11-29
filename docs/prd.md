@@ -115,7 +115,7 @@ Members and administrators get different menus; a member never sees admin items,
 
 **Investor additions (inside Ideas only):** investor filters, Saved ideas, anonymous "Express interest" option. No separate menu item.
 
-**Admin sidebar:** Dashboard · Verification queue (members, businesses, investors) · Moderation queue (opportunities, ideas, training, events, tenders) · Ideas (decided 10 Nov, [#186](https://github.com/clainkavit/kingdom-connect/issues/186)) · Reports · Re-verification · Members and investors · News and featured · Milestone plans · Post as admin · Audit log. Platform settings are on the Super Administrator's pages.
+**Admin sidebar:** Dashboard · Verification queue (members, businesses, investors) · Moderation queue (opportunities, ideas, training, events, tenders) · Public listings (tenders and jobs imported from public sources, and their sources; added 28 Nov, [#376](https://github.com/clainkavit/kingdom-connect/issues/376); trainings and events join it once built, decided 29 Nov, [#384](https://github.com/clainkavit/kingdom-connect/issues/384)) · Ideas (decided 10 Nov, [#186](https://github.com/clainkavit/kingdom-connect/issues/186)) · Reports · Re-verification · Members and investors · News and featured · Milestone plans · Post as admin · Audit log. Platform settings are on the Super Administrator's pages.
 
 **On phones** the menu becomes a bottom tab bar: Home, People, Opportunities, Messages, More for members, shown as icons with their names read out by screen readers; Home, Verify, Moderate, Reports, More for admins. More lists the remaining menu items.
 
@@ -293,6 +293,7 @@ Level 3 businesses and Administrators post opportunities, including tenders. Eve
 - **OPP-6** As an admin, I want to post opportunities and tenders on behalf of the community so that members see them without waiting for a business to post (changed 15 Oct).
 - **OPP-7** As a poster, I want Kingdom Connect to pick the most trusted people for my post so that I get a short list instead of reading every response (decided 14 Nov).
 - **OPP-8** As a member who did work through Kingdom Connect, I want to rate the other side, and be rated, so that good work and fair posters are known (decided 14 Nov).
+- **OPP-9** As a member, I want to see public Tanzanian tenders and jobs alongside members' posts, so that I find them without searching government and company sites one by one (decided 27 Nov, [#373](https://github.com/clainkavit/kingdom-connect/issues/373)).
 
 **Posting form: required fields**
 
@@ -307,7 +308,7 @@ Level 3 businesses and Administrators post opportunities, including tenders. Eve
 | Skills wanted | 1 to 5 tags. Required for Jobs and Collaboration; optional for other types (changed 20 Oct) |
 | Sector | Chosen from a fixed list (changed 20 Oct) |
 | Closing date | Required, maximum 90 days ahead |
-| No-fee declaration | Required tick for Level 3 posters: "No fee will be charged to applicants at any stage". It covers tenders too, so a tender that charges a document fee or bid security cannot be posted in Phase 1 (decided 19 Oct). Not shown for admin posts (changed 15 Oct), but admin posts never ask members for a fee either |
+| No-fee declaration | Required tick for Level 3 posters: "No fee will be charged to applicants at any stage". It covers tenders too, so a tender that charges a document fee or bid security cannot be posted in Phase 1 (decided 19 Oct). Not shown for admin posts (changed 15 Oct), but admin posts never ask members for a fee either. Public listings are the one exception: a public tender may charge a document fee or bid security, which the listing shows (decided 27 Nov, see Public listings below) |
 
 **Types and responses (decided 19 Oct).** Members apply to Jobs and express interest in every other type. Both are stored as a Response. Decided in [Tenders as an Opportunity type: how do they differ?](https://github.com/clainkavit/kingdom-connect/issues/5)
 
@@ -317,6 +318,14 @@ Level 3 businesses and Administrators post opportunities, including tenders. Eve
 | Partnership, Collaboration | Express interest | Profile, short note, optional attachment (PDF, max 5 MB) | Any member |
 | Investment | Express interest | Profile, short note, optional attachment (PDF, max 5 MB) | Any member |
 | Tender | Express interest | Profile, short note, optional attachment such as a company profile (PDF, max 5 MB) | Verified Business (Level 2) and up |
+
+**Public listings (OPP-9, decided 27 Nov, [#373](https://github.com/clainkavit/kingdom-connect/issues/373), built in [#374](https://github.com/clainkavit/kingdom-connect/issues/374), [#376](https://github.com/clainkavit/kingdom-connect/issues/376) and [#375](https://github.com/clainkavit/kingdom-connect/issues/375)).** Public tenders from NeST, government jobs from Ajira, and listings from company careers pages that staff add are read once a day into the admin Public listings queue. No source is asked for permission first; a source that blocks the reader or changes its layout shows as failed to staff. Only the title and a one-line summary are machine-translated (Gemini, free tier); staff can edit the translation. Any Administrator approves or discards a listing, sets its region and district, sector and skills, and may feature it within the featured slot limit. Staff can tick several and approve them at once with their suggested place, sector and translation, a job as Full-time; any still missing a region, sector or closing date stay waiting to be finished one by one. The queue shows 20 a page (decided 28 Nov, [#382](https://github.com/clainkavit/kingdom-connect/issues/382)). Approving publishes it at once as a normal opportunity, so it shows in the list, filters, Scan for Opportunities, Featured and Search, and Search also matches the translated title and summary.
+
+- **Poster.** It shows "Public listing from" and the source (for example "Public listing from NeST"). Members never see it as a member's post or as Kingdom Connect's own. On the server it is stored as a staff post by the Administrator who approved it.
+- **Responding.** There is no Apply or Express interest. The post has an "Apply on the official site" button that opens that exact notice at the source, never the source's general list, and no responses come in (decided 29 Nov, [#384](https://github.com/clainkavit/kingdom-connect/issues/384)). Where a source has no page for a single notice, the button opens the notice's PDF, or the list as a last resort; the server refuses one. Every verified member gets the button, tenders included, because the notice is public and members apply outside the app (decided 28 Nov, [#375](https://github.com/clainkavit/kingdom-connect/issues/375)). Someone who only looks sees the post but is asked to verify first.
+- **Fees.** The no-fee rule does not cover public listings. A public tender shows "Fees or bid security may apply. See the official notice." unless staff type the exact fee. A listing with no fee note tells the member that any fee is set by the advertiser and to read the official notice before paying anything.
+- **Closing.** A listing closes on its closing date, or when the daily read no longer finds it at the source. Listings past their closing date, or gone from their source, leave the staff queue.
+- **Audit.** Each import run (as a routine system entry), each approval or discard, each feature and each change to the sources is written to the audit log.
 
 Partnership and Collaboration keep both names from the Plan but share the same fields and action.
 
@@ -464,6 +473,37 @@ These modules are free to join in Phase 1, and anything members post passes mode
 4. The poster sees a registrant list (names and profiles only, no contact details).
 5. Learning materials open inside the platform; downloads are allowed only if the poster enables them.
 
+**Public trainings and events (decided 29 Nov, [#384](https://github.com/clainkavit/kingdom-connect/issues/384); the collaborator's agreement is still pending).** Growth also shows trainings and events run by others, brought in the same way as public listings (OPP-9, section 10).
+
+- **What counts.**
+  - Trainings and events from Tanzanian bodies, in person or online.
+  - Free online courses open to Tanzanians from anywhere.
+- **How they arrive.**
+  - Read once a day from the sources staff add into the admin Public listings queue, as two more types beside Tender and Job: Training and Event. Staff can also add one by hand.
+  - Approve, bulk approve, pages, sources, translation of the title and summary, featuring and the audit log work as they do for public listings.
+  - All imported text is stripped of HTML and treated as untrusted.
+- **Starting sources.**
+  - Read daily: UNITAR and ITC ILO (free courses only, dated or self-paced), and TanTrade and SIDO (trade fairs and exhibitions, as Events).
+  - Added by hand: a few courses from Skilling Africa with Google, OpenWHO and edX.
+  - Not used: TPSF.
+  - Rechecked later: VETA, COSTECH and TIC.
+- **Poster.** "Public listing from" and the source, as in section 10.
+- **For members.** Instead of Register:
+  - "Register on the official site", which opens that exact training or event at the source.
+  - "Remind me", which puts it in My activity and sends the usual reminders 1 day and 1 hour before.
+  - No in-app registration, seats, waitlist, learning materials or registrant list.
+  - Every verified member gets both buttons. A looker sees the post but is asked to verify first.
+- **Fees.** The free-only rule does not cover them. A fee note shows, as on a public tender. Kingdom Connect takes no payment.
+- **Place.**
+  - An in-person one needs a region (district optional). An online one is marked Online and needs no region.
+  - Without either, it stays waiting when staff approve several at once.
+  - Training gets an Online / In Tanzania filter.
+- **Closing.**
+  - A dated one closes on its date.
+  - Any one closes when the daily read no longer finds it at its source.
+  - Staff may set an end date. A self-paced course with none leaves after 6 months.
+- **Notifications.** None when one is published. Only the reminders a member turns on.
+
 ## 13. Reports, safety and administration
 
 A reported opportunity disappears from members' view the moment it is reported; admins then restore it or act on it, and every admin action is logged. (FR-26–29, FR-35–36, FR-49, UC-32–34)
@@ -599,12 +639,12 @@ On Supabase/Postgres (the stack, decided 20 Oct, see section 15), these rules ar
 | Verification request | Member, level requested, documents, reviewer, reason | Pending, Approved, Rejected |
 | Connection | Requester, receiver, note | Sent, Accepted, Declined, Withdrawn, Expired |
 | Message thread / message | Members, idea link (optional), body, attachments | Active, Reported, Closed |
-| Opportunity | Poster (Level 3 member or admin), type (including Tender), title, location, sector, skills wanted (tags), closing date, no-fee flag, featured flag | Draft, Pending review, Published, Closed, Expired, Hidden, Removed |
+| Opportunity | Poster (Level 3 member, admin, or a public listing's source), type (including Tender), title, location, sector, skills wanted (tags), closing date, no-fee flag, featured flag | Draft, Pending review, Published, Closed, Expired, Hidden, Removed |
 | Response (replaces Application, 19 Oct) | Opportunity, member, kind (Application for Jobs, Interest for other types), CV or attachment, note | New, Shortlisted, Declined, Withdrawn |
 | Idea | Owner, summary fields, details, attachments, visibility | Draft, Pending moderation, Published, Archived, Hidden, Removed |
 | Idea access request | Idea, requester, role, anonymous flag, NDA version, accepted at | Pending, Approved, Declined, NDA accepted, Revoked |
 | Milestone plan | The two members, idea or opportunity, milestones (title, description, target date, status), disclaimer version, accepted at (each side), signed document, admin annotations | Pending, Active, Completed, Lapsed, Withdrawn, Ended |
-| Training / Event | Poster, title, dates, capacity, materials | Draft, Pending review, Published, Closed, Hidden, Removed |
+| Training / Event | Poster (member, admin, or a public listing's source, 29 Nov), title, dates, capacity, materials, online flag, official link and fee note for a public one | Draft, Pending review, Published, Closed, Hidden, Removed |
 | Registration | Member, training or event | Registered, Waitlisted, Cancelled, Attended |
 | News item | Title, body, image, pinned | Draft, Published |
 | Report | Reporter, target, reason, note | Open, Under review, Action taken, No action |
@@ -853,6 +893,11 @@ Year 1 targets come from the Project Plan v1.1; the product measures below show 
 - The actor filter is a list of staff accounts, a member username, or system entries.
 - Idea-detail views are logged when ideas arrive in Release 2.
 
+**Decided on 27 November 2026 (audit log in plain language, R13b, [#370](https://github.com/clainkavit/kingdom-connect/issues/370))**
+- The audit log is a day timeline in plain sentences with names, for example "Champion Joseph made Neema Mushi an investor, by invitation". Action keys, table names and ids appear only under "Technical details".
+- Filters: a person (a staff account, a member username or the system), kinds of change and a date range. Clicking an entry opens a side panel with who, when, the internet address and what changed, old value to new.
+- Routine system jobs (a job stamping its last run time) are hidden by default and stay in the log; "Show routine system jobs" brings them back.
+
 **Decided on 4 November 2026 (member dashboard, R14)**
 - R14 builds Welcome, my connection requests, My activity and quick actions. People you may know (O08), featured and latest opportunities and news arrive with their tickets.
 - In Release 1, My activity lists the connection requests the member sent that are still waiting. Applications, interests, idea requests and registrations join it in Release 2.
@@ -1005,6 +1050,24 @@ Year 1 targets come from the Project Plan v1.1; the product measures below show 
 - Every screen that sets a new password asks for it twice: sign-up (S02), forgot password (S04a), the staff invite set-password page and Staff new password (A20). The two are checked when Save is pressed. If they differ, "The two passwords are not the same." shows under the second box, which turns red, and it clears as soon as either box changes.
 - Every password box, log-in ones included, has an eye button that shows and hides what is typed.
 
+**Decided on 27 November 2026 (public listings, Champion, [#373](https://github.com/clainkavit/kingdom-connect/issues/373) and [#374](https://github.com/clainkavit/kingdom-connect/issues/374); the collaborator's agreement on #373 is still pending)**
+- Public Tanzanian tenders (NeST) and jobs (Ajira), and listings from companies staff add (starting with CRDB Bank), are imported once a day into a staff review queue. No permission is asked of a source first.
+- Approving a listing creates a normal opportunity, so lists, filters, matching, Featured and Search keep working. Any Administrator approves listings and manages the sources.
+- Public listings are an exception to the Phase 1 no-fee rule (19 Oct): a public tender shows a fee note instead.
+- Members apply on the official site; no responses come in through the platform.
+
+**Decided on 28 November 2026 (Champion, [#376](https://github.com/clainkavit/kingdom-connect/issues/376) and [#375](https://github.com/clainkavit/kingdom-connect/issues/375))**
+- A company added by staff is saved switched off and marked "Waiting for a developer"; it cannot be switched on until its reader exists.
+- The staff queue hides listings past their closing date and ones gone from their source. Staff can tick several and discard them at once; each gets its own audit entry.
+- Staff can also approve the ticked listings at once ([#382](https://github.com/clainkavit/kingdom-connect/issues/382)): each uses its own suggestions, jobs as Full-time, and listings still missing a region, sector or closing date are left for one-by-one review. The queue shows 20 a page with a choice of 10 or 50. No action works across pages.
+- Every verified member gets "Apply on the official site", tenders included. The Level 2 rule for responding to tenders does not apply to public listings.
+
+**Decided on 29 November 2026 (public trainings and events, Champion, [#384](https://github.com/clainkavit/kingdom-connect/issues/384); the collaborator's agreement is still pending)**
+- Growth shows public trainings and events from Tanzanian bodies, and free online courses open to Tanzanians from anywhere, imported daily into the Public listings queue for staff review (section 12).
+- Members register on the official site and can ask for reminders; there is no in-app registration for them.
+- They are an exception to the free-only rule for training: a fee note shows instead.
+- Every "official site" button, for public tenders, jobs, trainings and events, opens that exact notice at the source, not the source's general list.
+
 **Open.** Every open question is a ticket on the [wayfinder map](https://github.com/clainkavit/kingdom-connect/issues/1) and is linked where it applies above.
 
 **Outside this spec**
@@ -1055,6 +1118,10 @@ Year 1 targets come from the Project Plan v1.1; the product measures below show 
 | 3 Nov 2026 | Reports: profiles and threads now, KC-year-number references that run on across years, one open report per item with a Block offer, one staff-only screenshot, 10 reports a day | 13, 18 |
 | 3 Nov 2026 | Reports queue: Release 1 actions, cases decided together, repeat rule per member and decision, a message to the member separate from the staff note, X3 warning, pauses until lifted | 13, 14, 18 |
 | 3 Nov 2026 | Audit log: Super Admins only, changed fields with the full record on demand, staff, username or system actor filter | 13, 18 |
+| 27 Nov 2026 | Audit log in plain language: day timeline, filters by person and kind of change, side panel, routine system jobs hidden (#370) | 18 |
+| 27 Nov 2026 | Public listings (OPP-9): public tenders and jobs imported daily for staff review, and the no-fee exception for them (#373, #374) | 10, 16, 18 |
+| 28 Nov 2026 | Public listings: the staff review queue and sources (#376), and what members see, with "Apply on the official site" for every verified member (#375) | 5, 10, 18 |
+| 29 Nov 2026 | Public trainings and events in Growth, imported for staff review, registered on the official site (#384); every official-site button opens the exact notice | 5, 10, 12, 16, 18 |
 | 4 Nov 2026 | Member dashboard: Release 1 widgets, My activity as requests sent, quick actions by level | 7, 18 |
 | 4 Nov 2026 | Admin dashboard: Release 1 counts only, live counts reloaded every 15 minutes | 7, 18 |
 | 4 Nov 2026 | Legal acceptance enforced on the server: no member data until the current terms and privacy notice are accepted | 13, 18 |

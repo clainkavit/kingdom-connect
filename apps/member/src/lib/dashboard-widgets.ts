@@ -1,3 +1,4 @@
+import type { ListingType } from "@kingdom-connect/shared";
 import type { PostKind } from "./opportunity-browse";
 import { supabase } from "./supabase";
 
@@ -15,7 +16,7 @@ export type LatestItem = {
 
 export type FeaturedPost = {
   id: string;
-  type: PostKind;
+  type: ListingType;
   title: string;
   sector: { en: string; sw: string };
   posterName: string;
@@ -35,7 +36,7 @@ export const dashboardWidgetsApi: DashboardWidgetsApi = {
     return (
       data as {
         id: string;
-        type: PostKind;
+        type: ListingType;
         title: string;
         sector_en: string;
         sector_sw: string;

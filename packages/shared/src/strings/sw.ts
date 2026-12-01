@@ -1620,6 +1620,7 @@ export const sw: Strings = {
   typeCollaboration: "Ushirikiano",
   typeInvestment: "Uwekezaji",
   typeTender: "Zabuni",
+  typeScholarship: "Ufadhili wa masomo",
   oppIntro:
     "Kazi, ubia, ushirikiano, uwekezaji na zabuni kutoka kwa wanachama waliothibitishwa na timu ya jukwaa.",
   oppAll: "Zote",
@@ -2623,7 +2624,7 @@ export const sw: Strings = {
   homeCvAttached: "CV imeambatishwa",
   homeNoteAttached: "Ujumbe umeambatishwa",
   plIntro:
-    "Zabuni na kazi zinazosomwa kila asubuhi kutoka vyanzo vya umma. Idhinisha zile zinazofaa kuonyeshwa kwa wanachama. Kila moja ina kiungo cha tangazo rasmi.",
+    "Zabuni, kazi na ufadhili wa masomo vinavyosomwa kila asubuhi kutoka vyanzo vya umma. Idhinisha zile zinazofaa kuonyeshwa kwa wanachama. Kila moja ina kiungo cha tangazo rasmi.",
   plTabWaiting: "Yanayosubiri",
   plTabSources: "Vyanzo",
   plFilterSource: "Chanzo",
@@ -2643,7 +2644,7 @@ export const sw: Strings = {
   plDiscardFailed: "Hatukuweza kuyaondoa. Jaribu tena.",
   plApproveSelected: (n: number) => `Idhinisha yaliyochaguliwa (${n})`,
   plApproveHint:
-    "Kuidhinisha yaliyochaguliwa kunatumia mahali, sekta na tafsiri iliyopendekezwa kwa kila tangazo, bila ujuzi. Kazi zinaidhinishwa kama za muda wote.",
+    "Kuidhinisha yaliyochaguliwa kunatumia mahali, sekta na tafsiri iliyopendekezwa kwa kila tangazo, bila ujuzi. Kazi zinaidhinishwa kama za muda wote. Ufadhili wa masomo huidhinishwa mmoja mmoja kila wakati.",
   plApprovedMany: (approved: number, left: number) =>
     [
       approved === 1
@@ -2652,8 +2653,8 @@ export const sw: Strings = {
       left === 0
         ? ""
         : left === 1
-          ? "Tangazo 1 bado linahitaji mkoa, sekta au tarehe ya kufunga. Limebaki limechaguliwa: lifungue ulikamilishe."
-          : `Matangazo ${left} bado yanahitaji mkoa, sekta au tarehe ya kufunga. Yamebaki yamechaguliwa: fungua kila moja ulikamilishe.`,
+          ? "Tangazo 1 bado linahitaji maelezo, kama mkoa, sekta au tarehe ya kufunga, au ni ufadhili wa masomo. Limebaki limechaguliwa: lifungue ulikamilishe."
+          : `Matangazo ${left} bado yanahitaji maelezo, kama mkoa, sekta au tarehe ya kufunga, au ni ufadhili wa masomo. Yamebaki yamechaguliwa: fungua kila moja ulikamilishe.`,
     ]
       .filter(Boolean)
       .join(" "),
@@ -2718,4 +2719,47 @@ export const sw: Strings = {
   plAddExists: "Kampuni hiyo tayari ni chanzo.",
   plAddFailed: "Hatukuweza kuhifadhi kampuni. Jaribu tena.",
   plSourcesLoadFailed: "Hatukuweza kupakia vyanzo.",
+  plSourceScholarships: "Ufadhili wa masomo",
+  plEligibilityUnclear: "Haijulikani kama Watanzania wanaweza kuomba",
+  plEligibility: "Watanzania wanaweza kuomba?",
+  plEligibilityYes: "Ndiyo, kwa mujibu wa tangazo",
+  plEligibilityUnclearValue: "Haijulikani. Soma tangazo rasmi kabla ya kuidhinisha.",
+  plEligibilityQuote: "Kutoka kwenye tangazo",
+  plProvider: "Mtoaji",
+  plLevel: "Ngazi",
+  levelUndergraduate: "Shahada ya kwanza",
+  levelMasters: "Shahada ya uzamili",
+  levelPhd: "Shahada ya uzamivu",
+  levelShortProgramme: "Programu fupi",
+  levelNonDegree: "Isiyo ya shahada",
+  plFieldOfStudy: "Fani ya masomo",
+  plPlace: "Inafanyika wapi",
+  placeAbroad: "Nje ya nchi",
+  placeOnline: "Mtandaoni",
+  placeTanzania: "Ndani ya Tanzania",
+  plCountry: "Nchi",
+  plPays: "Inalipa nini",
+  plPaysHint: "Kama tangazo linavyosema, kwa mfano: Ufadhili kamili, au USD 500 kwa mwezi.",
+  plWhoCanApply: "Nani anaweza kuomba",
+  plWhoCanApplyHint: "Ngazi, fani, umri na masharti mengine, kutoka kwenye tangazo rasmi.",
+  plRolling: "Inapokelewa wakati wowote, bila tarehe ya mwisho",
+  plNeedScholarshipDetails: "Jaza mtoaji, ngazi, fani ya masomo na nani anaweza kuomba.",
+  plNeedPlaceAbroad: "Chagua mahali inapofanyika, na nchi kama ni nje ya nchi.",
+  plClosingTooFar:
+    "Weka tarehe ya mwisho isiyozidi miezi 12 mbele, au weka alama kwenye Inapokelewa wakati wowote.",
+  plFilteredOutLabel: "Yaliyoondolewa",
+  plFilteredOut: (n: number) =>
+    n === 1
+      ? "Tangazo 1 katika usomaji uliopita, kwa sababu Watanzania hawawezi kuomba"
+      : `Matangazo ${n} katika usomaji uliopita, kwa sababu Watanzania hawawezi kuomba`,
+  plTabAdd: "Ongeza ufadhili",
+  plAddScholarshipIntro:
+    "Kwa tangazo rasmi ulilolipata mwenyewe. Lisome kabla ya kuliongeza: linachapishwa mara moja.",
+  plScholarshipTitle: "Kichwa",
+  plNoticeLink: "Kiungo cha tangazo rasmi",
+  plTanzaniansCanApply: "Watanzania wanaweza kuomba. Nimesoma tangazo rasmi.",
+  plPublishScholarship: "Chapisha ufadhili",
+  plNeedTick: "Weka alama kwamba Watanzania wanaweza kuomba, baada ya kusoma tangazo rasmi.",
+  plNeedLink: "Weka kiungo cha tangazo rasmi. Kinaanza na https://.",
+  plNeedTitle: "Weka kichwa chenye herufi 5 hadi 120.",
 };

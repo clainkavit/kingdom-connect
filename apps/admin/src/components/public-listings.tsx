@@ -5,8 +5,15 @@ import {
   formatDate,
   formatDateTime,
   parseSkills,
+  scholarshipClosingProblem,
+  scholarshipLevels,
+  scholarshipPlaces,
+  tanzaniaDate,
   type Language,
+  type ScholarshipLevel,
+  type ScholarshipPlace,
   type Strings,
+  type TextKey,
 } from "@kingdom-connect/shared";
 import { useEffect, useMemo, useState } from "react";
 import { useLanguage } from "@/lib/language";
@@ -17,6 +24,8 @@ import type {
   ListingSource,
   PublicListing,
   PublicListingsApi,
+  ScholarshipInput,
+  ScholarshipResult,
   SourceKind,
 } from "@/lib/public-listings";
 import { cn } from "@/lib/utils";
@@ -57,6 +66,7 @@ function useLoad<T>(load: () => Promise<T>) {
 function approveProblem(t: Strings, result: ApproveResult): string | null {
   return {
     ok: null,
+    needs_details: t.plNeedScholarshipDetails,
     closing_date: t.plNeedClosing,
     place_and_sector: t.plNeedPlace,
     employment_type: t.plNeedEmployment,
@@ -66,6 +76,414 @@ function approveProblem(t: Strings, result: ApproveResult): string | null {
     not_staff: t.decideFailed,
     failed: t.decideFailed,
   }[result];
+}
+
+const levelText: Record<ScholarshipLevel, TextKey> = {
+  undergraduate: "levelUndergraduate",
+  masters: "levelMasters",
+  phd: "levelPhd",
+  short_programme: "levelShortProgramme",
+  non_degree: "levelNonDegree",
+};
+
+const placeText: Record<ScholarshipPlace, TextKey> = {
+  abroad: "placeAbroad",
+  online: "placeOnline",
+  tanzania: "placeTanzania",
+};
+
+const kindText: Record<SourceKind, TextKey> = {
+  tenders: "plSourceTenders",
+  jobs: "plSourceJobs",
+  scholarships: "plSourceScholarships",
+};
+
+function scholarshipProblem(t: Strings, result: ScholarshipResult): string | null {
+  return {
+    ok: null,
+    scholarship_details: t.plNeedScholarshipDetails,
+    place: t.plNeedPlaceAbroad,
+    closing_date: t.plNeedClosing,
+    closing_too_far: t.plClosingTooFar,
+    eligibility_tick: t.plNeedTick,
+    url: t.plNeedLink,
+    title: t.plNeedTitle,
+    already_decided: t.plAlreadyDecided,
+    not_found: t.plAlreadyDecided,
+    not_scholarship: t.decideFailed,
+    not_staff: t.decideFailed,
+    failed: t.decideFailed,
+  }[result];
+}
+
+/** The closing date the database will refuse, checked before asking it. */
+function closingProblem(t: Strings, form: ScholarshipInput): string | null {
+  const problem = scholarshipClosingProblem(form.closingOn, form.rolling, tanzaniaDate());
+  if (problem === "closing_too_far") return t.plClosingTooFar;
+  if (problem === "closing_date") return t.plNeedClosing;
+  return null;
+}
+
+function useFieldsOfStudy(api: PublicListingsApi, language: Language) {
+  const [fields, setFields] = useState<Option[]>([]);
+  useEffect(() => {
+    api.fieldsOfStudy(language).then(setFields, () => setFields([]));
+  }, [api, language]);
+  return fields;
+}
+
+/** The details a Scholarship / Fellowship needs, for review and for adding one by hand (OPP-10). */
+function ScholarshipFields({
+  form,
+  set,
+  fields,
+  prefix,
+}: {
+  form: ScholarshipInput;
+  set: <K extends keyof ScholarshipInput>(key: K, value: ScholarshipInput[K]) => void;
+  fields: Option[];
+  prefix: string;
+}) {
+  const { t } = useLanguage();
+  return (
+    <>
+      <Field
+        id={`${prefix}-provider`}
+        label={t.plProvider}
+        value={form.provider}
+        onChange={(v) => set("provider", v)}
+      />
+      <div className="grid gap-4 min-[881px]:grid-cols-2">
+        <OptionSelect
+          id={`${prefix}-level`}
+          label={t.plLevel}
+          value={form.level}
+          options={scholarshipLevels.map((k) => ({ value: k, label: t[levelText[k]] as string }))}
+          onChange={(v) => set("level", v as ScholarshipInput["level"])}
+        />
+        <OptionSelect
+          id={`${prefix}-field`}
+          label={t.plFieldOfStudy}
+          value={form.fieldId}
+          options={fields}
+          onChange={(v) => set("fieldId", v)}
+        />
+      </div>
+      <div className="grid gap-4 min-[881px]:grid-cols-2">
+        <OptionSelect
+          id={`${prefix}-place`}
+          label={t.plPlace}
+          value={form.place}
+          options={scholarshipPlaces.map((k) => ({ value: k, label: t[placeText[k]] as string }))}
+          onChange={(v) => set("place", v as ScholarshipInput["place"])}
+        />
+        {form.place === "abroad" ? (
+          <Field
+            id={`${prefix}-country`}
+            label={t.plCountry}
+            value={form.country}
+            onChange={(v) => set("country", v)}
+          />
+        ) : null}
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <Field
+          id={`${prefix}-pays`}
+          label={t.plPays}
+          value={form.pays}
+          onChange={(v) => set("pays", v)}
+        />
+        <p className="text-sm text-ink-2">{t.plPaysHint}</p>
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <Field
+          id={`${prefix}-who`}
+          label={t.plWhoCanApply}
+          value={form.whoCanApply}
+          onChange={(v) => set("whoCanApply", v)}
+          multiline
+        />
+        <p className="text-sm text-ink-2">{t.plWhoCanApplyHint}</p>
+      </div>
+      <label className="flex min-h-[40px] items-center gap-3 text-sm font-semibold text-foreground">
+        <input
+          type="checkbox"
+          checked={form.rolling}
+          onChange={(e) => set("rolling", e.target.checked)}
+          className={checkboxClass}
+        />
+        {t.plRolling}
+      </label>
+      {!form.rolling ? (
+        <Field
+          id={`${prefix}-closing`}
+          label={t.plClosingDate}
+          type="date"
+          value={form.closingOn}
+          onChange={(v) => set("closingOn", v)}
+        />
+      ) : null}
+    </>
+  );
+}
+
+function ScholarshipReview({
+  listing,
+  api,
+  onDone,
+  onBack,
+}: {
+  listing: PublicListing;
+  api: PublicListingsApi;
+  onDone: (message: string, tone: "good" | "warn") => void;
+  onBack: () => void;
+}) {
+  const { t, language } = useLanguage();
+  const fields = useFieldsOfStudy(api, language);
+  const [slots, setSlots] = useState<{ used: number; limit: number } | null>(null);
+  const [form, setForm] = useState<ScholarshipInput>({
+    provider: listing.employer ?? listing.sourceName,
+    level: listing.suggestedLevel ?? "",
+    fieldId: listing.suggestedFieldId ?? "",
+    place: listing.place ?? "",
+    country: listing.country ?? "",
+    pays: listing.pays ?? "",
+    whoCanApply: listing.whoCanApply ?? "",
+    closingOn: listing.closingOn ?? "",
+    rolling: listing.rolling,
+    translatedTitle: listing.translatedTitle ?? "",
+    translatedSummary: listing.translatedSummary ?? "",
+    feeNote: listing.feeNote ?? "",
+    feature: false,
+  });
+  const [problem, setProblem] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    api.slots().then(setSlots, () => setSlots(null));
+  }, [api]);
+
+  const set = <K extends keyof ScholarshipInput>(key: K, value: ScholarshipInput[K]) =>
+    setForm((f) => ({ ...f, [key]: value }));
+  const toSwahili = listing.language === "en";
+  const slotsFull = slots !== null && slots.used >= slots.limit;
+
+  const approve = async () => {
+    const early = closingProblem(t, form);
+    if (early) return setProblem(early);
+    setBusy(true);
+    setProblem(null);
+    const { result, featured } = await api
+      .approveScholarship(listing.id, form)
+      .catch(() => ({ result: "failed" as const, featured: null }));
+    setBusy(false);
+    if (result !== "ok") return setProblem(scholarshipProblem(t, result));
+    if (form.feature && featured !== "ok") onDone(t.plApprovedNotFeatured, "warn");
+    else onDone(t.plApproved, "good");
+  };
+
+  const discard = async () => {
+    setBusy(true);
+    const done = await api.discard([listing.id]).catch(() => -1);
+    setBusy(false);
+    if (done < 0) return setProblem(t.plDiscardFailed);
+    onDone(done === 1 ? t.plDiscarded(1) : t.plAlreadyDecided, done === 1 ? "good" : "warn");
+  };
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div>
+        <button
+          type="button"
+          onClick={onBack}
+          className="min-h-[44px] text-sm font-semibold text-primary underline underline-offset-2"
+        >
+          {t.plBack}
+        </button>
+      </div>
+      <Card title={listing.title}>
+        <dl className="flex flex-col gap-2">
+          <Row label={t.plFilterSource} value={listing.sourceName} />
+          {listing.summary ? <Row label={t.plSummary} value={listing.summary} /> : null}
+          <Row
+            label={t.plEligibility}
+            value={
+              listing.eligibility === "unclear" ? t.plEligibilityUnclearValue : t.plEligibilityYes
+            }
+          />
+          {listing.eligibilityQuote ? (
+            <Row label={t.plEligibilityQuote} value={listing.eligibilityQuote} />
+          ) : null}
+          <Row
+            label={t.plClosingDate}
+            value={listing.closingOn ? day(listing.closingOn, language) : t.plNoClosing}
+          />
+        </dl>
+        <div>
+          <a
+            href={listing.originalUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={buttonVariants({ variant: "outline" })}
+          >
+            {t.plOpenNotice}
+          </a>
+        </div>
+      </Card>
+      <form
+        className="flex flex-col gap-4 rounded-[22px] border bg-card px-6 py-6 shadow-card"
+        onSubmit={(e) => e.preventDefault()}
+      >
+        <p className="text-sm text-ink-2">
+          {listing.translatedTitle ? t.plTranslationHint : t.plNoTranslation}
+        </p>
+        <Field
+          id="ps-title"
+          label={toSwahili ? t.plTitleInSwahili : t.plTitleInEnglish}
+          value={form.translatedTitle}
+          onChange={(v) => set("translatedTitle", v)}
+        />
+        <Field
+          id="ps-summary"
+          label={toSwahili ? t.plSummaryInSwahili : t.plSummaryInEnglish}
+          value={form.translatedSummary}
+          onChange={(v) => set("translatedSummary", v)}
+          multiline
+        />
+        <ScholarshipFields form={form} set={set} fields={fields} prefix="ps" />
+        <div className="flex flex-col gap-1.5">
+          <Field
+            id="ps-fee"
+            label={t.plFeeNote}
+            value={form.feeNote}
+            onChange={(v) => set("feeNote", v)}
+          />
+          <p className="text-sm text-ink-2">{t.plFeeNoteHint}</p>
+        </div>
+        <div className="flex flex-col gap-1">
+          <label className="flex min-h-[40px] items-center gap-3 text-sm font-semibold text-foreground">
+            <input
+              type="checkbox"
+              checked={form.feature}
+              disabled={slotsFull}
+              onChange={(e) => set("feature", e.target.checked)}
+              className={checkboxClass}
+            />
+            {t.plFeature}
+          </label>
+          {slots ? (
+            <p className="text-sm text-ink-2">
+              {slotsFull ? t.plSlotsFull : t.plSlots(slots.used, slots.limit)}
+            </p>
+          ) : null}
+        </div>
+        <Notice tone="bad" text={problem} />
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={approve}
+            className={buttonVariants({ variant: "default" })}
+          >
+            {t.plApprove}
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={discard}
+            className={buttonVariants({ variant: "outline" })}
+          >
+            {t.plDiscard}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+const emptyScholarship: ScholarshipInput = {
+  provider: "",
+  level: "",
+  fieldId: "",
+  place: "",
+  country: "",
+  pays: "",
+  whoCanApply: "",
+  closingOn: "",
+  rolling: false,
+  translatedTitle: "",
+  translatedSummary: "",
+  feeNote: "",
+  feature: false,
+};
+
+/** O24: a scholarship staff found themselves, published at once once they tick that Tanzanians can apply. */
+function AddScholarship({ api }: { api: PublicListingsApi }) {
+  const { t, language } = useLanguage();
+  const fields = useFieldsOfStudy(api, language);
+  const [title, setTitle] = useState("");
+  const [originalUrl, setOriginalUrl] = useState("");
+  const [summary, setSummary] = useState("");
+  const [tick, setTick] = useState(false);
+  const [form, setForm] = useState<ScholarshipInput>(emptyScholarship);
+  const [message, setMessage] = useState<{ tone: "good" | "bad"; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const set = <K extends keyof ScholarshipInput>(key: K, value: ScholarshipInput[K]) =>
+    setForm((f) => ({ ...f, [key]: value }));
+
+  const publish = async () => {
+    if (!tick) return setMessage({ tone: "bad", text: t.plNeedTick });
+    const early = closingProblem(t, form);
+    if (early) return setMessage({ tone: "bad", text: early });
+    setBusy(true);
+    setMessage(null);
+    const { result } = await api
+      .addScholarship({ ...form, title, originalUrl, summary, tanzaniansCanApply: tick })
+      .catch(() => ({ result: "failed" as const, featured: null }));
+    setBusy(false);
+    if (result !== "ok")
+      return setMessage({ tone: "bad", text: scholarshipProblem(t, result) ?? t.decideFailed });
+    setTitle("");
+    setOriginalUrl("");
+    setSummary("");
+    setTick(false);
+    setForm(emptyScholarship);
+    setMessage({ tone: "good", text: t.plApproved });
+  };
+
+  return (
+    <form
+      className="flex flex-col gap-4 rounded-[22px] border bg-card px-6 py-6 shadow-card"
+      onSubmit={(e) => e.preventDefault()}
+    >
+      <p className="text-sm text-ink-2">{t.plAddScholarshipIntro}</p>
+      <Field id="pa-title" label={t.plScholarshipTitle} value={title} onChange={setTitle} />
+      <Field id="pa-link" label={t.plNoticeLink} value={originalUrl} onChange={setOriginalUrl} />
+      <Field id="pa-summary" label={t.plSummary} value={summary} onChange={setSummary} multiline />
+      <ScholarshipFields form={form} set={set} fields={fields} prefix="pa" />
+      <label className="flex min-h-[40px] items-center gap-3 text-sm font-semibold text-foreground">
+        <input
+          type="checkbox"
+          checked={tick}
+          onChange={(e) => setTick(e.target.checked)}
+          className={checkboxClass}
+        />
+        {t.plTanzaniansCanApply}
+      </label>
+      <Notice tone={message?.tone ?? "good"} text={message?.text ?? null} />
+      <div>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={publish}
+          className={buttonVariants({ variant: "default" })}
+        >
+          {t.plPublishScholarship}
+        </button>
+      </div>
+    </form>
+  );
 }
 
 function ListingReview({
@@ -373,8 +791,9 @@ function Queue({ api }: { api: PublicListingsApi }) {
 
   const current = open ? items?.find((l) => l.id === open) : undefined;
   if (current) {
+    const Review = current.kind === "scholarships" ? ScholarshipReview : ListingReview;
     return (
-      <ListingReview
+      <Review
         listing={current}
         api={api}
         onBack={() => setOpen(null)}
@@ -469,6 +888,11 @@ function Queue({ api }: { api: PublicListingsApi }) {
                     <span className="text-[15px] font-semibold break-words text-foreground">
                       {l.title}
                     </span>
+                    {l.eligibility === "unclear" ? (
+                      <span className="rounded-full bg-warn-soft px-2.5 py-0.5 text-xs font-semibold text-warn-text">
+                        {t.plEligibilityUnclear}
+                      </span>
+                    ) : null}
                     {l.translatedTitle ? (
                       <span className="text-sm break-words text-ink-2">{l.translatedTitle}</span>
                     ) : null}
@@ -549,10 +973,7 @@ function SourceCard({ source, api }: { source: ListingSource; api: PublicListing
   return (
     <Card title={source.name}>
       <dl className="flex flex-col gap-2">
-        <Row
-          label={t.plKind}
-          value={source.kind === "tenders" ? t.plSourceTenders : t.plSourceJobs}
-        />
+        <Row label={t.plKind} value={t[kindText[source.kind]] as string} />
         <Row
           label={t.plAddress}
           value={
@@ -575,6 +996,9 @@ function SourceCard({ source, api }: { source: ListingSource; api: PublicListing
               : t.plNeverRun
           }
         />
+        {source.kind === "scholarships" && source.lastFilteredOut !== null ? (
+          <Row label={t.plFilteredOutLabel} value={t.plFilteredOut(source.lastFilteredOut)} />
+        ) : null}
       </dl>
       <Notice tone="bad" text={source.lastError ? t.plLastError(source.lastError) : null} />
       <Notice tone="bad" text={problem} />
@@ -680,9 +1104,10 @@ function Sources({ api }: { api: PublicListingsApi }) {
 /** O20: public listings waiting for staff review (O19), and the sources they come from. */
 export function PublicListingsScreen({ api }: { api: PublicListingsApi }) {
   const { t } = useLanguage();
-  const [tab, setTab] = useState<"waiting" | "sources">("waiting");
+  const [tab, setTab] = useState<"waiting" | "sources" | "add">("waiting");
   const tabs = [
     { key: "waiting", label: t.plTabWaiting },
+    { key: "add", label: t.plTabAdd },
     { key: "sources", label: t.plTabSources },
   ] as const;
   return (
@@ -707,7 +1132,13 @@ export function PublicListingsScreen({ api }: { api: PublicListingsApi }) {
             </button>
           ))}
         </div>
-        {tab === "waiting" ? <Queue api={api} /> : <Sources api={api} />}
+        {tab === "waiting" ? (
+          <Queue api={api} />
+        ) : tab === "add" ? (
+          <AddScholarship api={api} />
+        ) : (
+          <Sources api={api} />
+        )}
       </div>
     </>
   );

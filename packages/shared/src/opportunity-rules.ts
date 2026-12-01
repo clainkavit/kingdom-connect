@@ -7,6 +7,10 @@ export type OpportunityType = (typeof opportunityTypes)[number];
 export const postTypes = [...opportunityTypes, "tender"] as const;
 export type PostType = (typeof postTypes)[number];
 
+/** Every type a published opportunity can have; a Scholarship / Fellowship only comes in as a public listing. */
+export const listingTypes = [...postTypes, "scholarship"] as const;
+export type ListingType = (typeof listingTypes)[number];
+
 export const employmentTypes = ["full_time", "part_time", "contract", "internship"] as const;
 export type EmploymentType = (typeof employmentTypes)[number];
 

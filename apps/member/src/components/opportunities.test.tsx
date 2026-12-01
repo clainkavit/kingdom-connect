@@ -158,6 +158,33 @@ describe("OpportunitiesList (S16)", () => {
     expect(screen.queryByText(/\d+ (jobs|opportunities)/i)).toBeNull();
   });
 
+  it("shows a Scholarship / Fellowship, which has no sector, without failing (O24)", async () => {
+    await show(
+      <OpportunitiesList
+        api={fakeApi({
+          list: vi.fn().mockResolvedValue([
+            card({
+              id: "s1",
+              type: "scholarship",
+              title: "Chevening Scholarships 2027-28",
+              employmentType: null,
+              region: null,
+              district: null,
+              sector: null,
+              posterName: "Chevening",
+              posterId: null,
+              skills: [],
+            }),
+          ]),
+        })}
+        now={NOW}
+      />,
+    );
+    expect(screen.getByText("Chevening Scholarships 2027-28")).toBeTruthy();
+    expect(screen.getByText("Scholarship / Fellowship")).toBeTruthy();
+    expect(screen.queryByText("null")).toBeNull();
+  });
+
   it("marks a featured post and calls a tender a tender", async () => {
     await show(
       <OpportunitiesList

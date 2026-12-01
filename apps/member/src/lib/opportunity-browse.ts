@@ -1,4 +1,9 @@
-import type { EmploymentType, Language, OpportunityType } from "@kingdom-connect/shared";
+import type {
+  EmploymentType,
+  Language,
+  ListingType,
+  OpportunityType,
+} from "@kingdom-connect/shared";
 import { regionOptions, sectorOptions, type Option } from "./registration";
 import { parseReason, type ScanReason } from "./scan";
 import { supabase } from "./supabase";
@@ -22,14 +27,15 @@ type Named = { en: string; sw: string };
 
 export type OpportunityCard = {
   id: string;
-  type: PostKind;
+  type: ListingType;
   title: string;
   role: string | null;
   employmentType: EmploymentType | null;
   remote: boolean;
   region: Named | null;
   district: Named | null;
-  sector: Named;
+  /** Null for a Scholarship / Fellowship, which has a field of study instead (OPP-10). */
+  sector: Named | null;
   closingAt: string;
   featured: boolean;
   posterId: string | null;
@@ -96,7 +102,7 @@ export type OpportunityBrowseApi = {
 
 export type CardRow = {
   id: string;
-  type: PostKind;
+  type: ListingType;
   title: string;
   role: string | null;
   employment_type: EmploymentType | null;
@@ -135,7 +141,7 @@ export const card = (r: CardRow): OpportunityCard => ({
   remote: r.remote,
   region: named(r.region_en, r.region_sw),
   district: named(r.district_en, r.district_sw),
-  sector: { en: r.sector_en, sw: r.sector_sw },
+  sector: r.sector_en && r.sector_sw ? { en: r.sector_en, sw: r.sector_sw } : null,
   closingAt: r.closing_at,
   featured: r.featured,
   posterId: r.poster_id,

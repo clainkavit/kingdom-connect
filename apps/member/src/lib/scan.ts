@@ -1,4 +1,4 @@
-import type { EmploymentType, Strings } from "@kingdom-connect/shared";
+import type { EmploymentType, ListingType, Strings } from "@kingdom-connect/shared";
 import type { OpportunityCard, PostKind } from "./opportunity-browse";
 import { supabase } from "./supabase";
 
@@ -19,7 +19,7 @@ export type ScanApi = {
 
 type Row = {
   id: string;
-  type: PostKind;
+  type: ListingType;
   title: string;
   role: string | null;
   employment_type: EmploymentType | null;

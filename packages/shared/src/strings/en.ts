@@ -1593,6 +1593,7 @@ export const en = {
   typeCollaboration: "Collaboration",
   typeInvestment: "Investment",
   typeTender: "Tender",
+  typeScholarship: "Scholarship / Fellowship",
   oppIntro:
     "Jobs, partnerships, collaborations, investments and tenders from verified members and the platform team.",
   oppAll: "All",
@@ -2572,7 +2573,7 @@ export const en = {
   homeCvAttached: "CV attached",
   homeNoteAttached: "Note attached",
   plIntro:
-    "Tenders and jobs read each morning from public sources. Approve the ones worth showing members. Each one links to the official notice.",
+    "Tenders, jobs and scholarships read each morning from public sources. Approve the ones worth showing members. Each one links to the official notice.",
   plTabWaiting: "Waiting",
   plTabSources: "Sources",
   plFilterSource: "Source",
@@ -2591,7 +2592,7 @@ export const en = {
   plDiscardFailed: "We couldn't discard them. Try again.",
   plApproveSelected: (n: number) => `Approve selected (${n})`,
   plApproveHint:
-    "Approve selected uses each listing's suggested place, sector and translation, with no skills. Jobs are approved as Full-time.",
+    "Approve selected uses each listing's suggested place, sector and translation, with no skills. Jobs are approved as Full-time. Scholarships are always approved one by one.",
   plApprovedMany: (approved: number, left: number) =>
     [
       approved === 1
@@ -2600,8 +2601,8 @@ export const en = {
       left === 0
         ? ""
         : left === 1
-          ? "1 still needs a region, sector or closing date. It stays ticked: open it to finish it."
-          : `${left} still need a region, sector or closing date. They stay ticked: open each to finish it.`,
+          ? "1 still needs details, such as a region, sector or closing date, or is a scholarship. It stays ticked: open it to finish it."
+          : `${left} still need details, such as a region, sector or closing date, or are scholarships. They stay ticked: open each to finish it.`,
     ]
       .filter(Boolean)
       .join(" "),
@@ -2664,4 +2665,46 @@ export const en = {
   plAddExists: "That company is already a source.",
   plAddFailed: "We couldn't save the company. Try again.",
   plSourcesLoadFailed: "We couldn't load the sources.",
+  plSourceScholarships: "Scholarships",
+  plEligibilityUnclear: "Eligibility unclear",
+  plEligibility: "Can Tanzanians apply?",
+  plEligibilityYes: "Yes, says the notice",
+  plEligibilityUnclearValue: "Unclear. Check the official notice before you approve.",
+  plEligibilityQuote: "From the notice",
+  plProvider: "Provider",
+  plLevel: "Level",
+  levelUndergraduate: "Undergraduate",
+  levelMasters: "Master's",
+  levelPhd: "PhD",
+  levelShortProgramme: "Short programme",
+  levelNonDegree: "Non-degree",
+  plFieldOfStudy: "Field of study",
+  plPlace: "Where it takes place",
+  placeAbroad: "Abroad",
+  placeOnline: "Online",
+  placeTanzania: "In Tanzania",
+  plCountry: "Country",
+  plPays: "What it pays",
+  plPaysHint: "As the notice says, for example: Full funding, or USD 500 a month.",
+  plWhoCanApply: "Who can apply",
+  plWhoCanApplyHint: "Level, field, age and other conditions, from the official notice.",
+  plRolling: "Rolling, no closing date",
+  plNeedScholarshipDetails: "Fill in the provider, level, field of study and Who can apply.",
+  plNeedPlaceAbroad: "Choose where it takes place, and the country if it is abroad.",
+  plClosingTooFar: "Set a closing date no more than 12 months ahead, or tick Rolling.",
+  plFilteredOutLabel: "Filtered out",
+  plFilteredOut: (n: number) =>
+    n === 1
+      ? "1 notice on the last run, because Tanzanians cannot apply"
+      : `${n} notices on the last run, because Tanzanians cannot apply`,
+  plTabAdd: "Add a scholarship",
+  plAddScholarshipIntro:
+    "For an official notice you found yourself. Check it before you add it: it is published at once.",
+  plScholarshipTitle: "Title",
+  plNoticeLink: "Link to the official notice",
+  plTanzaniansCanApply: "Tanzanians can apply. I checked the official notice.",
+  plPublishScholarship: "Publish the scholarship",
+  plNeedTick: "Tick that Tanzanians can apply, after checking the official notice.",
+  plNeedLink: "Enter the link to the official notice. It starts with https://.",
+  plNeedTitle: "Enter a title of 5 to 120 characters.",
 };

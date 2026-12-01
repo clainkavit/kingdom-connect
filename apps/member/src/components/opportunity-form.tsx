@@ -14,6 +14,7 @@ import {
   type OpportunityInput,
   type OpportunityProblem,
   type OpportunityResult,
+  type ListingType,
   type PostType,
   type TenderInput,
   type TextKey,
@@ -32,12 +33,13 @@ import { usePalette } from "./palette";
 import ShieldCheck from "lucide-react-native/icons/shield-check";
 import { ErrorState, LoadingRows } from "./states";
 
-export const typeLabel: Record<PostType, TextKey> = {
+export const typeLabel: Record<ListingType, TextKey> = {
   job: "typeJob",
   partnership: "typePartnership",
   collaboration: "typeCollaboration",
   investment: "typeInvestment",
   tender: "typeTender",
+  scholarship: "typeScholarship",
 };
 
 const employmentLabel: Record<EmploymentType, TextKey> = {

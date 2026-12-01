@@ -4,6 +4,7 @@ import {
   formatShortDate,
   type EmploymentType,
   type Language,
+  type ListingType,
   type Strings,
   type TextKey,
 } from "@kingdom-connect/shared";
@@ -11,6 +12,7 @@ import { useState } from "react";
 import Bookmark from "lucide-react-native/icons/bookmark";
 import BookOpen from "lucide-react-native/icons/book-open";
 import Briefcase from "lucide-react-native/icons/briefcase";
+import GraduationCap from "lucide-react-native/icons/graduation-cap";
 import Check from "lucide-react-native/icons/check";
 import ChevronLeft from "lucide-react-native/icons/chevron-left";
 import ChevronRight from "lucide-react-native/icons/chevron-right";
@@ -74,8 +76,8 @@ const employmentLabel: Record<EmploymentType, TextKey> = {
 
 const POSTED_WITHIN = [1, 7, 30] as const;
 
-const named = (n: { en: string; sw: string }, language: Language) =>
-  language === "sw" ? n.sw : n.en;
+const named = (n: { en: string; sw: string } | null, language: Language) =>
+  n ? (language === "sw" ? n.sw : n.en) : null;
 
 /** A closing date (YYYY-MM-DD, Tanzania) as the reader's day. */
 export const closingDay = (date: string, language: Language) =>
@@ -270,13 +272,14 @@ function Badges({ post, withType }: { post: OpportunityCard; withType: boolean }
   );
 }
 
-const kindIcon = {
+const kindIcon: Record<ListingType, typeof Briefcase> = {
   job: Briefcase,
   tender: Store,
   partnership: Users,
   collaboration: BookOpen,
   investment: CircleDollarSign,
-} as const;
+  scholarship: GraduationCap,
+};
 
 /** S16 on a computer, as on the canvas board Opp-List: one post as its own card. */
 function OpportunityTile({
@@ -1225,9 +1228,11 @@ export function OpportunityDetailScreen({
                     {t[employmentLabel[post.employmentType]] as string}
                   </Text>
                 ) : null}
-                <Text className="rounded-full bg-surface-2 px-2.5 py-1 font-figtree-bold text-[12px] text-ink">
-                  {named(post.sector, language)}
-                </Text>
+                {post.sector ? (
+                  <Text className="rounded-full bg-surface-2 px-2.5 py-1 font-figtree-bold text-[12px] text-ink">
+                    {named(post.sector, language)}
+                  </Text>
+                ) : null}
                 {post.featured ? (
                   <Text className="rounded-full bg-warn-soft px-2.5 py-1 font-figtree-bold text-[12px] text-warn-text">
                     {t.oppFeatured}

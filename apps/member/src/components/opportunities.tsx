@@ -3,8 +3,11 @@ import {
   formatDate,
   formatShortDate,
   type EmploymentType,
+  scholarshipLevels,
   type Language,
   type ListingType,
+  type ScholarshipLevel,
+  type ScholarshipPlace,
   type Strings,
   type TextKey,
 } from "@kingdom-connect/shared";
@@ -65,7 +68,43 @@ import { ReportLink } from "./report-link";
 import { PageHeader, ScreenTitle } from "./screens";
 import { EmptyState, ErrorState, LoadingRows } from "./states";
 
-const KINDS: PostKind[] = ["job", "partnership", "collaboration", "investment", "tender"];
+const KINDS: PostKind[] = [
+  "job",
+  "partnership",
+  "collaboration",
+  "investment",
+  "tender",
+  "scholarship",
+];
+
+const levelLabel: Record<ScholarshipLevel, TextKey> = {
+  undergraduate: "levelUndergraduate",
+  masters: "levelMasters",
+  phd: "levelPhd",
+  short_programme: "levelShortProgramme",
+  non_degree: "levelNonDegree",
+};
+
+const scholarshipPlace: Record<ScholarshipPlace, TextKey> = {
+  abroad: "placeAbroad",
+  online: "placeOnline",
+  tanzania: "placeTanzania",
+};
+
+/** Switching the type keeps only the filters that type has: scholarships have level and field, not place or sector. */
+function withKind(filters: OpportunityFilters, k: string): OpportunityFilters {
+  const kind = k === "all" ? undefined : (k as PostKind);
+  const scholarships = kind === "scholarship";
+  return {
+    ...filters,
+    kind,
+    employment: kind === undefined || kind === "job" ? filters.employment : undefined,
+    region: scholarships ? undefined : filters.region,
+    sector: scholarships ? undefined : filters.sector,
+    level: scholarships ? filters.level : undefined,
+    field: scholarships ? filters.field : undefined,
+  };
+}
 
 const employmentLabel: Record<EmploymentType, TextKey> = {
   full_time: "empFullTime",
@@ -84,6 +123,9 @@ export const closingDay = (date: string, language: Language) =>
   formatDate(new Date(`${date}T12:00:00+03:00`), language);
 
 export function placeLine(t: Strings, post: OpportunityCard, language: Language): string {
+  const s = post.scholarship;
+  if (s)
+    return s.place === "abroad" && s.country ? s.country : (t[scholarshipPlace[s.place]] as string);
   if (post.remote) return t.oppRemote;
   return [post.district, post.region]
     .filter((n): n is { en: string; sw: string } => n !== null)
@@ -95,7 +137,17 @@ export function placeLine(t: Strings, post: OpportunityCard, language: Language)
 export const posterLine = (t: Strings, post: OpportunityCard): string =>
   post.publicSource ? t.oppPublicFrom(post.publicSource) : post.posterName;
 
-function roleLine(t: Strings, post: OpportunityCard): string | null {
+/** The closing date, or Rolling for a scholarship that takes applications at any time. */
+export function closesText(t: Strings, post: OpportunityCard, language: Language): string {
+  return post.scholarship?.rolling
+    ? t.oppRolling
+    : t.oppCloses(closingDay(post.closingAt, language));
+}
+
+function roleLine(t: Strings, post: OpportunityCard, language: Language = "en"): string | null {
+  const s = post.scholarship;
+  if (s)
+    return `${t[levelLabel[s.level]] as string} · ${language === "sw" ? s.field.sw : s.field.en}`;
   const parts = [
     post.role,
     post.employmentType ? (t[employmentLabel[post.employmentType]] as string) : null,
@@ -160,7 +212,7 @@ export function OpportunityCardView({
   onToggleSave?: () => void;
 }) {
   const { t, language } = useLanguage();
-  const role = roleLine(t, post);
+  const role = roleLine(t, post, language);
   const card = (
     <LinkButton
       href={`/opportunities/${post.id}`}
@@ -185,7 +237,7 @@ export function OpportunityCardView({
           .join(" · ")}
       </Text>
       <Text className="font-figtree-semibold text-[13px] text-ink-2">
-        {t.oppCloses(closingDay(post.closingAt, language))}
+        {closesText(t, post, language)}
       </Text>
     </LinkButton>
   );
@@ -206,6 +258,7 @@ const pluralLabel: Record<PostKind, TextKey> = {
   collaboration: "oppPluralCollaboration",
   investment: "oppPluralInvestment",
   tender: "oppPluralTender",
+  scholarship: "oppPluralScholarship",
 };
 
 const DAY_MS = 86_400_000;
@@ -299,9 +352,11 @@ function OpportunityTile({
   const place = placeLine(t, post, language);
   const left = daysUntil(post.closingAt, now);
   const soon = left <= 3;
-  const closes = soon
-    ? t.oppClosesInDays(left)
-    : t.oppClosesShort(formatShortDate(new Date(`${post.closingAt}T12:00:00+03:00`), language));
+  const closes = post.scholarship?.rolling
+    ? t.oppRolling
+    : soon
+      ? t.oppClosesInDays(left)
+      : t.oppClosesShort(formatShortDate(new Date(`${post.closingAt}T12:00:00+03:00`), language));
   const mine = post.skillsMine ?? [];
   return (
     <View className="flex-row gap-4 rounded-card border border-line bg-surface px-5 py-[18px]">
@@ -334,6 +389,11 @@ function OpportunityTile({
             <Text className="font-figtree text-[13px] text-ink">{posterLine(t, post)}</Text>
             {post.posterVerified ? <BusinessBadge /> : null}
           </View>
+          {post.scholarship ? (
+            <Text className="font-figtree-semibold text-[13px] text-ink">
+              {roleLine(t, post, language)}
+            </Text>
+          ) : null}
           <View className="flex-row flex-wrap items-center gap-x-3 gap-y-1">
             {place ? (
               <View className="flex-row items-center gap-1">
@@ -391,11 +451,13 @@ function SheetFilters({
   onChange,
   regions,
   sectors,
+  fields,
 }: {
   filters: OpportunityFilters;
   onChange: (next: OpportunityFilters) => void;
   regions: Choices;
   sectors: Choices;
+  fields: Choices;
 }) {
   const { t } = useLanguage();
   const any = { value: "", label: t.anyOption };
@@ -409,25 +471,39 @@ function SheetFilters({
           ...KINDS.map((k) => ({ value: k, label: t[typeLabel[k]] as string })),
         ]}
         value={filters.kind ?? "all"}
-        onChange={(k) =>
-          set({
-            kind: k === "all" ? undefined : (k as PostKind),
-            employment: k === "all" || k === "job" ? filters.employment : undefined,
-          })
-        }
+        onChange={(k) => onChange(withKind(filters, k))}
       />
-      <ChoiceList
-        label={t.region}
-        options={[any, ...regions]}
-        value={filters.region ?? ""}
-        onChange={(region) => set({ region: region || undefined })}
-      />
-      <ChoiceList
-        label={t.filterSector}
-        options={[any, ...sectors]}
-        value={filters.sector ?? ""}
-        onChange={(sector) => set({ sector: sector || undefined })}
-      />
+      {filters.kind === "scholarship" ? (
+        <>
+          <ChoiceList
+            label={t.plLevel}
+            options={[any, ...levelChoices(t)]}
+            value={filters.level ?? ""}
+            onChange={(l) => set({ level: (l || undefined) as ScholarshipLevel | undefined })}
+          />
+          <ChoiceList
+            label={t.plFieldOfStudy}
+            options={[any, ...fields]}
+            value={filters.field ?? ""}
+            onChange={(field) => set({ field: field || undefined })}
+          />
+        </>
+      ) : (
+        <>
+          <ChoiceList
+            label={t.region}
+            options={[any, ...regions]}
+            value={filters.region ?? ""}
+            onChange={(region) => set({ region: region || undefined })}
+          />
+          <ChoiceList
+            label={t.filterSector}
+            options={[any, ...sectors]}
+            value={filters.sector ?? ""}
+            onChange={(sector) => set({ sector: sector || undefined })}
+          />
+        </>
+      )}
       {filters.kind === undefined || filters.kind === "job" ? (
         <ChoiceList
           label={t.fieldEmployment}
@@ -446,6 +522,9 @@ function SheetFilters({
   );
 }
 
+const levelChoices = (t: Strings) =>
+  scholarshipLevels.map((l) => ({ value: l, label: t[levelLabel[l]] as string }));
+
 const employmentChoices = (t: Strings) =>
   employmentTypes.map((e) => ({ value: e, label: t[employmentLabel[e]] as string }));
 
@@ -463,12 +542,14 @@ function FilterRow({
   apply,
   regions,
   sectors,
+  fields,
   boxed,
 }: {
   filters: OpportunityFilters;
   apply: (next: OpportunityFilters) => void;
   regions: Choices;
   sectors: Choices;
+  fields: Choices;
   /** The canvas filter card: labelled boxes in a white card. */
   boxed?: boolean;
 }) {
@@ -486,8 +567,49 @@ function FilterRow({
     filters.sector,
     filters.employment,
     filters.postedWithin,
+    filters.level,
+    filters.field,
   ].some((v) => v !== undefined);
   const Wrap = boxed ? FilterCard : FilterBar;
+  if (filters.kind === "scholarship")
+    return (
+      <Wrap>
+        <FilterMenu
+          label={t.plLevel}
+          value={labelOf(levelChoices(t), filters.level)}
+          boxed={boxed}
+          open={menu === "level"}
+          onToggle={() => toggle("level")}
+        >
+          <FilterOptions
+            options={[any, ...levelChoices(t)]}
+            value={filters.level ?? ""}
+            onChange={(l) => set({ level: (l || undefined) as ScholarshipLevel | undefined })}
+          />
+        </FilterMenu>
+        <FilterMenu
+          label={t.plFieldOfStudy}
+          value={labelOf(fields, filters.field)}
+          boxed={boxed}
+          open={menu === "field"}
+          onToggle={() => toggle("field")}
+        >
+          <FilterOptions
+            options={[any, ...fields]}
+            value={filters.field ?? ""}
+            onChange={(field) => set({ field: field || undefined })}
+          />
+        </FilterMenu>
+        {on ? (
+          <ClearAll
+            onPress={() => {
+              setMenu(null);
+              apply({});
+            }}
+          />
+        ) : null}
+      </Wrap>
+    );
   return (
     <Wrap>
       <FilterMenu
@@ -576,13 +698,7 @@ function TypePills({
         ...KINDS.map((k) => ({ value: k as string, label: t[pluralLabel[k]] as string })),
       ]}
       value={filters.kind ?? "all"}
-      onChange={(k) =>
-        apply({
-          ...filters,
-          kind: k === "all" ? undefined : (k as PostKind),
-          employment: k === "all" || k === "job" ? filters.employment : undefined,
-        })
-      }
+      onChange={(k) => apply(withKind(filters, k))}
     />
   );
 }
@@ -615,6 +731,7 @@ export function OpportunitiesList({
   const act = useAct();
   const poster = useLoad(() => canPost?.().catch(() => false) ?? Promise.resolve(false), 0);
   const sectorsLoad = useLoad(() => api.sectors(language).catch(() => []), 0);
+  const fieldsLoad = useLoad(() => api.fieldsOfStudy(language).catch(() => []), 0);
   const regionsLoad = useLoad(() => api.regions(language).catch(() => []), 0);
   const sorted = (loaded: typeof sectorsLoad) =>
     loaded.state === "ready"
@@ -622,6 +739,7 @@ export function OpportunitiesList({
       : [];
   const regions = sorted(regionsLoad);
   const sectors = sorted(sectorsLoad);
+  const fields = fieldsLoad.state === "ready" ? fieldsLoad.value : [];
   const [filters, setFilters] = useState<OpportunityFilters>({});
   const [draft, setDraft] = useState<OpportunityFilters>({});
   const [typed, setTyped] = useState("");
@@ -848,7 +966,13 @@ export function OpportunitiesList({
               apply({});
             }}
           >
-            <SheetFilters filters={draft} onChange={setDraft} regions={regions} sectors={sectors} />
+            <SheetFilters
+              filters={draft}
+              onChange={setDraft}
+              regions={regions}
+              sectors={sectors}
+              fields={fields}
+            />
           </FilterSheet>
         </View>
         <LinkButton
@@ -917,7 +1041,14 @@ export function OpportunitiesList({
       <TypePills filters={filters} apply={apply} />
       <View className="flex-row flex-wrap items-start gap-4">
         <View className="min-w-0 flex-1 basis-[600px] gap-3">
-          <FilterRow filters={filters} apply={apply} regions={regions} sectors={sectors} boxed />
+          <FilterRow
+            filters={filters}
+            apply={apply}
+            regions={regions}
+            sectors={sectors}
+            fields={fields}
+            boxed
+          />
           {alerts ? (
             <View className="rounded-card border border-line bg-surface px-5 py-3">
               <AlertSwitch api={alerts} filters={filters} />
@@ -1176,7 +1307,7 @@ export function OpportunityDetailScreen({
       />
     );
 
-  const role = roleLine(t, post);
+  const role = roleLine(t, post, language);
   const action = post.publicSource ? (
     post.readOnly ? null : (
       <OfficialApply url={post.officialUrl ?? null} search={post.officialSearch ?? null} />
@@ -1257,7 +1388,7 @@ export function OpportunityDetailScreen({
                 <View className="flex-row items-center gap-1.5">
                   <Clock size={14} color={palette.ink2} aria-hidden />
                   <Text className="font-figtree text-[14px] text-ink-2">
-                    {t.oppCloses(closingDay(post.closingAt, language))}
+                    {closesText(t, post, language)}
                   </Text>
                 </View>
               </View>
@@ -1266,6 +1397,18 @@ export function OpportunityDetailScreen({
                 {post.description}
               </Text>
               {role ? <Text className="font-figtree text-[14px] text-ink-2">{role}</Text> : null}
+              {post.scholarship ? (
+                <View className="gap-3 rounded-card border border-line bg-surface px-5 py-[18px]">
+                  <Fact label={t.plWhoCanApply} value={post.scholarship.whoCanApply} />
+                  <Fact label={t.plPays} value={post.scholarship.pays} />
+                  <Fact
+                    label={t.fieldClosing}
+                    value={
+                      post.scholarship.rolling ? t.oppRolling : closingDay(post.closingAt, language)
+                    }
+                  />
+                </View>
+              ) : null}
               {post.skills.length ? (
                 <View className="gap-2">
                   <Text className="font-figtree-bold text-[14px] text-ink">
@@ -1372,11 +1515,18 @@ export function OpportunityDetailScreen({
           {post.readOnly ? <Message tone="info" text={t.oppReadOnly} /> : null}
           <Text className="font-figtree text-[15px] leading-6 text-ink">{post.description}</Text>
           <View className="gap-3 rounded-card border border-line bg-surface px-5 py-[18px]">
-            <Fact label={t.oppRoleLabel} value={role} />
+            <Fact label={post.scholarship ? t.oppStudyLabel : t.oppRoleLabel} value={role} />
             <Fact label={t.oppPlaceLabel} value={placeLine(t, post, language)} />
             <Fact label={t.filterSector} value={named(post.sector, language)} />
             <Fact label={t.fieldSkills} value={post.skills.join(", ") || null} />
-            <Fact label={t.fieldClosing} value={closingDay(post.closingAt, language)} />
+            <Fact label={t.plPays} value={post.scholarship?.pays ?? null} />
+            <Fact label={t.plWhoCanApply} value={post.scholarship?.whoCanApply ?? null} />
+            <Fact
+              label={t.fieldClosing}
+              value={
+                post.scholarship?.rolling ? t.oppRolling : closingDay(post.closingAt, language)
+              }
+            />
           </View>
         </>
       )}

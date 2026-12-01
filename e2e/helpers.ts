@@ -720,3 +720,32 @@ export async function publicListingStatus(id: string) {
   const [row] = await db`select status from public.public_listings where id = ${id}`;
   return row?.status as string | undefined;
 }
+
+/** O27: approves a waiting scholarship listing as staff, with its details (OPP-10). */
+export async function approveScholarshipListing(
+  id: string,
+  staffEmail: string,
+  details: {
+    provider: string;
+    level: string;
+    field: string;
+    country: string;
+    who: string;
+    pays: string;
+  },
+) {
+  return db.begin(async (sql) => {
+    const [staff] = await sql`select id from auth.users where email = ${staffEmail}`;
+    await sql`select set_config('request.jwt.claims', ${JSON.stringify({
+      sub: staff!.id,
+      role: "authenticated",
+      otp_verified: true,
+    })}, true)`;
+    await sql`set local role authenticated`;
+    const [row] = await sql`
+      select result, opportunity_id from public.approve_scholarship_listing(${id}, ${details.provider},
+        ${details.level}, (select id from public.fields_of_study where name_en = ${details.field}), 'abroad',
+        ${details.country}, ${details.pays}, ${details.who}, null, false)`;
+    return row as unknown as { result: string; opportunity_id: string | null };
+  });
+}

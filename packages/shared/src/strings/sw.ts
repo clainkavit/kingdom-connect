@@ -821,6 +821,7 @@ export const sw: Strings = {
   weightRemote: "Kazi ya mbali",
   weightProfession: "Taaluma ileile",
   weightStudy: "Masomo yanayolingana",
+  weightScholarshipStudy: "Ufadhili unaendana na masomo yao",
   weightMinimum: "Alama ya chini ya kuonyeshwa",
   weightInvalid: (name: string) =>
     `Angalia "${name}": 0 hadi 100, au 1 hadi 10 kwa thamani ya "idadi ya juu".`,
@@ -1689,6 +1690,9 @@ export const sw: Strings = {
   oppPluralCollaboration: "Ushirikiano",
   oppPluralInvestment: "Uwekezaji",
   oppPluralTender: "Zabuni",
+  oppPluralScholarship: "Ufadhili wa masomo",
+  oppRolling: "Wakati wowote: omba sasa",
+  oppStudyLabel: "Ngazi na fani",
   oppListLine: (kinds: string | null, region: string | null, best: boolean) =>
     `${kinds ?? "Fursa"}${region ? ` mkoani ${region}` : ""}, ${best ? "zinazokufaa zaidi kwanza" : "mpya kwanza"}`,
   oppPosted: "Ilitangazwa",

@@ -529,6 +529,7 @@ const signalLabel = (t: Strings, signal: string): string =>
     location_remote: t.weightRemote,
     profession: t.weightProfession,
     study: t.weightStudy,
+    scholarship_study: t.weightScholarshipStudy,
     minimum: t.weightMinimum,
   })[signal] ?? signal;
 
@@ -540,6 +541,7 @@ const SIGNAL_ORDER = [
   "sector",
   "profession",
   "study",
+  "scholarship_study",
   "location_district",
   "location_region",
   "location_remote",

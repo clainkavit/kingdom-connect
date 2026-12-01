@@ -31,7 +31,12 @@ export function describeAlert(t: Strings, alert: JobAlert, language: Language): 
 }
 
 /** O13: on Opportunities, a switch that keeps the filters on screen as a daily alert. */
-export function AlertSwitch({ api, filters }: { api: JobAlertsApi; filters: OpportunityFilters }) {
+/** O13; not offered for scholarships, which job alerts do not cover (O27). */
+export function AlertSwitch(props: { api: JobAlertsApi; filters: OpportunityFilters }) {
+  return props.filters.kind === "scholarship" ? null : <PostAlertSwitch {...props} />;
+}
+
+function PostAlertSwitch({ api, filters }: { api: JobAlertsApi; filters: OpportunityFilters }) {
   const { t } = useLanguage();
   const act = useAct();
   const [attempt, setAttempt] = useState(0);

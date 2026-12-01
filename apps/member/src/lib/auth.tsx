@@ -1,6 +1,8 @@
 import { routeFor, routePaths, type Route, type Session } from "@kingdom-connect/shared";
 import { Redirect } from "expo-router";
 import { createContext, useContext, useEffect, useState } from "react";
+import { Platform } from "react-native";
+import { FullPageLoading } from "../components/full-page-loading";
 import { supabase } from "./supabase";
 
 type Auth = {
@@ -29,6 +31,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     );
     return () => data.subscription.unsubscribe();
   }, []);
+
+  useEffect(() => {
+    if (ready && Platform.OS === "web" && typeof document !== "undefined") {
+      document.dispatchEvent(new Event("kc:boot-ready"));
+    }
+  }, [ready]);
 
   const value: Auth = {
     ready,
@@ -62,7 +70,7 @@ export function Guard({
   children: React.ReactNode;
 }) {
   const { ready, accessToken } = useAuth();
-  if (!ready) return null;
+  if (!ready) return <FullPageLoading />;
   const actual = routeFor(accessToken, "member");
   const allowed: readonly Route[] = typeof route === "string" ? [route] : route;
   if (!allowed.includes(actual))

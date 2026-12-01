@@ -1,0 +1,163 @@
+@property --kc-fill {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 83%;
+}
+
+@property --kc-wave-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.kc-boot {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  overflow: auto;
+  background: #250d16;
+  color: #fff6e9;
+  font:
+    500 0.9375rem/1.5 system-ui,
+    sans-serif;
+  text-align: center;
+}
+
+.kc-boot-startup {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  overflow: hidden;
+}
+
+.kc-boot-content {
+  display: flex;
+  max-width: 100%;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.kc-boot-word {
+  position: relative;
+  color: #9a6b6e;
+  font-size: clamp(1.5rem, 10.2vw, 10rem);
+  font-weight: 850;
+  line-height: 1.06;
+  letter-spacing: -0.07em;
+}
+
+.kc-boot-word::after {
+  position: absolute;
+  inset: 0;
+  color: #fff6e9;
+  content: attr(data-word);
+  clip-path: polygon(
+    -2% calc(var(--kc-fill) + 7% * sin(var(--kc-wave-angle))),
+    8.33% calc(var(--kc-fill) + 7% * sin(var(--kc-wave-angle) + 45deg)),
+    16.67% calc(var(--kc-fill) + 7% * sin(var(--kc-wave-angle) + 90deg)),
+    25% calc(var(--kc-fill) + 7% * sin(var(--kc-wave-angle) + 135deg)),
+    33.33% calc(var(--kc-fill) + 7% * sin(var(--kc-wave-angle) + 180deg)),
+    41.67% calc(var(--kc-fill) + 7% * sin(var(--kc-wave-angle) + 225deg)),
+    50% calc(var(--kc-fill) + 7% * sin(var(--kc-wave-angle) + 270deg)),
+    58.33% calc(var(--kc-fill) + 7% * sin(var(--kc-wave-angle) + 315deg)),
+    66.67% calc(var(--kc-fill) + 7% * sin(var(--kc-wave-angle))),
+    75% calc(var(--kc-fill) + 7% * sin(var(--kc-wave-angle) + 45deg)),
+    83.33% calc(var(--kc-fill) + 7% * sin(var(--kc-wave-angle) + 90deg)),
+    91.67% calc(var(--kc-fill) + 7% * sin(var(--kc-wave-angle) + 135deg)),
+    102% calc(var(--kc-fill) + 7% * sin(var(--kc-wave-angle) + 180deg)),
+    102% 114%,
+    -2% 114%
+  );
+}
+
+.kc-boot p {
+  max-width: 30ch;
+  margin: 0;
+}
+
+.kc-boot button {
+  min-height: 44px;
+  padding: 0.5rem 1.25rem;
+  border: 1px solid currentColor;
+  border-radius: 100px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.kc-boot button:focus-visible {
+  outline: 2px solid #e5be83;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kc-boot:not(.kc-boot-ready, .kc-boot-slow) .kc-boot-word::after {
+    animation:
+      kc-boot-fill 1.4s ease-out forwards,
+      kc-boot-wave 950ms linear infinite;
+  }
+
+  .kc-boot-ready {
+    pointer-events: none;
+    animation: kc-boot-out 320ms ease-in 160ms forwards;
+  }
+
+  .kc-boot-ready .kc-boot-word {
+    animation: kc-boot-grow 320ms cubic-bezier(0.55, 0, 0.85, 0.45) 160ms forwards;
+  }
+
+  .kc-boot-ready .kc-boot-word::after {
+    --kc-wave-angle: var(--kc-finish-angle, 0deg);
+    animation: kc-boot-finish-fill 160ms ease-out forwards;
+  }
+}
+
+.kc-boot-ready .kc-boot-word::after,
+.kc-boot-slow .kc-boot-word::after {
+  --kc-fill: -12%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kc-boot-word::after {
+    --kc-fill: -12%;
+  }
+}
+
+@keyframes kc-boot-fill {
+  to {
+    --kc-fill: -12%;
+  }
+}
+
+@keyframes kc-boot-finish-fill {
+  from {
+    --kc-fill: var(--kc-finish-from, 83%);
+  }
+  to {
+    --kc-fill: -12%;
+  }
+}
+
+@keyframes kc-boot-wave {
+  to {
+    --kc-wave-angle: -1turn;
+  }
+}
+
+@keyframes kc-boot-grow {
+  to {
+    transform: scale(1.55);
+  }
+}
+
+@keyframes kc-boot-out {
+  to {
+    opacity: 0;
+  }
+}

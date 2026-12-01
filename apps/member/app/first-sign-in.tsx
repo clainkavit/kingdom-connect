@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
-import { AuthCard, TextButton } from "../src/components/auth-card";
+import { TextButton } from "../src/components/auth-card";
+import { EntryCard } from "../src/components/entry-card";
 import { FirstSignIn } from "../src/components/first-sign-in";
 import { Guard, useAuth } from "../src/lib/auth";
 import { firstSignInApi } from "../src/lib/first-sign-in";
@@ -28,10 +29,10 @@ export default function FirstSignInScreen() {
   }, []);
   return (
     <Guard route={["first", "status"]}>
-      <AuthCard wide title={t.firstTitle}>
+      <EntryCard wide title={t.firstTitle}>
         <FirstSignIn api={api} entityName={entityName} />
         <TextButton label={t.logOut} onPress={signOut} />
-      </AuthCard>
+      </EntryCard>
     </Guard>
   );
 }

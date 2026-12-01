@@ -7,7 +7,8 @@ import {
 import { useState } from "react";
 import { Text, View } from "react-native";
 import { useLanguage } from "../lib/language";
-import { AuthCard, TextButton } from "./auth-card";
+import { TextButton } from "./auth-card";
+import { EntryCard } from "./entry-card";
 import { Button, Field, Message } from "./form";
 import { CodeBoxes, useCountdown } from "./login-forms";
 
@@ -63,7 +64,7 @@ export function PhoneSignIn({
 
   if (!phone)
     return (
-      <AuthCard
+      <EntryCard
         title={t.phoneTitle}
         subtitle={t.phoneIntro}
         back={{ label: t.back, onPress: onAnotherWay }}
@@ -86,14 +87,10 @@ export function PhoneSignIn({
               void send(number);
             }}
           />
-          <View className="items-center">
-            <TextButton label={t.phoneAnotherWay} onPress={onAnotherWay} />
-          </View>
-          <Text className="text-center font-figtree text-[13px] leading-5 text-ink-2">
-            {t.phoneRates}
-          </Text>
+          <TextButton label={t.phoneAnotherWay} onPress={onAnotherWay} />
+          <Text className="font-figtree text-[13px] leading-5 text-ink-2">{t.phoneRates}</Text>
         </View>
-      </AuthCard>
+      </EntryCard>
     );
 
   const verify = async () => {
@@ -106,7 +103,7 @@ export function PhoneSignIn({
   };
 
   return (
-    <AuthCard
+    <EntryCard
       title={t.phoneCodeTitle}
       subtitle={t.phoneCodeSent(maskPhone(phone))}
       back={{ label: t.back, onPress: () => setPhone(null) }}
@@ -121,10 +118,8 @@ export function PhoneSignIn({
           onPress={() => void send(phone)}
           disabled={resend.secondsLeft > 0 || busy}
         />
-        <View className="items-center">
-          <TextButton label={t.phoneChange} onPress={() => setPhone(null)} />
-        </View>
+        <TextButton label={t.phoneChange} onPress={() => setPhone(null)} />
       </View>
-    </AuthCard>
+    </EntryCard>
   );
 }

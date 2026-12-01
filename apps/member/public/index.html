@@ -13,6 +13,7 @@
       }
       /* These styles disable body scrolling if you are using <ScrollView> */
       body {
+        margin: 0;
         overflow: hidden;
       }
       /* These styles make the root element full-height */
@@ -28,66 +29,71 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Kingdom Connect" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-    <style>
-      .kc-boot {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 14px;
-        background: #4a0e1a;
-        color: #f6efe6;
-        font-family: Georgia, "Times New Roman", serif;
-      }
-      .kc-boot img {
-        border-radius: 22px;
-      }
-      .kc-boot p {
-        margin: 0;
-        font-size: 22px;
-        letter-spacing: 0.02em;
-      }
-      .kc-dots {
-        display: flex;
-        gap: 6px;
-      }
-      .kc-dots i {
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: #e3b04b;
-        opacity: 0.35;
-        animation: kc-pulse 1.2s ease-in-out infinite;
-      }
-      .kc-dots i:nth-child(2) {
-        animation-delay: 0.2s;
-      }
-      .kc-dots i:nth-child(3) {
-        animation-delay: 0.4s;
-      }
-      @keyframes kc-pulse {
-        50% {
-          opacity: 1;
-        }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .kc-dots i {
-          animation: none;
-          opacity: 0.7;
-        }
-      }
-    </style>
+    <link rel="stylesheet" href="/page-loader.css" />
   </head>
 
   <body>
-    <noscript>You need to enable JavaScript to run this app.</noscript>
-    <div id="root">
-      <div class="kc-boot" role="status" aria-label="Kingdom Connect is loading">
-        <img src="/icons/boot.jpg" alt="" width="88" height="88" />
-        <p>Kingdom Connect</p>
-        <span class="kc-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <div id="root"></div>
+    <main id="kc-boot-startup" class="kc-boot kc-boot-startup">
+      <div class="kc-boot-content">
+        <div class="kc-boot-word" data-word="Kingdom Connect" aria-hidden="true">
+          Kingdom Connect
+        </div>
+        <p id="kc-boot-status" role="status" hidden>Loading…</p>
+        <button id="kc-boot-retry" type="button" hidden>Try again</button>
+        <noscript><p>Enable JavaScript to open Kingdom Connect.</p></noscript>
       </div>
-    </div>
+    </main>
+    <script>
+      (() => {
+        let kiswahili = false;
+        try {
+          kiswahili = localStorage.getItem("kc.language") === "sw";
+        } catch {
+          // The loading screen also works when storage is unavailable.
+        }
+        const status = document.getElementById("kc-boot-status");
+        const loader = document.getElementById("kc-boot-startup");
+        const root = document.getElementById("root");
+        const retry = document.getElementById("kc-boot-retry");
+        if (kiswahili) {
+          document.documentElement.lang = "sw";
+          status.textContent = "Inapakia…";
+          retry.textContent = "Jaribu tena";
+        }
+        root.inert = true;
+        status.hidden = false;
+        retry.addEventListener("click", () => window.location.reload());
+        const slowTimer = window.setTimeout(() => {
+          status.textContent = kiswahili
+            ? "Programu inachukua muda kufunguka."
+            : "The app is taking a while to open.";
+          loader.classList.add("kc-boot-slow");
+          retry.hidden = false;
+        }, 12000);
+
+        document.addEventListener(
+          "kc:boot-ready",
+          () => {
+            window.clearTimeout(slowTimer);
+            root.inert = false;
+            if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+              loader.remove();
+              return;
+            }
+            loader.inert = true;
+            const word = loader.querySelector(".kc-boot-word");
+            const wave = window.getComputedStyle(word, "::after");
+            const fill = wave.getPropertyValue("--kc-fill");
+            const angle = wave.getPropertyValue("--kc-wave-angle");
+            if (fill) loader.style.setProperty("--kc-finish-from", fill);
+            if (angle) loader.style.setProperty("--kc-finish-angle", angle);
+            loader.classList.add("kc-boot-ready");
+            window.setTimeout(() => loader.remove(), 500);
+          },
+          { once: true },
+        );
+      })();
+    </script>
   </body>
 </html>

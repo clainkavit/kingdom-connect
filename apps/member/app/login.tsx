@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 import { Text, View } from "react-native";
-import { AuthCard, TextButton } from "../src/components/auth-card";
+import { TextButton } from "../src/components/auth-card";
+import { EntryCard } from "../src/components/entry-card";
 import { GoogleButton } from "../src/components/first-sign-in";
 import { returnedFromGoogleWithError, startGoogleSignIn } from "../src/lib/first-sign-in";
 import { LoginForm } from "../src/components/login-forms";
@@ -14,35 +15,35 @@ export default function LoginScreen() {
   const router = useRouter();
   return (
     <Guard route="login">
-      <AuthCard
+      <EntryCard
         title={platformName ? t.loginTitle(platformName) : t.logIn}
         subtitle={t.loginSubtitle}
-        footer={
-          <>
-            <View className="flex-row flex-wrap items-center gap-1">
-              <Text className="font-figtree text-sm text-ink-2">{t.newHere}</Text>
-              <TextButton label={t.createAccount} onPress={() => router.push("/sign-up")} />
-            </View>
-          </>
-        }
       >
-        <GoogleButton
-          enabled={googleSignIn}
-          onPress={startGoogleSignIn}
-          returnedWithError={googleSignIn && returnedFromGoogleWithError()}
-        />
-        <LoginForm
-          client={loginClient}
-          onCodeSent={startSession}
-          beforeSubmit={
-            <TextButton
-              end
-              label={t.forgotPassword}
-              onPress={() => router.push("/forgot-password")}
+        <LoginForm client={loginClient} onCodeSent={startSession} />
+        <View className="flex-row flex-wrap items-center gap-x-3">
+          <View className="min-w-0 flex-row flex-wrap items-center gap-x-2">
+            <Text className="font-figtree text-sm text-ink-2">{t.newHere}</Text>
+            <TextButton label={t.createAccount} onPress={() => router.push("/sign-up")} />
+          </View>
+          <View className="ml-auto">
+            <TextButton label={t.forgotPassword} onPress={() => router.push("/forgot-password")} />
+          </View>
+        </View>
+        {googleSignIn ? (
+          <View className="gap-3">
+            <View className="flex-row items-center gap-3">
+              <View className="h-px flex-1 bg-line" />
+              <Text className="font-figtree text-sm text-ink-2">{t.orDivider}</Text>
+              <View className="h-px flex-1 bg-line" />
+            </View>
+            <GoogleButton
+              enabled
+              onPress={startGoogleSignIn}
+              returnedWithError={returnedFromGoogleWithError()}
             />
-          }
-        />
-      </AuthCard>
+          </View>
+        ) : null}
+      </EntryCard>
     </Guard>
   );
 }

@@ -62,9 +62,7 @@ export function RecoveryForm({
 
   return (
     <View className="gap-3">
-      <Text className="text-center font-figtree text-[15px] leading-[22px] text-ink-2">
-        {t.recoveryIntro}
-      </Text>
+      <Text className="font-figtree text-[15px] leading-[22px] text-ink-2">{t.recoveryIntro}</Text>
       <Field label={t.recoveryUsername} value={username} onChange={setUsername} />
       <Field
         label={t.recoveryNewEmail}

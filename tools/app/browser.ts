@@ -58,6 +58,7 @@ export class Session {
         : undefined,
     });
     context.setDefaultTimeout(20_000);
+    context.setDefaultNavigationTimeout(120_000);
     const same = this.contexts.filter((c) => c.label === label || c.label.startsWith(`${label}-`));
     this.contexts.push({ context, label: same.length ? `${label}-${same.length + 1}` : label });
     return context;
@@ -123,16 +124,18 @@ export class Session {
   }
 }
 
-/** Signed-out visitors see the welcome page at `/` without a redirect, so look for the Log in control too. */
+/**
+ * Signed-out visitors see the welcome page at `/` without a redirect. The answer waits until the page shows either
+ * the Log in control or the signed-in menu, since a page still loading shows neither.
+ */
 async function looksSignedOut(page: Page): Promise<boolean> {
   await page.goto("/");
-  await page.waitForLoadState("networkidle").catch(() => undefined);
   if (signedOutPaths.some((p) => new URL(page.url()).pathname.startsWith(p))) return true;
-  return page
+  const logIn = page
     .getByRole("link", { name: /^(Log in|Ingia)$/ })
-    .or(page.getByRole("button", { name: /^(Log in|Ingia)$/ }))
-    .first()
-    .isVisible();
+    .or(page.getByRole("button", { name: /^(Log in|Ingia)$/ }));
+  await logIn.or(page.getByRole("navigation")).first().waitFor({ timeout: 120_000 });
+  return logIn.first().isVisible();
 }
 
 async function signIn(page: Page, account: Account) {

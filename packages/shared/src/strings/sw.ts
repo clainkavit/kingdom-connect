@@ -1994,6 +1994,7 @@ export const sw: Strings = {
   firstFailed: "Hilo halikufanikiwa. Jaribu tena.",
   homeVerifiedMember: "Mwanachama aliyethibitishwa",
   myProfilesTitle: "Wasifu wangu",
+  myProfilesBadgeTitle: "Beji ya Mtaalamu aliyethibitishwa",
   myProfilesCertificates: "Ongeza vyeti vyako ili upate beji ya Mtaalamu aliyethibitishwa.",
   myProfilesAddCertificates: "Ongeza vyeti",
   myProfilesBusinessHint:

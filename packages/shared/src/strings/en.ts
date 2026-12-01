@@ -1960,6 +1960,7 @@ export const en = {
   firstFailed: "That did not work. Try again.",
   homeVerifiedMember: "Verified member",
   myProfilesTitle: "My profiles",
+  myProfilesBadgeTitle: "Certified professional badge",
   myProfilesCertificates: "Add your certificates to get the Certified professional badge.",
   myProfilesAddCertificates: "Add certificates",
   myProfilesBusinessHint:

@@ -9,6 +9,7 @@ import { myId, supabase } from "../lib/supabase";
 import { LinkButton } from "./link-button";
 import { useLook } from "./look";
 import { usePalette } from "./palette";
+import { usePhone } from "./sheet";
 
 export const initialsOf = (name: string) =>
   name
@@ -18,12 +19,15 @@ export const initialsOf = (name: string) =>
     .map((w) => w[0]!.toUpperCase())
     .join("");
 
-function useProfileButton() {
+function useCertificateProfile() {
   const { looking } = useLook();
-  const [initials, setInitials] = useState<string | null>(null);
-  const [showTip, setShowTip] = useState(false);
+  const [profile, setProfile] = useState<{
+    id: string;
+    initials: string;
+    eligible: boolean;
+  } | null>(null);
   const pathname = usePathname();
-  useEffect(() => setShowTip(false), [pathname]);
+  const editing = pathname === "/profile/edit";
   useEffect(() => {
     let live = true;
     (async () => {
@@ -34,11 +38,32 @@ function useProfileButton() {
         .select("full_name, profession, certifications")
         .eq("member_id", id)
         .maybeSingle();
-      const name = row?.full_name ?? "";
-      if (live && name.trim()) setInitials(initialsOf(name));
-      if (!live || looking || !row?.profession?.trim() || row.certifications?.trim()) return;
+      if (live && row) {
+        setProfile({
+          id,
+          initials: initialsOf(row.full_name ?? ""),
+          eligible: !looking && Boolean(row.profession?.trim()) && !row.certifications?.trim(),
+        });
+      }
+    })().catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [looking, editing]);
+  return { profile, pathname };
+}
 
-      // Preview the tip on each development reload without consuming the daily reminder.
+function useProfileButton(phone: boolean) {
+  const { profile, pathname } = useCertificateProfile();
+  const [showTip, setShowTip] = useState(false);
+  const [unseen, setUnseen] = useState(false);
+  const inAccount = pathname === "/account";
+  const id = profile?.eligible ? profile.id : undefined;
+  useEffect(() => setShowTip(false), [pathname]);
+  useEffect(() => {
+    if (!id || phone) return;
+    let live = true;
+    (async () => {
       if (process.env.NODE_ENV === "development") {
         setShowTip(true);
         return;
@@ -53,8 +78,56 @@ function useProfileButton() {
     return () => {
       live = false;
     };
-  }, [looking]);
-  return { initials, showTip, closeTip: () => setShowTip(false) };
+  }, [id, phone]);
+  useEffect(() => {
+    if (!id || !phone) return;
+    let live = true;
+    (async () => {
+      const key = `kc:certificate-account-seen:${id}`;
+      if (inAccount) {
+        setUnseen(false);
+        await AsyncStorage.setItem(key, "1");
+      } else if ((await AsyncStorage.getItem(key)) !== "1" && live) {
+        setUnseen(true);
+      }
+    })().catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [id, phone, inAccount]);
+  return {
+    initials: profile?.initials,
+    showTip: Boolean(id && !phone && showTip),
+    showDot: Boolean(id && phone && unseen && !inAccount),
+    closeTip: () => setShowTip(false),
+  };
+}
+
+function CertificateMessage() {
+  const { t } = useLanguage();
+  return (
+    <>
+      <Text className="font-figtree text-sm text-ink-2">{t.myProfilesCertificates}</Text>
+      <LinkButton href="/profile/edit" className="min-h-[44px] justify-center self-start">
+        <Text className="font-figtree-semibold text-sm text-navy underline">
+          {t.myProfilesAddCertificates}
+        </Text>
+      </LinkButton>
+    </>
+  );
+}
+
+export function AccountCertificateTip() {
+  const { profile } = useCertificateProfile();
+  const { t } = useLanguage();
+  if (!profile?.eligible) return null;
+
+  return (
+    <View className="gap-1 border-b border-line bg-blue-soft px-4 pt-3">
+      <Text className="font-figtree-bold text-sm text-ink">{t.myProfilesBadgeTitle}</Text>
+      <CertificateMessage />
+    </View>
+  );
 }
 
 /** The account button in the header: the member's initials in a maroon square, as on the canvas. */
@@ -62,13 +135,14 @@ export function ProfileLink({ color }: { color: string }) {
   const { t } = useLanguage();
   const palette = usePalette();
   const { width } = useWindowDimensions();
-  const { initials, showTip, closeTip } = useProfileButton();
+  const phone = usePhone();
+  const { initials, showTip, showDot, closeTip } = useProfileButton(phone);
   const onDark = color.toLowerCase() === "#ffffff";
   return (
     <View style={{ position: "relative", zIndex: 20 }}>
       <LinkButton
         href="/account"
-        label={t.myAccount}
+        label={showDot ? `${t.myAccount}. ${t.myProfilesBadgeTitle}` : t.myAccount}
         className="h-11 w-11 items-center justify-center rounded-xl"
       >
         {initials ? (
@@ -84,6 +158,21 @@ export function ProfileLink({ color }: { color: string }) {
         ) : (
           <CircleUser size={22} color={color} aria-hidden />
         )}
+        {showDot ? (
+          <View
+            aria-hidden
+            pointerEvents="none"
+            style={{
+              position: "absolute",
+              top: 2,
+              right: 2,
+              width: 10,
+              height: 10,
+              borderRadius: 5,
+            }}
+            className="border border-navy bg-gold"
+          />
+        ) : null}
       </LinkButton>
       {showTip ? (
         <View
@@ -116,12 +205,7 @@ export function ProfileLink({ color }: { color: string }) {
               <X size={18} color={palette.ink2} aria-hidden />
             </Pressable>
           </View>
-          <Text className="font-figtree text-sm text-ink-2">{t.myProfilesCertificates}</Text>
-          <LinkButton href="/profile/edit" className="min-h-[44px] justify-center self-start">
-            <Text className="font-figtree-semibold text-sm text-navy underline">
-              {t.myProfilesAddCertificates}
-            </Text>
-          </LinkButton>
+          <CertificateMessage />
         </View>
       ) : null}
     </View>

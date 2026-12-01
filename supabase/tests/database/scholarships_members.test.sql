@@ -20,6 +20,11 @@ insert into public.opportunities (id, poster_staff_id, type, title, remote, desc
 values ('00000000-0000-0000-0000-00000000270a', '00000000-0000-0000-0000-0000000027a1', 'scholarship',
         'Medical Master''s Scholarship 2027', false, repeat('A scholarship for doctors. ', 6),
         current_date + 40, 'published', now());
+insert into public.opportunities (id, poster_staff_id, type, title, employment_type, remote, sector_id, description,
+                                  closing_at, status, published_at)
+select '00000000-0000-0000-0000-00000000270b', '00000000-0000-0000-0000-0000000027a1', 'job', 'Clinic Nurse',
+       'full_time', true, s.id, repeat('A fair description of the work to do. ', 4), current_date + 40, 'published', now()
+from public.sectors s limit 1;
 insert into public.scholarship_details (opportunity_id, provider, level, field_of_study_id, place, country, pays,
                                         who_can_apply)
 select '00000000-0000-0000-0000-00000000270a', 'Test Health Fund', 'masters', f.id, 'abroad', 'Germany',
@@ -53,7 +58,8 @@ select is((select count(*)::int from public.opportunity_list(q => 'Health Fund')
            where id = '00000000-0000-0000-0000-00000000270a'), 1, 'search finds it by its provider');
 select is((select scholarship ->> 'who_can_apply' from public.opportunity_detail('00000000-0000-0000-0000-00000000270a')),
   'Medical graduates from Tanzania.', 'the detail gives Who can apply');
-select ok((select bool_and(scholarship is null) from public.opportunity_list() where type <> 'scholarship'),
+select is((select count(*)::int from public.opportunity_list(kind => 'job')
+           where id = '00000000-0000-0000-0000-00000000270b' and scholarship is null), 1,
   'other posts carry no scholarship details');
 
 select ok(exists (select 1 from public.scan_opportunities() where id = '00000000-0000-0000-0000-00000000270a'),

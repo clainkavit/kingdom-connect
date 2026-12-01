@@ -289,7 +289,10 @@ function PhoneBand({ unread }: { unread: number }) {
       </View>
     );
   return (
-    <View style={{ zIndex: 10 }} className="flex-row items-center justify-between bg-navy px-5 py-3">
+    <View
+      style={{ zIndex: 10 }}
+      className="flex-row items-center justify-between bg-navy px-5 py-3"
+    >
       <Mark />
       <View className="flex-row items-center">
         <NotificationBell count={unread} color="#ffffff" />

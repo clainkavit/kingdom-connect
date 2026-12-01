@@ -6,6 +6,14 @@ import logo from "../../assets/brand/logo.jpg";
 import { useLanguage } from "../lib/language";
 import "./landing.css";
 
+export function WelcomePhoto() {
+  return (
+    <div className="kc-welcome-photo" aria-hidden="true">
+      <Image source={hands} resizeMode="cover" style={{ width: "100%", height: "100%" }} />
+    </div>
+  );
+}
+
 export function Landing() {
   const { language, t, platformName, setLanguage } = useLanguage();
 
@@ -42,9 +50,7 @@ export function Landing() {
             <Link href="/login">{t.logIn}</Link>
           </div>
         </div>
-        <div className="kc-welcome-photo" aria-hidden="true">
-          <Image source={hands} resizeMode="cover" style={{ width: "100%", height: "100%" }} />
-        </div>
+        <WelcomePhoto />
       </main>
       <footer className="kc-welcome-footer">
         <Link href="/terms">{t.legalTerms}</Link>

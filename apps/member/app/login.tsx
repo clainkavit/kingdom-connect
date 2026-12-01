@@ -18,26 +18,17 @@ export default function LoginScreen() {
       <EntryCard
         title={platformName ? t.loginTitle(platformName) : t.logIn}
         subtitle={t.loginSubtitle}
-        footer={
-          <>
-            <View className="flex-row flex-wrap items-center gap-1">
-              <Text className="font-figtree text-sm text-ink-2">{t.newHere}</Text>
-              <TextButton label={t.createAccount} onPress={() => router.push("/sign-up")} />
-            </View>
-          </>
-        }
       >
-        <LoginForm
-          client={loginClient}
-          onCodeSent={startSession}
-          beforeSubmit={
-            <TextButton
-              end
-              label={t.forgotPassword}
-              onPress={() => router.push("/forgot-password")}
-            />
-          }
-        />
+        <LoginForm client={loginClient} onCodeSent={startSession} />
+        <View className="flex-row flex-wrap items-center gap-x-3">
+          <View className="min-w-0 flex-row flex-wrap items-center gap-x-2">
+            <Text className="font-figtree text-sm text-ink-2">{t.newHere}</Text>
+            <TextButton label={t.createAccount} onPress={() => router.push("/sign-up")} />
+          </View>
+          <View className="ml-auto">
+            <TextButton label={t.forgotPassword} onPress={() => router.push("/forgot-password")} />
+          </View>
+        </View>
         {googleSignIn ? (
           <View className="gap-3">
             <View className="flex-row items-center gap-3">

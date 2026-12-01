@@ -1,7 +1,10 @@
 import { Link } from "expo-router";
+import ChevronLeft from "lucide-react-native/icons/chevron-left";
 import { Image } from "react-native";
 import logo from "../../assets/brand/logo.jpg";
 import { useLanguage } from "../lib/language";
+import type { EntryBack } from "./auth-card";
+import { WelcomePhoto } from "./landing.web";
 import { LanguageSwitch } from "./language-switch";
 import "./landing.css";
 
@@ -11,12 +14,14 @@ export function EntryCard({
   children,
   footer,
   back,
+  wide,
 }: {
   title: string;
   subtitle?: string;
   children: React.ReactNode;
   footer?: React.ReactNode;
-  back?: { label: string; onPress: () => void };
+  back?: EntryBack;
+  wide?: boolean;
 }) {
   const { t, platformName } = useLanguage();
 
@@ -28,16 +33,41 @@ export function EntryCard({
         </Link>
         <LanguageSwitch pill />
       </header>
-      <main className="kc-entry-main">
-        {back ? (
-          <button className="kc-entry-back" type="button" onClick={back.onPress}>
-            {back.label}
-          </button>
-        ) : null}
-        <h1>{title}</h1>
-        {subtitle ? <p className="kc-welcome-description">{subtitle}</p> : null}
-        <div className="kc-entry-form">{children}</div>
-        {footer ? <div className="kc-entry-account">{footer}</div> : null}
+      <main className="kc-welcome-main">
+        <div
+          className="kc-entry-scroll"
+          role="region"
+          aria-labelledby="kc-entry-title"
+          tabIndex={0}
+        >
+          <div
+            className={`kc-entry-copy${wide ? " kc-entry-copy-wide" : ""}${back ? " kc-entry-copy-with-back" : ""}`}
+          >
+            {back ? (
+              <button type="button" className="kc-entry-back-text" onClick={back.onPress}>
+                {back.label}
+              </button>
+            ) : null}
+            <div className="kc-entry-heading">
+              {back ? (
+                <button
+                  className="kc-entry-back-icon"
+                  type="button"
+                  aria-label={back.label}
+                  title={back.label}
+                  onClick={back.onPress}
+                >
+                  <ChevronLeft size={22} color="currentColor" aria-hidden />
+                </button>
+              ) : null}
+              <h1 id="kc-entry-title">{title}</h1>
+            </div>
+            {subtitle ? <p className="kc-welcome-description">{subtitle}</p> : null}
+            <div className="kc-entry-form">{children}</div>
+            {footer ? <div className="kc-entry-account">{footer}</div> : null}
+          </div>
+        </div>
+        <WelcomePhoto />
       </main>
       <footer className="kc-welcome-footer">
         <Link href="/terms">{t.legalTerms}</Link>

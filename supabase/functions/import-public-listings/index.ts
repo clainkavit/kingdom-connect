@@ -27,8 +27,12 @@ import {
 import {
   CSCUK_LIST,
   geminiScholarshipRequest,
+  moeClosingHint,
+  moeLanguage,
+  type Notice,
   readCscukLinks,
   readCscukNotice,
+  readDaadNotice,
   readScholarshipCheck,
   scholarshipListing,
 } from "../_shared/scholarships.ts";
@@ -37,6 +41,8 @@ const MAX_NEST_PAGES = 10;
 const MAX_ADVERTS_PER_RUN = 4;
 const MAX_TRANSLATIONS_PER_RUN = 60;
 const MAX_SCHOLARSHIP_CHECKS = 12;
+const MAX_COLLECTED_CHECKS = 10;
+const MAX_PDF_BYTES = 15 * 1024 * 1024;
 const LOOKUP_SECONDS = 40;
 const HEADERS = {
   "Content-Type": "application/json",
@@ -174,13 +180,100 @@ async function readCscuk(): Promise<Read> {
     }
     const made = scholarshipListing(
       notice,
-      readScholarshipCheck(await gemini(geminiScholarshipRequest(notice))),
+      readScholarshipCheck(await gemini(geminiScholarshipRequest(notice, undefined, today))),
       today,
     );
     if (made === "filtered") filteredOut++;
     else if (made !== "not_open") listings.push(made);
   }
   return { ...fromList(listings), filteredOut };
+}
+
+/** A notice's PDF for the AI, or nothing when it cannot be fetched or is too large. */
+async function pdfBase64(url: string): Promise<string | undefined> {
+  const res = await fetch(url, {
+    headers: { "User-Agent": HEADERS["User-Agent"] },
+    signal: AbortSignal.timeout(60_000),
+  });
+  if (!res.ok) return undefined;
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  if (bytes.length > MAX_PDF_BYTES || String.fromCharCode(...bytes.slice(0, 4)) !== "%PDF")
+    return undefined;
+  return encodeBase64(bytes);
+}
+
+type CollectedLink = { url: string; link_key: string; title: string; closing_hint: string | null };
+type Outcome = Listing | "filtered" | "not_open";
+
+async function checkNotice(notice: Notice, pdf: string | undefined, today: string) {
+  return readScholarshipCheck(await gemini(geminiScholarshipRequest(notice, pdf, today)));
+}
+
+/**
+ * O26: a Ministry notice is a PDF. The deadline the Ministry shows on its list is the one used; a notice without
+ * one (a list of names) never reaches the AI.
+ */
+async function moeNotice(link: CollectedLink, today: string): Promise<Outcome> {
+  const listed = moeClosingHint(link.closing_hint ?? undefined);
+  if (!listed || listed < today) return "not_open";
+  const notice: Notice = {
+    url: link.url,
+    slug: link.link_key,
+    title: link.title,
+    text: "",
+    countries: null,
+    language: moeLanguage(link.title),
+  };
+  const pdf = await pdfBase64(link.url);
+  if (!pdf) throw new Error("The Ministry PDF could not be fetched");
+  const checked = await checkNotice(notice, pdf, today);
+  return scholarshipListing(notice, { ...checked, closing_date: listed, rolling: false }, today);
+}
+
+/** O26: a DAAD page lists the countries that may apply; its deadline is in the announcement PDF it links. */
+async function daadNotice(link: CollectedLink, today: string): Promise<Outcome> {
+  const notice = { ...readDaadNotice(await getText(link.url), link.url), slug: link.link_key };
+  if (notice.countries && !notice.countries.includes("tanzania")) return "filtered";
+  const pdf = notice.announcement ? await pdfBase64(notice.announcement) : undefined;
+  return scholarshipListing(notice, await checkNotice(notice, pdf, today), today);
+}
+
+/**
+ * O26: notices whose links the GitHub Actions collector stored. Each is checked once (again weekly while not
+ * open); a notice that fails is left for the next run. Listings stay seen while their notice is on the list.
+ */
+async function readCollected(
+  key: string,
+  read: (link: CollectedLink, today: string) => Promise<Outcome>,
+): Promise<Read> {
+  if (!geminiKey())
+    throw new Error("GEMINI_API_KEY is not set, so scholarship notices cannot be checked");
+  const links = (await sql`
+    select url, link_key, title, closing_hint
+    from private.scholarship_links_to_check(${key}, ${MAX_COLLECTED_CHECKS})`) as unknown as CollectedLink[];
+  const today = tanzaniaToday();
+  const listings: Listing[] = [];
+  let filteredOut = 0;
+  let failures = 0;
+  let lastFailure = "";
+  for (const link of links) {
+    try {
+      const made = await read(link, today);
+      const outcome = typeof made === "string" ? made : "listed";
+      if (made === "filtered") filteredOut++;
+      else if (typeof made !== "string") listings.push(made);
+      await sql`select private.mark_scholarship_link(${key}, ${link.url}, ${outcome})`;
+    } catch (error) {
+      failures++;
+      lastFailure = error instanceof Error ? error.message : String(error);
+    }
+  }
+  if (links.length > 0 && failures === links.length) throw new Error(lastFailure);
+  const [known] = await sql`select private.scholarship_seen_ids(${key}) as ids`;
+  const seen = [
+    ...new Set([...((known?.ids ?? []) as string[]), ...listings.map((l) => l.external_id)]),
+  ];
+  return { listings, seen, markGone: true, filteredOut };
 }
 
 const fromList = (listings: Listing[]): Read => ({
@@ -195,6 +288,8 @@ const readers: Record<string, () => Promise<Read>> = {
   crdb: async () => fromList(readCrdb(await getJson(CRDB_URL))),
   ajira_adverts: readAjiraAdvertsAll,
   cscuk: () => readCscuk(),
+  moe: () => readCollected("moe", moeNotice),
+  daad: () => readCollected("daad", daadNotice),
 };
 
 /** Translate the title and summary of listings that have none yet, 20 at a time. A failed batch waits for staff. */

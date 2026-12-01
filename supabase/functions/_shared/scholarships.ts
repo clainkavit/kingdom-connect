@@ -36,10 +36,15 @@ export type Notice = {
   text: string;
   /** The eligible countries the page itself lists, lower case, or null when it lists none. */
   countries: string[] | null;
+  /** The announcement PDF a page points to, which the reader hands to the AI (DAAD). */
+  announcement?: string;
+  provider?: string;
+  language?: "en" | "sw";
 };
 
 export type Checked = {
   eligibility: (typeof ELIGIBILITY)[number];
+  provider?: string;
   quote?: string;
   who_can_apply?: string;
   level?: (typeof LEVELS)[number];
@@ -52,29 +57,51 @@ export type Checked = {
   summary?: string;
 };
 
+/** Named entities the source pages use; numeric ones are decoded from their number. Case matters (Ouml, ouml). */
 const ENTITIES: Record<string, string> = {
-  "&amp;": "&",
-  "&nbsp;": " ",
-  "&#8217;": "’",
-  "&rsquo;": "’",
-  "&#8216;": "‘",
-  "&lsquo;": "‘",
-  "&#8211;": "–",
-  "&ndash;": "–",
-  "&#8220;": "“",
-  "&#8221;": "”",
-  "&quot;": '"',
-  "&#039;": "'",
-  "&lt;": "<",
-  "&gt;": ">",
+  amp: "&",
+  nbsp: " ",
+  quot: '"',
+  apos: "'",
+  lt: "<",
+  gt: ">",
+  rsquo: "’",
+  lsquo: "‘",
+  rdquo: "”",
+  ldquo: "“",
+  bdquo: "„",
+  ndash: "–",
+  mdash: "—",
+  hellip: "…",
+  bull: "•",
+  auml: "ä",
+  ouml: "ö",
+  uuml: "ü",
+  Auml: "Ä",
+  Ouml: "Ö",
+  Uuml: "Ü",
+  szlig: "ß",
+  eacute: "é",
+  egrave: "è",
+  aacute: "á",
+  agrave: "à",
+  ccedil: "ç",
+  ocirc: "ô",
 };
 
-/** Plain text from HTML: scripts and styles dropped, tags removed, common entities decoded. */
+function entity(whole: string, name: string): string {
+  if (name.startsWith("#x") || name.startsWith("#X"))
+    return String.fromCodePoint(parseInt(name.slice(2), 16));
+  if (name.startsWith("#")) return String.fromCodePoint(Number(name.slice(1)));
+  return ENTITIES[name] ?? ENTITIES[name.toLowerCase()] ?? whole;
+}
+
+/** Plain text from HTML: scripts and styles dropped, tags removed, entities decoded. */
 export function htmlText(html: string): string {
   return html
     .replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ")
     .replace(/<[^>]+>/g, " ")
-    .replace(/&[#a-z0-9]+;/gi, (e) => ENTITIES[e.toLowerCase()] ?? " ")
+    .replace(/&(#x[0-9a-f]{1,6}|#\d{1,7}|[a-z]{2,8});/gi, entity)
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -109,6 +136,7 @@ const CHECK_SCHEMA = {
   type: "OBJECT",
   properties: {
     eligibility: { type: "STRING", enum: [...ELIGIBILITY] },
+    provider: { type: "STRING", nullable: true },
     quote: { type: "STRING", nullable: true },
     who_can_apply: { type: "STRING", nullable: true },
     level: { type: "STRING", enum: [...LEVELS], nullable: true },
@@ -123,11 +151,14 @@ const CHECK_SCHEMA = {
   required: ["eligibility", "rolling"],
 };
 
-export function geminiScholarshipRequest(notice: Notice) {
+/** The notice's text, and its PDF when there is one (a Ministry notice is only a PDF; DAAD links one). */
+export function geminiScholarshipRequest(notice: Notice, pdfBase64?: string, today?: string) {
+  const pdf = pdfBase64 ? [{ inline_data: { mime_type: "application/pdf", data: pdfBase64 } }] : [];
   return {
     contents: [
       {
         parts: [
+          ...pdf,
           {
             text:
               `This is the official notice of a scholarship, fellowship or grant: "${notice.title}" (${notice.url}).\n` +
@@ -140,13 +171,16 @@ export function geminiScholarshipRequest(notice: Notice) {
               "2. quote: the exact sentence from the notice that your answer rests on.\n" +
               "3. who_can_apply: one line under 300 characters with the level of study, field, age and other " +
               "conditions, as the notice states them.\n" +
-              "4. level, field_of_study, place (abroad, online or tanzania), country (where it takes place, if " +
+              "4. provider: the organisation that gives it. level, field_of_study, place (abroad, online or tanzania), country (where it takes place, if " +
               "abroad), pays (what it funds, as the notice says), summary (one line under 200 characters).\n" +
+              (today ? `Today is ${today}. ` : "") +
               "5. closing_date: the next closing date for applications as YYYY-MM-DD, only if it is stated and " +
               "applications are open or about to open; null if applications are closed or no date is given. " +
+              "If the notice gives a deadline that repeats each year (for example 1 March each year), give its " +
+              "next date after today. " +
               "rolling: true only if applications are accepted at any time.\n" +
               "Use null for anything the notice does not state. Do not invent details.\n\n" +
-              `Notice:\n${notice.text}`,
+              (notice.text ? `Notice:\n${notice.text}` : "The notice is the attached PDF."),
           },
         ],
       },
@@ -174,6 +208,7 @@ export function readScholarshipCheck(answer: unknown): Checked {
   if (!eligibility) throw new Error("Gemini answered a scholarship notice in an unexpected shape");
   return {
     eligibility,
+    provider: text(read.provider, 120),
     quote: text(read.quote, 500),
     who_can_apply: text(read.who_can_apply, 500),
     level: oneOf(LEVELS, read.level),
@@ -190,6 +225,81 @@ export function readScholarshipCheck(answer: unknown): Checked {
 const PROVIDERS: Record<string, string> = {
   "cscuk.fcdo.gov.uk": "Commonwealth Scholarship Commission",
 };
+
+export const DAAD_SEARCH =
+  "https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database/";
+/** DAAD's code for Tanzania as the country of origin in its search. */
+export const DAAD_TANZANIA = "213";
+
+/** One address per DAAD scholarship, asked with Tanzania as the country of origin. */
+export function daadDetailUrl(href: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(href);
+  } catch {
+    return null;
+  }
+  const detail = url.searchParams.get("detail");
+  if (url.host !== "www2.daad.de" || !detail || !/^\d+$/.test(detail)) return null;
+  return `${DAAD_SEARCH}?status=&origin=${DAAD_TANZANIA}&detail=${detail}`;
+}
+
+export function readDaadNotice(html: string, url: string): Notice {
+  const title = html.match(/<h2 class="title">([\s\S]*?)<\/h2>/);
+  if (!title) throw new Error("The DAAD page is in an unexpected shape");
+  const start = html.search(/submit an application/i);
+  const end = html.search(/is the country in which you are living/i);
+  const list = start >= 0 && end > start ? html.slice(start, end) : "";
+  const countries = [...list.matchAll(/<option[^>]*>([^<]+)<\/option>/g)]
+    .map((m) => htmlText(m[1]!).toLowerCase().split(",")[0]!.trim())
+    .filter(Boolean);
+  const announcement = html.match(
+    /<a href="(https:\/\/[^"]+\.pdf)"[^>]*>\s*Current Announcement\s*<\/a>/i,
+  );
+  const body = html.slice(html.indexOf(title[0]) + title[0].length, start >= 0 ? start : undefined);
+  return {
+    url,
+    slug: new URL(url).searchParams.get("detail") ?? url,
+    title: htmlText(title[1]!.replace(/<strong>[\s\S]*?<\/strong>/g, "")),
+    text: htmlText(body).slice(0, MAX_NOTICE_CHARS),
+    countries: countries.length ? countries : null,
+    announcement: announcement?.[1],
+  };
+}
+
+const MONTHS = [
+  "january",
+  "february",
+  "march",
+  "april",
+  "may",
+  "june",
+  "july",
+  "august",
+  "september",
+  "october",
+  "november",
+  "december",
+];
+
+/** The Ministry list's "Mwisho wa maombi" text, such as "February 15, 2027 at 8:00 AM", as a date; "-" is none. */
+export function moeClosingHint(hint: string | undefined): string | null {
+  const m = hint?.match(/([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})/);
+  const month = m ? MONTHS.indexOf(m[1]!.toLowerCase()) : -1;
+  if (!m || month < 0) return null;
+  return `${m[3]}-${String(month + 1).padStart(2, "0")}-${m[2]!.padStart(2, "0")}`;
+}
+
+/** The Ministry's file id in a download link, which names the notice. */
+export function moeAssetId(url: string): string | null {
+  return decodeURIComponent(url).match(/media-assets\/([A-Z0-9]{20,})/)?.[1] ?? null;
+}
+
+const SWAHILI = /\b(UFADHILI|MASOMO|SERIKALI|MAJINA|WANAFUNZI|KWA|NA|YA|WA)\b/i;
+
+export function moeLanguage(title: string): "en" | "sw" {
+  return SWAHILI.test(title) ? "sw" : "en";
+}
 
 /**
  * A listing to save, "filtered" when Tanzanians cannot apply, or "not_open" when there is no open closing date
@@ -216,11 +326,11 @@ export function scholarshipListing(
   return {
     external_id: `${notice.slug}:${checked.rolling ? "rolling" : checked.closing_date}`,
     title: notice.title.slice(0, 300),
-    employer: PROVIDERS[new URL(notice.url).host],
+    employer: notice.provider ?? checked.provider ?? PROVIDERS[new URL(notice.url).host],
     summary: checked.summary,
     details: {},
     original_url: notice.url,
-    language: "en",
+    language: notice.language ?? "en",
     closing_on: checked.rolling ? undefined : checked.closing_date,
     eligibility,
     eligibility_quote: quote,

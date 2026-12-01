@@ -294,12 +294,13 @@ Level 3 businesses and Administrators post opportunities, including tenders. Eve
 - **OPP-7** As a poster, I want Kingdom Connect to pick the most trusted people for my post so that I get a short list instead of reading every response (decided 14 Nov).
 - **OPP-8** As a member who did work through Kingdom Connect, I want to rate the other side, and be rated, so that good work and fair posters are known (decided 14 Nov).
 - **OPP-9** As a member, I want to see public Tanzanian tenders and jobs alongside members' posts, so that I find them without searching government and company sites one by one (decided 27 Nov, [#373](https://github.com/clainkavit/kingdom-connect/issues/373)).
+- **OPP-10** As a member, I want to see scholarships, fellowships and grants that Tanzanians can apply for, in every field, so that I do not miss funding for study or a paid programme (decided 2 Dec, [#389](https://github.com/clainkavit/kingdom-connect/issues/389); the collaborator's agreement is still pending).
 
 **Posting form: required fields**
 
 | Field | Rule |
 |---|---|
-| Type | Job, Partnership, Collaboration, Investment, Tender (Tender added 15 Oct). An internship is a Job with employment type Internship; training goes in Training & Courses (section 12). Training/Internship removed 19 Oct |
+| Type | Job, Partnership, Collaboration, Investment, Tender (Tender added 15 Oct). An internship is a Job with employment type Internship; training goes in Training & Courses (section 12). Training/Internship removed 19 Oct. Scholarship / Fellowship (OPP-10, added 2 Dec) comes in as a public listing; whether a Level 3 poster can post one is open ([#389](https://github.com/clainkavit/kingdom-connect/issues/389)) |
 | Title and role | Required |
 | Employment type | Full-time, Part-time, Contract, Internship (jobs only) |
 | Location | Tanzanian region/district, or Remote |
@@ -326,6 +327,26 @@ Level 3 businesses and Administrators post opportunities, including tenders. Eve
 - **Fees.** The no-fee rule does not cover public listings. A public tender shows "Fees or bid security may apply. See the official notice." unless staff type the exact fee. A listing with no fee note tells the member that any fee is set by the advertiser and to read the official notice before paying anything.
 - **Closing.** A listing closes on its closing date, or when the daily read no longer finds it at the source. Listings past their closing date, or gone from their source, leave the staff queue.
 - **Audit.** Each import run (as a routine system entry), each approval or discard, each feature and each change to the sources is written to the audit log.
+
+**Scholarships and fellowships (OPP-10, decided 2 Dec, [#389](https://github.com/clainkavit/kingdom-connect/issues/389); the collaborator's agreement is still pending).** A public listing type beside Tender and Job, with "Apply on the official site" and no responses, as above.
+
+- **What counts.** Scholarships (money for a degree or study), fellowships (paid programmes with a set term) and grants to individuals, in every field. Not competitions, awards, hackathons or conferences. A free course is a Training (section 12) and an internship is a Job with employment type Internship.
+- **Fields (proposed, to confirm in #389).**
+  - Provider, title, level (Undergraduate, Master's, PhD, Short programme or Non-degree), field of study from a new Field of study list, where it takes place (a country, Online or In Tanzania), what it pays (full funding, partial funding or a stipend, as the notice says) and a **Who can apply** line (level, field, age and other conditions).
+  - The business Sector list is not used for this type.
+- **Only ones Tanzanians can apply for.**
+  - For each notice the daily reader brings in, the AI already used for translation (Gemini, free tier) answers whether Tanzanians can apply: yes, no or unclear. It stores the sentence it based that on, which staff see.
+  - "No" never reaches the queue. Staff see, per source, how many were filtered out on each run.
+  - "Unclear" reaches the queue labelled "Eligibility unclear" for staff to check.
+  - The AI also drafts the Who can apply line; staff can edit it before approving, as with the translated title.
+  - A listing staff add by hand skips the AI check and needs a required "Tanzanians can apply" tick.
+- **Sources.**
+  - Read daily: the Commonwealth Scholarship Commission in the UK, Tanzania's Ministry of Education scholarship notices and the DAAD scholarship database (Tanzania as country of origin).
+  - The Ministry and DAAD build their lists with JavaScript, and the Ministry's data feed refuses outside computers. A daily GitHub Actions job (free on this public repository) opens those two list pages in a headless browser and hands only the notice links to the server. The reader then reads each notice page, which both sites serve as plain pages, and runs the eligibility check. A source the job cannot read shows as failed to staff, as any other source does.
+  - Added by hand: Chevening, Mastercard Foundation Scholars, Fulbright Tanzania and Erasmus Mundus, and any other official notice. Staff may find a notice on a collector site, but the button always opens the official notice.
+- **Deadlines.** A real closing date up to 12 months ahead, or Rolling. A programme whose dates are not announced is not listed. Other types keep the 90-day limit.
+- **Matching.** Scan ranks these by the member's study course (`study_course` on the profile) against the listing's field of study. Proposed, to confirm in #389: also by level against `study_year` where the notice gives one.
+- **Filters (proposed, to confirm in #389).** The Opportunities list gets a Scholarship / Fellowship type filter, with Level and Field of study filters inside it.
 
 Partnership and Collaboration keep both names from the Plan but share the same fields and action.
 
@@ -639,7 +660,7 @@ On Supabase/Postgres (the stack, decided 20 Oct, see section 15), these rules ar
 | Verification request | Member, level requested, documents, reviewer, reason | Pending, Approved, Rejected |
 | Connection | Requester, receiver, note | Sent, Accepted, Declined, Withdrawn, Expired |
 | Message thread / message | Members, idea link (optional), body, attachments | Active, Reported, Closed |
-| Opportunity | Poster (Level 3 member, admin, or a public listing's source), type (including Tender), title, location, sector, skills wanted (tags), closing date, no-fee flag, featured flag | Draft, Pending review, Published, Closed, Expired, Hidden, Removed |
+| Opportunity | Poster (Level 3 member, admin, or a public listing's source), type (including Tender and Scholarship / Fellowship), title, location, sector, skills wanted (tags), closing date, no-fee flag, featured flag | Draft, Pending review, Published, Closed, Expired, Hidden, Removed |
 | Response (replaces Application, 19 Oct) | Opportunity, member, kind (Application for Jobs, Interest for other types), CV or attachment, note | New, Shortlisted, Declined, Withdrawn |
 | Idea | Owner, summary fields, details, attachments, visibility | Draft, Pending moderation, Published, Archived, Hidden, Removed |
 | Idea access request | Idea, requester, role, anonymous flag, NDA version, accepted at | Pending, Approved, Declined, NDA accepted, Revoked |
@@ -1068,6 +1089,14 @@ Year 1 targets come from the Project Plan v1.1; the product measures below show 
 - They are an exception to the free-only rule for training: a fee note shows instead.
 - Every "official site" button, for public tenders, jobs, trainings and events, opens that exact notice at the source, not the source's general list.
 
+**Decided on 2 December 2026 (scholarships and fellowships, Champion, [#389](https://github.com/clainkavit/kingdom-connect/issues/389); the collaborator's agreement is still pending)**
+- A new Opportunity type, Scholarship / Fellowship, brought in as a public listing with "Apply on the official site" (section 10). Courses stay in Training and internships stay Jobs.
+- Scholarships, fellowships and grants to individuals in every field, with a new Field of study list. No competitions or awards.
+- The daily reader's AI decides whether Tanzanians can apply. "No" is dropped with a count per source, "unclear" reaches staff labelled, and staff edit the AI's Who can apply line. Hand-added listings need a "Tanzanians can apply" tick.
+- Sources: the Commonwealth Scholarship Commission, the Ministry of Education and DAAD read daily, the last two through a free GitHub Actions job that collects their notice links; Chevening, Mastercard Foundation, Fulbright Tanzania and Erasmus Mundus added by hand.
+- Closing dates up to 12 months ahead, or Rolling; nothing is listed before its dates are announced.
+- Open: whether a Level 3 poster can post this type.
+
 **Open.** Every open question is a ticket on the [wayfinder map](https://github.com/clainkavit/kingdom-connect/issues/1) and is linked where it applies above.
 
 **Outside this spec**
@@ -1122,6 +1151,7 @@ Year 1 targets come from the Project Plan v1.1; the product measures below show 
 | 27 Nov 2026 | Public listings (OPP-9): public tenders and jobs imported daily for staff review, and the no-fee exception for them (#373, #374) | 10, 16, 18 |
 | 28 Nov 2026 | Public listings: the staff review queue and sources (#376), and what members see, with "Apply on the official site" for every verified member (#375) | 5, 10, 18 |
 | 29 Nov 2026 | Public trainings and events in Growth, imported for staff review, registered on the official site (#384); every official-site button opens the exact notice | 5, 10, 12, 16, 18 |
+| 2 Dec 2026 | Scholarships and fellowships (OPP-10): a new public listing type, filtered by AI for Tanzanian eligibility, read daily from the Commonwealth, the Ministry of Education and DAAD (#389) | 10, 16, 18 |
 | 4 Nov 2026 | Member dashboard: Release 1 widgets, My activity as requests sent, quick actions by level | 7, 18 |
 | 4 Nov 2026 | Admin dashboard: Release 1 counts only, live counts reloaded every 15 minutes | 7, 18 |
 | 4 Nov 2026 | Legal acceptance enforced on the server: no member data until the current terms and privacy notice are accepted | 13, 18 |

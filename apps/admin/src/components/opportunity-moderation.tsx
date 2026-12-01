@@ -5,6 +5,7 @@ import {
   employmentTypes,
   formatDate,
   opportunityProblem,
+  type ListingType,
   parseSkills,
   postTypes,
   tanzaniaDate,
@@ -32,12 +33,13 @@ import { ScreenTitle } from "./screens";
 import { ErrorState, LoadingRows } from "./states";
 import { buttonVariants } from "./ui/button";
 
-export const typeText: Record<PostDetail["type"], TextKey> = {
+export const typeText: Record<ListingType, TextKey> = {
   job: "typeJob",
   partnership: "typePartnership",
   collaboration: "typeCollaboration",
   investment: "typeInvestment",
   tender: "typeTender",
+  scholarship: "typeScholarship",
 };
 
 export const employmentText: Record<(typeof employmentTypes)[number], TextKey> = {

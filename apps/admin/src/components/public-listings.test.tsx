@@ -24,6 +24,15 @@ const listing = (over: Partial<PublicListing> = {}): PublicListing => ({
   suggestedRegionId: "r-singida",
   suggestedDistrictId: null,
   suggestedSectorId: "sec-construction",
+  eligibility: null,
+  eligibilityQuote: null,
+  whoCanApply: null,
+  suggestedLevel: null,
+  suggestedFieldId: null,
+  place: null,
+  country: null,
+  pays: null,
+  rolling: false,
   ...over,
 });
 
@@ -54,6 +63,7 @@ const source = (over: Partial<ListingSource> = {}): ListingSource => ({
   lastRunAt: new Date("2026-11-28T05:40:00+03:00"),
   lastFound: 9,
   lastError: null,
+  lastFilteredOut: null,
   ...over,
 });
 
@@ -72,6 +82,12 @@ const fakeApi = (over: Partial<PublicListingsApi> = {}): PublicListingsApi => ({
     ],
   }),
   districts: vi.fn().mockResolvedValue([{ value: "d-ikungi", label: "Ikungi" }]),
+  fieldsOfStudy: vi.fn().mockResolvedValue([
+    { value: "f-any", label: "Any field" },
+    { value: "f-health", label: "Health and medicine" },
+  ]),
+  approveScholarship: vi.fn().mockResolvedValue({ result: "ok", featured: null }),
+  addScholarship: vi.fn().mockResolvedValue({ result: "ok", featured: null }),
   slots: vi.fn().mockResolvedValue({ used: 2, limit: 5 }),
   approve: vi.fn().mockResolvedValue({ result: "ok", featured: null }),
   approveMany: vi
@@ -150,7 +166,7 @@ describe("PublicListingsScreen queue (O20)", () => {
     expect(api.approveMany).toHaveBeenCalledWith(["l1", "l2"]);
     expect(
       screen.getByText(
-        "1 listing approved and published. 1 still needs a region, sector or closing date. It stays ticked: open it to finish it.",
+        "1 listing approved and published. 1 still needs details, such as a region, sector or closing date, or is a scholarship. It stays ticked: open it to finish it.",
       ),
     ).toBeTruthy();
     expect(screen.queryByText("Constructions of Ikungi bus stand")).toBeNull();
@@ -330,5 +346,169 @@ describe("PublicListingsScreen sources (O20)", () => {
       kind: "jobs",
     });
     expect(screen.getByText("Saved. It shows as waiting for a developer.")).toBeTruthy();
+  });
+});
+
+const scholarship = listing({
+  id: "l3",
+  sourceId: "s-cscuk",
+  sourceName: "Commonwealth Scholarship Commission",
+  kind: "scholarships",
+  title: "Commonwealth Master's Scholarships 2027",
+  employer: "Commonwealth Scholarship Commission",
+  summary: "Full funding for a one-year Master's in the UK.",
+  referenceNo: null,
+  originalUrl: "https://cscuk.fcdo.gov.uk/scholarships/commonwealth-masters-scholarships/",
+  closingOn: "2027-03-01",
+  feeNote: null,
+  translatedTitle: "Ufadhili wa Commonwealth wa shahada ya uzamili 2027",
+  suggestedRegionId: null,
+  suggestedSectorId: null,
+  eligibility: "unclear",
+  eligibilityQuote: "Open to citizens of eligible Commonwealth countries.",
+  whoCanApply: "A first degree and citizenship of an eligible Commonwealth country.",
+  suggestedLevel: "masters",
+  suggestedFieldId: "f-any",
+  place: "abroad",
+  country: "United Kingdom",
+  pays: "Full funding",
+});
+
+describe("PublicListingsScreen scholarships (O24, OPP-10)", () => {
+  it("marks a scholarship whose eligibility is unclear in the queue", async () => {
+    await show(fakeApi({ waiting: vi.fn().mockResolvedValue([listing(), scholarship]) }));
+    expect(screen.getByText("Eligibility unclear")).toBeTruthy();
+  });
+
+  it("opens a scholarship with the reader's answer, its quote and the drafted details", async () => {
+    await show(fakeApi({ waiting: vi.fn().mockResolvedValue([scholarship]) }));
+    await click(/Commonwealth Master's Scholarships 2027/);
+    expect(screen.getByText("Unclear. Check the official notice before you approve.")).toBeTruthy();
+    expect(screen.getByText("Open to citizens of eligible Commonwealth countries.")).toBeTruthy();
+    expect((screen.getByLabelText("Provider") as HTMLInputElement).value).toBe(
+      "Commonwealth Scholarship Commission",
+    );
+    expect((screen.getByLabelText("Level") as HTMLSelectElement).value).toBe("masters");
+    expect((screen.getByLabelText("Field of study") as HTMLSelectElement).value).toBe("f-any");
+    expect((screen.getByLabelText("Country") as HTMLInputElement).value).toBe("United Kingdom");
+    expect((screen.getByLabelText("Who can apply") as HTMLTextAreaElement).value).toMatch(
+      /first degree/,
+    );
+    expect(screen.queryByLabelText("Sector")).toBeNull();
+    expect(screen.queryByLabelText("Region")).toBeNull();
+  });
+
+  it("approves a scholarship with its own details", async () => {
+    const api = fakeApi({ waiting: vi.fn().mockResolvedValue([scholarship]) });
+    await show(api);
+    await click(/Commonwealth Master's Scholarships 2027/);
+    await type("Field of study", "f-health");
+    await click("Approve and publish");
+    expect(api.approveScholarship).toHaveBeenCalledWith(
+      "l3",
+      expect.objectContaining({
+        provider: "Commonwealth Scholarship Commission",
+        level: "masters",
+        fieldId: "f-health",
+        place: "abroad",
+        country: "United Kingdom",
+        pays: "Full funding",
+        closingOn: "2027-03-01",
+        rolling: false,
+      }),
+    );
+    expect(api.approve).not.toHaveBeenCalled();
+    expect(screen.getByText(/^Published\./)).toBeTruthy();
+  });
+
+  it("hides the closing date for a rolling one and shows the server's answer", async () => {
+    const api = fakeApi({
+      waiting: vi.fn().mockResolvedValue([scholarship]),
+      approveScholarship: vi.fn().mockResolvedValue({ result: "place", featured: null }),
+    });
+    await show(api);
+    await click(/Commonwealth Master's Scholarships 2027/);
+    await act(async () => fireEvent.click(screen.getByLabelText("Rolling, no closing date")));
+    expect(screen.queryByLabelText("Closing date")).toBeNull();
+    await click("Approve and publish");
+    expect(api.approveScholarship).toHaveBeenCalledWith(
+      "l3",
+      expect.objectContaining({ rolling: true }),
+    );
+    expect(
+      screen.getByText("Choose where it takes place, and the country if it is abroad."),
+    ).toBeTruthy();
+  });
+
+  it("refuses a closing date more than 12 months ahead before asking the server", async () => {
+    const api = fakeApi({ waiting: vi.fn().mockResolvedValue([scholarship]) });
+    await show(api);
+    await click(/Commonwealth Master's Scholarships 2027/);
+    await type("Closing date", "2099-01-01");
+    await click("Approve and publish");
+    expect(
+      screen.getByText("Set a closing date no more than 12 months ahead, or tick Rolling."),
+    ).toBeTruthy();
+    expect(api.approveScholarship).not.toHaveBeenCalled();
+  });
+
+  it("shows how many notices a source filtered out", async () => {
+    await show(
+      fakeApi({
+        sources: vi.fn().mockResolvedValue([
+          source({
+            id: "s-daad",
+            name: "DAAD",
+            kind: "scholarships",
+            pageUrl: "https://www2.daad.de/x",
+            lastFilteredOut: 4,
+          }),
+        ]),
+      }),
+    );
+    await act(async () => fireEvent.click(screen.getByRole("tab", { name: "Sources" })));
+    expect(screen.getByText("Scholarships")).toBeTruthy();
+    expect(
+      screen.getByText("4 notices on the last run, because Tanzanians cannot apply"),
+    ).toBeTruthy();
+  });
+
+  it("adds a scholarship by hand only with the Tanzanians can apply tick", async () => {
+    const api = fakeApi();
+    await show(api);
+    await act(async () => fireEvent.click(screen.getByRole("tab", { name: "Add a scholarship" })));
+    await type("Title", "Chevening Scholarships 2027");
+    await type("Link to the official notice", "https://www.chevening.org/scholarships/");
+    await type("Provider", "Chevening");
+    await type("Level", "masters");
+    await type("Field of study", "f-any");
+    await type("Where it takes place", "abroad");
+    await type("Country", "United Kingdom");
+    await type("Who can apply", "A degree and two years of work.");
+    await type("Closing date", "2027-02-01");
+    await click("Publish the scholarship");
+    expect(
+      screen.getByText("Tick that Tanzanians can apply, after checking the official notice."),
+    ).toBeTruthy();
+    expect(api.addScholarship).not.toHaveBeenCalled();
+    await act(async () =>
+      fireEvent.click(
+        screen.getByLabelText("Tanzanians can apply. I checked the official notice."),
+      ),
+    );
+    await click("Publish the scholarship");
+    expect(api.addScholarship).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: "Chevening Scholarships 2027",
+        originalUrl: "https://www.chevening.org/scholarships/",
+        provider: "Chevening",
+        tanzaniansCanApply: true,
+        level: "masters",
+        fieldId: "f-any",
+        place: "abroad",
+        country: "United Kingdom",
+      }),
+    );
+    expect(screen.getByText(/^Published\./)).toBeTruthy();
   });
 });

@@ -1,11 +1,18 @@
-import type { EmploymentType, Language, OpportunityType } from "@kingdom-connect/shared";
+import type {
+  EmploymentType,
+  Language,
+  ListingType,
+  OpportunityType,
+  ScholarshipLevel,
+  ScholarshipPlace,
+} from "@kingdom-connect/shared";
 import { regionOptions, sectorOptions, type Option } from "./registration";
 import { parseReason, type ScanReason } from "./scan";
 import { supabase } from "./supabase";
 
 export const OPPORTUNITY_PAGE = 20;
 
-export type PostKind = OpportunityType | "tender";
+export type PostKind = OpportunityType | "tender" | "scholarship";
 
 export type OpportunityFilters = {
   /** Search words; every word must appear in the post. */
@@ -16,20 +23,37 @@ export type OpportunityFilters = {
   sector?: string;
   employment?: EmploymentType;
   postedWithin?: number;
+  /** O27: scholarships only. */
+  level?: ScholarshipLevel;
+  field?: string;
 };
 
 type Named = { en: string; sw: string };
 
+/** O27: what a Scholarship / Fellowship adds to a post (OPP-10). */
+export type ScholarshipInfo = {
+  provider: string;
+  level: ScholarshipLevel;
+  fieldId: string;
+  field: Named;
+  place: ScholarshipPlace;
+  country: string | null;
+  pays: string | null;
+  whoCanApply: string;
+  rolling: boolean;
+};
+
 export type OpportunityCard = {
   id: string;
-  type: PostKind;
+  type: ListingType;
   title: string;
   role: string | null;
   employmentType: EmploymentType | null;
   remote: boolean;
   region: Named | null;
   district: Named | null;
-  sector: Named;
+  /** Null for a Scholarship / Fellowship, which has a field of study instead (OPP-10). */
+  sector: Named | null;
   closingAt: string;
   featured: boolean;
   posterId: string | null;
@@ -49,6 +73,7 @@ export type OpportunityCard = {
   reasons?: ScanReason[];
   /** O21: the source of a public listing (NeST, Ajira, a company); members apply on its official site. */
   publicSource?: string | null;
+  scholarship?: ScholarshipInfo | null;
 };
 
 export type OpportunityDetail = OpportunityCard & {
@@ -92,11 +117,12 @@ export type OpportunityBrowseApi = {
   documentLink: (path: string) => Promise<string | null>;
   sectors: (language: Language) => Promise<Option[]>;
   regions: (language: Language) => Promise<Option[]>;
+  fieldsOfStudy: (language: Language) => Promise<Option[]>;
 };
 
 export type CardRow = {
   id: string;
-  type: PostKind;
+  type: ListingType;
   title: string;
   role: string | null;
   employment_type: EmploymentType | null;
@@ -121,6 +147,18 @@ export type CardRow = {
   poster_verified?: boolean | null;
   reasons?: { code: string; detail: { skills?: string[]; kind?: string } }[] | null;
   public_source?: string | null;
+  scholarship?: {
+    provider: string;
+    level: ScholarshipLevel;
+    field_id: string;
+    field_en: string;
+    field_sw: string;
+    place: ScholarshipPlace;
+    country: string | null;
+    pays: string | null;
+    who_can_apply: string;
+    rolling: boolean;
+  } | null;
 };
 
 const named = (en: string | null, sw: string | null): Named | null =>
@@ -135,7 +173,7 @@ export const card = (r: CardRow): OpportunityCard => ({
   remote: r.remote,
   region: named(r.region_en, r.region_sw),
   district: named(r.district_en, r.district_sw),
-  sector: { en: r.sector_en, sw: r.sector_sw },
+  sector: r.sector_en && r.sector_sw ? { en: r.sector_en, sw: r.sector_sw } : null,
   closingAt: r.closing_at,
   featured: r.featured,
   posterId: r.poster_id,
@@ -152,6 +190,19 @@ export const card = (r: CardRow): OpportunityCard => ({
     ? r.reasons.map(parseReason).filter((x): x is ScanReason => x !== null)
     : undefined,
   publicSource: r.public_source ?? null,
+  scholarship: r.scholarship
+    ? {
+        provider: r.scholarship.provider,
+        level: r.scholarship.level,
+        fieldId: r.scholarship.field_id,
+        field: { en: r.scholarship.field_en, sw: r.scholarship.field_sw },
+        place: r.scholarship.place,
+        country: r.scholarship.country,
+        pays: r.scholarship.pays,
+        whoCanApply: r.scholarship.who_can_apply,
+        rolling: r.scholarship.rolling,
+      }
+    : null,
 });
 
 /** S16 and S17 (O02): published open posts, featured first; one post with its tender fields (O04). */
@@ -173,6 +224,8 @@ export const opportunityBrowseApi: OpportunityBrowseApi = {
       page,
       best,
       q: filters.q?.trim() || null,
+      level: filters.level ?? null,
+      field: filters.field ?? null,
     });
     if (error) throw error;
     return (data as CardRow[]).map(card);
@@ -228,6 +281,18 @@ export const opportunityBrowseApi: OpportunityBrowseApi = {
       officialSearch: row.official_search ?? null,
       feeNote: row.fee_note ?? null,
     };
+  },
+
+  async fieldsOfStudy(language) {
+    const { data, error } = await supabase
+      .from("fields_of_study")
+      .select("id, name_en, name_sw")
+      .order(language === "sw" ? "name_sw" : "name_en");
+    if (error) throw error;
+    return (data as { id: string; name_en: string; name_sw: string }[]).map((r) => ({
+      value: r.id,
+      label: language === "sw" ? r.name_sw : r.name_en,
+    }));
   },
 
   async tender(id) {

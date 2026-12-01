@@ -61,9 +61,41 @@ const fakeApi = (over: Partial<OpportunityBrowseApi> = {}): OpportunityBrowseApi
   tender: vi.fn().mockResolvedValue(null),
   documentLink: vi.fn().mockResolvedValue("https://files.test/tender.pdf"),
   sectors: vi.fn().mockResolvedValue([{ value: "s1", label: "Agriculture" }]),
+  fieldsOfStudy: vi.fn().mockResolvedValue([
+    { value: "f-health", label: "Health and medicine" },
+    { value: "f-law", label: "Law" },
+  ]),
   regions: vi.fn().mockResolvedValue([{ value: "r1", label: "Kilimanjaro" }]),
   ...over,
 });
+
+const scholarship = (over: Partial<OpportunityCard> = {}): OpportunityCard =>
+  card({
+    id: "s1",
+    type: "scholarship",
+    title: "Medical Master's Scholarship 2027",
+    role: null,
+    employmentType: null,
+    region: null,
+    district: null,
+    sector: null,
+    posterId: null,
+    posterName: "Test Health Fund",
+    publicSource: "Test Health Fund",
+    skills: [],
+    scholarship: {
+      provider: "Test Health Fund",
+      level: "masters",
+      fieldId: "f-health",
+      field: { en: "Health and medicine", sw: "Afya na tiba" },
+      place: "abroad",
+      country: "Germany",
+      pays: "Full funding",
+      whoCanApply: "Medical graduates from Tanzania.",
+      rolling: false,
+    },
+    ...over,
+  });
 
 const show = (node: React.ReactElement) =>
   act(async () => {
@@ -158,6 +190,33 @@ describe("OpportunitiesList (S16)", () => {
     expect(screen.queryByText(/\d+ (jobs|opportunities)/i)).toBeNull();
   });
 
+  it("shows a Scholarship / Fellowship, which has no sector, without failing (O24)", async () => {
+    await show(
+      <OpportunitiesList
+        api={fakeApi({
+          list: vi.fn().mockResolvedValue([
+            card({
+              id: "s1",
+              type: "scholarship",
+              title: "Chevening Scholarships 2027-28",
+              employmentType: null,
+              region: null,
+              district: null,
+              sector: null,
+              posterName: "Chevening",
+              posterId: null,
+              skills: [],
+            }),
+          ]),
+        })}
+        now={NOW}
+      />,
+    );
+    expect(screen.getByText("Chevening Scholarships 2027-28")).toBeTruthy();
+    expect(screen.getByText("Scholarship / Fellowship")).toBeTruthy();
+    expect(screen.queryByText("null")).toBeNull();
+  });
+
   it("marks a featured post and calls a tender a tender", async () => {
     await show(
       <OpportunitiesList
@@ -193,6 +252,63 @@ describe("OpportunitiesList (S16)", () => {
     );
     expect(list).toHaveBeenLastCalledWith(
       expect.objectContaining({ kind: "tender", region: "r1", postedWithin: 7 }),
+      0,
+      false,
+    );
+  });
+
+  it("shows a scholarship's level, field and country, and Rolling when it has no deadline (O27)", async () => {
+    await show(
+      <OpportunitiesList
+        api={fakeApi({
+          list: vi.fn().mockResolvedValue([
+            scholarship(),
+            scholarship({
+              id: "s2",
+              title: "Rolling fellowship",
+              scholarship: {
+                ...scholarship().scholarship!,
+                rolling: true,
+                place: "online",
+                country: null,
+              },
+            }),
+          ]),
+        })}
+        now={NOW}
+      />,
+    );
+    expect(screen.getAllByText("Master's · Health and medicine").length).toBeGreaterThan(0);
+    expect(screen.getByText("Germany")).toBeTruthy();
+    expect(screen.getByText("Online")).toBeTruthy();
+    expect(screen.getByText("Rolling: apply any time")).toBeTruthy();
+  });
+
+  it("filters scholarships by level and field of study instead of region and sector (O27)", async () => {
+    const list = vi.fn().mockResolvedValue([scholarship()]);
+    await show(<OpportunitiesList api={fakeApi({ list })} />);
+    await act(async () => fireEvent.click(screen.getByRole("radio", { name: "Scholarships" })));
+    expect(list).toHaveBeenLastCalledWith(
+      expect.objectContaining({ kind: "scholarship", region: undefined, sector: undefined }),
+      0,
+      false,
+    );
+    expect(screen.queryByRole("button", { name: /^Location/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Sector/ })).toBeNull();
+    await press("Level: Any");
+    await act(async () => fireEvent.click(screen.getByRole("option", { name: "Master's" })));
+    await press("Field of study: Any");
+    await act(async () =>
+      fireEvent.click(screen.getByRole("option", { name: "Health and medicine" })),
+    );
+    expect(list).toHaveBeenLastCalledWith(
+      expect.objectContaining({ kind: "scholarship", level: "masters", field: "f-health" }),
+      0,
+      false,
+    );
+    await act(async () => fireEvent.click(screen.getByRole("radio", { name: "Jobs" })));
+    expect(list).toHaveBeenLastCalledWith(
+      expect.objectContaining({ kind: "job", level: undefined, field: undefined }),
       0,
       false,
     );
@@ -262,6 +378,25 @@ describe("OpportunityDetailScreen (S17)", () => {
     expect(screen.getByRole("link", { name: "Report" }).getAttribute("href")).toBe(
       "/report?type=opportunity&id=o1&member=m2",
     );
+  });
+
+  it("shows who can apply to a scholarship and what it pays (O27)", async () => {
+    await show(
+      <OpportunityDetailScreen
+        api={fakeApi({
+          detail: vi.fn().mockResolvedValue({
+            ...scholarship(),
+            description: "A scholarship for doctors from Tanzania who want to specialise.",
+            status: "published",
+            readOnly: false,
+          }),
+        })}
+        id="s1"
+      />,
+    );
+    expect(screen.getByText("Medical graduates from Tanzania.")).toBeTruthy();
+    expect(screen.getByText("Full funding")).toBeTruthy();
+    expect(screen.getAllByText("Master's · Health and medicine").length).toBeGreaterThan(0);
   });
 
   it("makes a closed post read-only, with no way to respond", async () => {

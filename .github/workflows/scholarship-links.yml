@@ -1,0 +1,36 @@
+name: Scholarship links
+
+# O26: reads the Ministry of Education and DAAD scholarship lists, which need JavaScript, and hands the notice links
+# to the receive-scholarship-links function. The daily import reads the notices at 05:55 and 06:00 Tanzania time.
+on:
+  schedule:
+    - cron: "20 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scholarship-links
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    name: Collect scholarship links
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec tsx tools/scholarship-links/collect.ts
+        env:
+          SCHOLARSHIP_LINKS_URL: ${{ secrets.SCHOLARSHIP_LINKS_URL }}
+          SCHOLARSHIP_LINKS_KEY: ${{ secrets.SCHOLARSHIP_LINKS_KEY }}

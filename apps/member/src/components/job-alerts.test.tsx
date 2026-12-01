@@ -41,6 +41,11 @@ describe("sameFilters (O13)", () => {
 });
 
 describe("AlertSwitch (O13)", () => {
+  it("is not offered for scholarships, which alerts do not cover (O27)", async () => {
+    await show(<AlertSwitch api={fakeApi()} filters={{ kind: "scholarship" }} />);
+    expect(screen.queryByRole("switch", { name: "Email me new posts like these" })).toBeNull();
+  });
+
   it("saves the filters on screen when switched on", async () => {
     const add = vi.fn().mockResolvedValue("ok");
     await show(<AlertSwitch api={fakeApi({ add })} filters={{ kind: "job", region: "r1" }} />);

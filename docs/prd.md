@@ -300,7 +300,7 @@ Level 3 businesses and Administrators post opportunities, including tenders. Eve
 
 | Field | Rule |
 |---|---|
-| Type | Job, Partnership, Collaboration, Investment, Tender (Tender added 15 Oct). An internship is a Job with employment type Internship; training goes in Training & Courses (section 12). Training/Internship removed 19 Oct. Scholarship / Fellowship (OPP-10, added 2 Dec) comes in as a public listing; whether a Level 3 poster can post one is open ([#389](https://github.com/clainkavit/kingdom-connect/issues/389)) |
+| Type | Job, Partnership, Collaboration, Investment, Tender (Tender added 15 Oct). An internship is a Job with employment type Internship; training goes in Training & Courses (section 12). Training/Internship removed 19 Oct. Scholarship / Fellowship (OPP-10, added 2 Dec) comes in as a public listing only; Level 3 posters cannot post it in Phase 1 (decided 2 Dec, [#389](https://github.com/clainkavit/kingdom-connect/issues/389)) |
 | Title and role | Required |
 | Employment type | Full-time, Part-time, Contract, Internship (jobs only) |
 | Location | Tanzanian region/district, or Remote |
@@ -331,7 +331,7 @@ Level 3 businesses and Administrators post opportunities, including tenders. Eve
 **Scholarships and fellowships (OPP-10, decided 2 Dec, [#389](https://github.com/clainkavit/kingdom-connect/issues/389); the collaborator's agreement is still pending).** A public listing type beside Tender and Job, with "Apply on the official site" and no responses, as above.
 
 - **What counts.** Scholarships (money for a degree or study), fellowships (paid programmes with a set term) and grants to individuals, in every field. Not competitions, awards, hackathons or conferences. A free course is a Training (section 12) and an internship is a Job with employment type Internship.
-- **Fields (proposed, to confirm in #389).**
+- **Fields.**
   - Provider, title, level (Undergraduate, Master's, PhD, Short programme or Non-degree), field of study from a new Field of study list, where it takes place (a country, Online or In Tanzania), what it pays (full funding, partial funding or a stipend, as the notice says) and a **Who can apply** line (level, field, age and other conditions).
   - The business Sector list is not used for this type.
 - **Only ones Tanzanians can apply for.**
@@ -345,8 +345,8 @@ Level 3 businesses and Administrators post opportunities, including tenders. Eve
   - The Ministry and DAAD build their lists with JavaScript, and the Ministry's data feed refuses outside computers. A daily GitHub Actions job (free on this public repository) opens those two list pages in a headless browser and hands only the notice links to the server. The reader then reads each notice page, which both sites serve as plain pages, and runs the eligibility check. A source the job cannot read shows as failed to staff, as any other source does.
   - Added by hand: Chevening, Mastercard Foundation Scholars, Fulbright Tanzania and Erasmus Mundus, and any other official notice. Staff may find a notice on a collector site, but the button always opens the official notice.
 - **Deadlines.** A real closing date up to 12 months ahead, or Rolling. A programme whose dates are not announced is not listed. Other types keep the 90-day limit.
-- **Matching.** Scan ranks these by the member's study course (`study_course` on the profile) against the listing's field of study. Proposed, to confirm in #389: also by level against `study_year` where the notice gives one.
-- **Filters (proposed, to confirm in #389).** The Opportunities list gets a Scholarship / Fellowship type filter, with Level and Field of study filters inside it.
+- **Matching.** Scan ranks these by the member's study course (`study_course` on the profile) against the listing's field of study, and by level against `study_year` where the notice gives one.
+- **Filters.** The Opportunities list gets a Scholarship / Fellowship type filter, with Level and Field of study filters inside it.
 
 Partnership and Collaboration keep both names from the Plan but share the same fields and action.
 
@@ -1095,7 +1095,9 @@ Year 1 targets come from the Project Plan v1.1; the product measures below show 
 - The daily reader's AI decides whether Tanzanians can apply. "No" is dropped with a count per source, "unclear" reaches staff labelled, and staff edit the AI's Who can apply line. Hand-added listings need a "Tanzanians can apply" tick.
 - Sources: the Commonwealth Scholarship Commission, the Ministry of Education and DAAD read daily, the last two through a free GitHub Actions job that collects their notice links; Chevening, Mastercard Foundation, Fulbright Tanzania and Erasmus Mundus added by hand.
 - Closing dates up to 12 months ahead, or Rolling; nothing is listed before its dates are announced.
-- Open: whether a Level 3 poster can post this type.
+- Only staff bring this type in, through public listings or by hand; Level 3 posters cannot post it in Phase 1.
+- The listing fields, the Level and Field of study filters and matching on study year, as written in section 10.
+- Building may start before the collaborator agrees; no build pull request is merged before this decision is.
 
 **Open.** Every open question is a ticket on the [wayfinder map](https://github.com/clainkavit/kingdom-connect/issues/1) and is linked where it applies above.
 

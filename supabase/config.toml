@@ -482,3 +482,6 @@ verify_jwt = true
 
 [functions.import-public-listings]
 verify_jwt = true
+
+[functions.receive-scholarship-links]
+verify_jwt = false

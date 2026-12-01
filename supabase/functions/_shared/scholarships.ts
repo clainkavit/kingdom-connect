@@ -57,29 +57,51 @@ export type Checked = {
   summary?: string;
 };
 
+/** Named entities the source pages use; numeric ones are decoded from their number. Case matters (Ouml, ouml). */
 const ENTITIES: Record<string, string> = {
-  "&amp;": "&",
-  "&nbsp;": " ",
-  "&#8217;": "’",
-  "&rsquo;": "’",
-  "&#8216;": "‘",
-  "&lsquo;": "‘",
-  "&#8211;": "–",
-  "&ndash;": "–",
-  "&#8220;": "“",
-  "&#8221;": "”",
-  "&quot;": '"',
-  "&#039;": "'",
-  "&lt;": "<",
-  "&gt;": ">",
+  amp: "&",
+  nbsp: " ",
+  quot: '"',
+  apos: "'",
+  lt: "<",
+  gt: ">",
+  rsquo: "’",
+  lsquo: "‘",
+  rdquo: "”",
+  ldquo: "“",
+  bdquo: "„",
+  ndash: "–",
+  mdash: "—",
+  hellip: "…",
+  bull: "•",
+  auml: "ä",
+  ouml: "ö",
+  uuml: "ü",
+  Auml: "Ä",
+  Ouml: "Ö",
+  Uuml: "Ü",
+  szlig: "ß",
+  eacute: "é",
+  egrave: "è",
+  aacute: "á",
+  agrave: "à",
+  ccedil: "ç",
+  ocirc: "ô",
 };
 
-/** Plain text from HTML: scripts and styles dropped, tags removed, common entities decoded. */
+function entity(whole: string, name: string): string {
+  if (name.startsWith("#x") || name.startsWith("#X"))
+    return String.fromCodePoint(parseInt(name.slice(2), 16));
+  if (name.startsWith("#")) return String.fromCodePoint(Number(name.slice(1)));
+  return ENTITIES[name] ?? ENTITIES[name.toLowerCase()] ?? whole;
+}
+
+/** Plain text from HTML: scripts and styles dropped, tags removed, entities decoded. */
 export function htmlText(html: string): string {
   return html
     .replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ")
     .replace(/<[^>]+>/g, " ")
-    .replace(/&[#a-z0-9]+;/gi, (e) => ENTITIES[e.toLowerCase()] ?? " ")
+    .replace(/&(#x[0-9a-f]{1,6}|#\d{1,7}|[a-z]{2,8});/gi, entity)
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -130,7 +152,7 @@ const CHECK_SCHEMA = {
 };
 
 /** The notice's text, and its PDF when there is one (a Ministry notice is only a PDF; DAAD links one). */
-export function geminiScholarshipRequest(notice: Notice, pdfBase64?: string) {
+export function geminiScholarshipRequest(notice: Notice, pdfBase64?: string, today?: string) {
   const pdf = pdfBase64 ? [{ inline_data: { mime_type: "application/pdf", data: pdfBase64 } }] : [];
   return {
     contents: [
@@ -151,8 +173,11 @@ export function geminiScholarshipRequest(notice: Notice, pdfBase64?: string) {
               "conditions, as the notice states them.\n" +
               "4. provider: the organisation that gives it. level, field_of_study, place (abroad, online or tanzania), country (where it takes place, if " +
               "abroad), pays (what it funds, as the notice says), summary (one line under 200 characters).\n" +
+              (today ? `Today is ${today}. ` : "") +
               "5. closing_date: the next closing date for applications as YYYY-MM-DD, only if it is stated and " +
               "applications are open or about to open; null if applications are closed or no date is given. " +
+              "If the notice gives a deadline that repeats each year (for example 1 March each year), give its " +
+              "next date after today. " +
               "rolling: true only if applications are accepted at any time.\n" +
               "Use null for anything the notice does not state. Do not invent details.\n\n" +
               (notice.text ? `Notice:\n${notice.text}` : "The notice is the attached PDF."),

@@ -4,6 +4,7 @@ import { checkCollectorKey, cleanLinks, keyed } from "./scholarship-links.ts";
 import {
   daadDetailUrl,
   geminiScholarshipRequest,
+  htmlText,
   moeAssetId,
   moeClosingHint,
   moeLanguage,
@@ -37,6 +38,14 @@ describe("readDaadNotice (O26)", () => {
 
   it("refuses a page it does not recognise", () => {
     expect(() => readDaadNotice("<html><body>Wartung</body></html>", DAAD)).toThrow();
+  });
+
+  it("keeps German and French letters written as HTML codes", () => {
+    expect(
+      htmlText(
+        "Heinrich B&ouml;ll &amp; Universit&auml;t M&#252;nchen &bdquo;Stra&szlig;e&ldquo; caf&eacute; &#x2013; ok",
+      ),
+    ).toBe("Heinrich Böll & Universität München „Straße“ café – ok");
   });
 
   it("keeps one address per scholarship, with Tanzania as the country of origin", () => {
@@ -83,6 +92,24 @@ describe("the AI check with a PDF (O26)", () => {
       inline_data: { mime_type: "application/pdf", data: "JVBERi0xLjQK" },
     });
     expect(JSON.stringify(request)).toMatch(/provider/);
+  });
+
+  it("tells the AI today's date and asks for the next date of a yearly deadline", () => {
+    const text = JSON.stringify(
+      geminiScholarshipRequest(
+        {
+          url: MOE,
+          slug: "x",
+          title: "PhD scholarship",
+          text: "Deadline: 1 March each year.",
+          countries: null,
+        },
+        undefined,
+        "2026-12-03",
+      ),
+    );
+    expect(text).toMatch(/Today is 2026-12-03/);
+    expect(text).toMatch(/each year/);
   });
 
   it("names the provider the AI found when the page does not", () => {

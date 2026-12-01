@@ -233,6 +233,11 @@ export function ProfileView({
           <Muted text={t.certificationsTitle} />
           <Body text={profile.certifications} />
         </>
+      ) : profile.own && profile.profession ? (
+        <View className="gap-1">
+          <Muted text={t.myProfilesCertificates} />
+          <AddLink href="/profile/edit" label={t.myProfilesAddCertificates} />
+        </View>
       ) : null}
       {study ? <Muted text={t.studiedLine(study)} /> : null}
       {!profile.profession && !profile.bio && !profile.experience && !profile.certifications ? (

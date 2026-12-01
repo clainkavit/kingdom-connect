@@ -807,6 +807,7 @@ export const en = {
   weightRemote: "Remote work",
   weightProfession: "Same profession",
   weightStudy: "Matching study",
+  weightScholarshipStudy: "Scholarship fits their studies",
   weightMinimum: "Minimum score to show",
   weightInvalid: (name: string) =>
     `Check "${name}": 0 to 100, or 1 to 10 for a "most counted" value.`,
@@ -1658,6 +1659,9 @@ export const en = {
   oppPluralCollaboration: "Collaborations",
   oppPluralInvestment: "Investments",
   oppPluralTender: "Tenders",
+  oppPluralScholarship: "Scholarships",
+  oppRolling: "Rolling: apply any time",
+  oppStudyLabel: "Level and field",
   oppListLine: (kinds: string | null, region: string | null, best: boolean) =>
     `${kinds ?? "Opportunities"}${region ? ` in ${region}` : ""}, ${best ? "best matches first" : "newest first"}`,
   oppPosted: "Posted",

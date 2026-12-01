@@ -115,6 +115,7 @@ describe("Continue with Google (S01)", () => {
   it("starts the Google sign-in when switched on", async () => {
     const onPress = vi.fn().mockResolvedValue(true);
     render(<GoogleButton enabled onPress={onPress} />);
+    expect(screen.queryByText("or", { exact: true })).toBeNull();
     await act(async () =>
       fireEvent.click(screen.getByRole("button", { name: "Continue with Google" })),
     );

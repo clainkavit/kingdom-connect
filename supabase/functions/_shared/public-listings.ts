@@ -19,6 +19,16 @@ export type Listing = {
   sector?: string;
   translated_title?: string;
   translated_summary?: string;
+  /** Scholarships only (OPP-10): a notice is saved only when Tanzanians can apply (yes) or may (unclear). */
+  eligibility?: "yes" | "unclear";
+  eligibility_quote?: string;
+  who_can_apply?: string;
+  level?: string;
+  field_of_study?: string;
+  place?: string;
+  country?: string;
+  pays?: string;
+  rolling?: boolean;
 };
 
 export const NEST_URL = "https://nest.go.tz/gateway/nest-app/graphql";

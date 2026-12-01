@@ -24,10 +24,19 @@ import {
   readNestEntity,
   readTranslations,
 } from "../_shared/public-listings.ts";
+import {
+  CSCUK_LIST,
+  geminiScholarshipRequest,
+  readCscukLinks,
+  readCscukNotice,
+  readScholarshipCheck,
+  scholarshipListing,
+} from "../_shared/scholarships.ts";
 
 const MAX_NEST_PAGES = 10;
 const MAX_ADVERTS_PER_RUN = 4;
 const MAX_TRANSLATIONS_PER_RUN = 60;
+const MAX_SCHOLARSHIP_CHECKS = 12;
 const LOOKUP_SECONDS = 40;
 const HEADERS = {
   "Content-Type": "application/json",
@@ -44,6 +53,17 @@ async function getJson(url: string, body?: unknown): Promise<unknown> {
   if (!res.ok) throw new Error(`${new URL(url).host} answered ${res.status}`);
   return res.json();
 }
+
+async function getText(url: string): Promise<string> {
+  const res = await fetch(url, {
+    headers: { "User-Agent": HEADERS["User-Agent"] },
+    signal: AbortSignal.timeout(30_000),
+  });
+  if (!res.ok) throw new Error(`${new URL(url).host} answered ${res.status}`);
+  return res.text();
+}
+
+const tanzaniaToday = () => new Date(Date.now() + 3 * 3_600_000).toISOString().slice(0, 10);
 
 const geminiKey = () => Deno.env.get("GEMINI_API_KEY");
 
@@ -65,7 +85,8 @@ async function gemini(body: unknown): Promise<unknown> {
   }
 }
 
-type Read = { listings: Listing[]; seen: string[]; markGone: boolean };
+/** filteredOut: scholarship notices dropped because Tanzanians cannot apply (OPP-10). */
+type Read = { listings: Listing[]; seen: string[]; markGone: boolean; filteredOut?: number };
 
 async function readNestAll(): Promise<Read> {
   const listings: Listing[] = [];
@@ -134,6 +155,34 @@ async function readAjiraAdvertsAll(): Promise<Read> {
   return { listings, seen, markGone: false };
 }
 
+/**
+ * O25: the Commonwealth programmes. A page that lists its eligible countries decides by itself; any other page is
+ * checked by Gemini. Closed programmes and ones without dates are not listed.
+ */
+async function readCscuk(): Promise<Read> {
+  if (!geminiKey())
+    throw new Error("GEMINI_API_KEY is not set, so scholarship notices cannot be checked");
+  const links = readCscukLinks(await getText(CSCUK_LIST)).slice(0, MAX_SCHOLARSHIP_CHECKS);
+  const today = tanzaniaToday();
+  const listings: Listing[] = [];
+  let filteredOut = 0;
+  for (const url of links) {
+    const notice = readCscukNotice(await getText(url), url);
+    if (notice.countries && !notice.countries.includes("tanzania")) {
+      filteredOut++;
+      continue;
+    }
+    const made = scholarshipListing(
+      notice,
+      readScholarshipCheck(await gemini(geminiScholarshipRequest(notice))),
+      today,
+    );
+    if (made === "filtered") filteredOut++;
+    else if (made !== "not_open") listings.push(made);
+  }
+  return { ...fromList(listings), filteredOut };
+}
+
 const fromList = (listings: Listing[]): Read => ({
   listings,
   seen: listings.map((l) => l.external_id),
@@ -145,6 +194,7 @@ const readers: Record<string, () => Promise<Read>> = {
   ajira: async () => fromList(readAjira(await getJson(AJIRA_URL, AJIRA_QUERY))),
   crdb: async () => fromList(readCrdb(await getJson(CRDB_URL))),
   ajira_adverts: readAjiraAdvertsAll,
+  cscuk: () => readCscuk(),
 };
 
 /** Translate the title and summary of listings that have none yet, 20 at a time. A failed batch waits for staff. */
@@ -195,7 +245,7 @@ Deno.serve(async (req) => {
       continue;
     }
     try {
-      const { listings, seen, markGone } = await read();
+      const { listings, seen, markGone, filteredOut } = await read();
       const done = await translatedIds(key);
       await translate(listings.filter((l) => !done.has(l.external_id)));
       for (let i = 0; i < listings.length; i += 100) {
@@ -205,6 +255,8 @@ Deno.serve(async (req) => {
       }
       const [run] = await sql`
         select private.finish_public_listing_run(${key}, ${seen}::text[], null, ${markGone}) as closed`;
+      if (filteredOut !== undefined)
+        await sql`select private.record_filtered_out(${key}, ${filteredOut})`;
       report[key] = { found: listings.length, closed: Number(run?.closed ?? 0) };
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);

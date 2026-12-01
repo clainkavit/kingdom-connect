@@ -64,11 +64,6 @@ function useProfileButton(phone: boolean) {
     if (!id || phone) return;
     let live = true;
     (async () => {
-      if (process.env.NODE_ENV === "development") {
-        setShowTip(true);
-        return;
-      }
-
       const key = `kc:certificate-tip:${id}`;
       const today = new Date().toDateString();
       if ((await AsyncStorage.getItem(key)) === today || !live) return;

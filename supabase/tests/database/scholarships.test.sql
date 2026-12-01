@@ -20,8 +20,8 @@ select ok((select count(*) >= 12 from public.fields_of_study), 'a Field of study
 select ok(exists (select 1 from public.fields_of_study where name_en = 'Health and medicine' and name_sw <> ''),
   'with Swahili names');
 select is((select count(*)::int from public.public_listing_sources
-           where key in ('moe', 'daad') and kind = 'scholarships' and not active and not reader_ready), 2,
-  'the Ministry of Education and DAAD wait for their readers, switched off');
+           where key in ('moe', 'daad') and kind = 'scholarships' and active and reader_ready), 2,
+  'the Ministry of Education and DAAD have readers and are switched on (O26)');
 select ok((select active and reader_ready from public.public_listing_sources where key = 'cscuk'),
   'the Commonwealth Scholarship Commission has a reader and is switched on (O25)');
 select ok(exists (select 1 from cron.job where jobname = 'import-public-listings-cscuk'), 'and is read daily');

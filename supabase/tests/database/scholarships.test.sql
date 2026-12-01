@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 create or replace function access.accepted_terms_and_privacy() returns boolean language sql stable as 'select true';
-select plan(37);
+select plan(39);
 
 insert into auth.users (id, email)
 select ('00000000-0000-0000-0000-0000000024' || k)::uuid, 'sc' || k || '@test.invalid'
@@ -20,8 +20,11 @@ select ok((select count(*) >= 12 from public.fields_of_study), 'a Field of study
 select ok(exists (select 1 from public.fields_of_study where name_en = 'Health and medicine' and name_sw <> ''),
   'with Swahili names');
 select is((select count(*)::int from public.public_listing_sources
-           where key in ('cscuk', 'moe', 'daad') and kind = 'scholarships' and not active and not reader_ready), 3,
-  'the three scholarship sources wait for their readers, switched off');
+           where key in ('moe', 'daad') and kind = 'scholarships' and not active and not reader_ready), 2,
+  'the Ministry of Education and DAAD wait for their readers, switched off');
+select ok((select active and reader_ready from public.public_listing_sources where key = 'cscuk'),
+  'the Commonwealth Scholarship Commission has a reader and is switched on (O25)');
+select ok(exists (select 1 from cron.job where jobname = 'import-public-listings-cscuk'), 'and is read daily');
 
 select set_config('test.yes', private.save_public_listing('cscuk', jsonb_build_object(
   'external_id', 'masters-2027', 'title', 'Commonwealth Master''s Scholarships 2027',

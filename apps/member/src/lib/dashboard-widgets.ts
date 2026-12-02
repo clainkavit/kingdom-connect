@@ -25,7 +25,7 @@ export type FeaturedPost = {
 
 export type DashboardWidgetsApi = {
   featured: () => Promise<FeaturedPost[]>;
-  latest: (tab: LatestTab) => Promise<LatestItem[]>;
+  latest: (tab: LatestTab, maxRows?: number) => Promise<LatestItem[]>;
 };
 
 /** S08's Release 2 widgets (D01): open featured posts, and the newest items by tab. No counts. */
@@ -53,8 +53,8 @@ export const dashboardWidgetsApi: DashboardWidgetsApi = {
     }));
   },
 
-  async latest(tab) {
-    const { data, error } = await supabase.rpc("dashboard_latest", { tab, max_rows: 6 });
+  async latest(tab, maxRows = 6) {
+    const { data, error } = await supabase.rpc("dashboard_latest", { tab, max_rows: maxRows });
     if (error) throw error;
     return (
       data as {

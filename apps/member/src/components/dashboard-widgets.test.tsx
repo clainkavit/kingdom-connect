@@ -63,9 +63,9 @@ describe("LatestItems (S08, D01)", () => {
   it("loads another tab, and shows no counts on any tab", async () => {
     const latest = vi.fn().mockResolvedValue([]);
     await show(<LatestItems api={fakeWidgets({ latest })} />);
-    expect(latest).toHaveBeenLastCalledWith("all");
+    expect(latest).toHaveBeenLastCalledWith("all", 3);
     await act(async () => fireEvent.click(screen.getByRole("radio", { name: "Tenders" })));
-    expect(latest).toHaveBeenLastCalledWith("tenders");
+    expect(latest).toHaveBeenLastCalledWith("tenders", 3);
     for (const tab of ["All", "Jobs", "Training", "Tenders", "Investments", "Ideas"])
       expect(screen.getByRole("radio", { name: tab })).toBeTruthy();
     expect(screen.queryByText(/\(\d+\)/)).toBeNull();

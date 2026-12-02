@@ -29,22 +29,32 @@ function StatePanel({
   title,
   message,
   children,
+  compact = false,
 }: {
   title: string;
   message: string;
   children?: React.ReactNode;
+  compact?: boolean;
 }) {
   return (
-    <View className="items-center gap-2 rounded-card border border-line bg-surface px-6 py-10">
+    <View
+      className={
+        compact
+          ? "gap-1.5 border-t border-line py-3"
+          : "items-center gap-2 rounded-card border border-line bg-surface px-6 py-10"
+      }
+    >
       <Text
         role="heading"
         aria-level={2}
-        className="text-center font-figtree-semibold text-base text-ink"
+        className={`font-figtree-semibold text-base text-ink ${compact ? "" : "text-center"}`}
       >
         {title}
       </Text>
-      <Text className="max-w-sm text-center font-figtree text-sm text-ink-2">{message}</Text>
-      {children ? <View className="mt-3">{children}</View> : null}
+      <Text className={`font-figtree text-sm text-ink-2 ${compact ? "" : "max-w-sm text-center"}`}>
+        {message}
+      </Text>
+      {children ? <View className={compact ? "mt-1 self-start" : "mt-3"}>{children}</View> : null}
     </View>
   );
 }
@@ -61,13 +71,15 @@ export function EmptyState({
   title,
   message,
   action,
+  compact,
 }: {
   title: string;
   message: string;
   action?: Action;
+  compact?: boolean;
 }) {
   return (
-    <StatePanel title={title} message={message}>
+    <StatePanel title={title} message={message} compact={compact}>
       {action ? <ActionLink action={action} /> : null}
     </StatePanel>
   );

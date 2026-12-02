@@ -107,14 +107,16 @@ function LatestRow({ item, href, line }: { item: LatestItem; href: string; line:
 export function LatestItems({
   api,
   withFeatured = true,
+  previewLimit = 3,
 }: {
   api: DashboardWidgetsApi;
   withFeatured?: boolean;
+  previewLimit?: number;
 }) {
   const { t, language } = useLanguage();
   const [tab, setTab] = useState<LatestTab>("all");
   const [attempt, setAttempt] = useState(0);
-  const loaded = useLoad(() => api.latest(tab), attempt);
+  const loaded = useLoad(() => api.latest(tab, previewLimit), attempt);
   const featured = useLoad(
     () => (withFeatured ? api.featured().catch(() => []) : Promise.resolve([])),
     0,
@@ -139,7 +141,7 @@ export function LatestItems({
       ) : loaded.state === "loading" ? (
         <LoadingRows rows={2} />
       ) : loaded.value.length === 0 && pinned.length === 0 ? (
-        <EmptyState title={t.latestEmpty} message={t.latestEmptyHint} />
+        <EmptyState compact title={t.latestEmpty} message={t.latestEmptyHint} />
       ) : (
         <>
           {pinned.map((p) => (
@@ -223,7 +225,7 @@ export function NewsPreview({ api }: { api: MemberNewsApi }) {
       ) : loaded.state === "loading" ? (
         <LoadingRows rows={2} />
       ) : loaded.value.length === 0 ? (
-        <EmptyState title={t.newsEmptyWidget} message={t.newsEmptyWidgetHint} />
+        <EmptyState compact title={t.newsEmptyWidget} message={t.newsEmptyWidgetHint} />
       ) : (
         <View>
           {loaded.value.slice(0, 3).map((n) => (

@@ -96,22 +96,23 @@ describe("DashboardScreen (S08)", () => {
     expect(screen.getByText("Nothing here yet")).toBeTruthy();
   });
 
-  it("lists requests you sent under my activity", async () => {
+  it("previews three sent requests under my activity and keeps the full count", async () => {
     await show(
       fakeApi(),
       fakeConnections({
-        sent: vi.fn().mockResolvedValue([
-          {
-            requestId: "s1",
-            memberId: "m3",
-            fullName: "Waiting Person",
+        sent: vi.fn().mockResolvedValue(
+          Array.from({ length: 5 }, (_, index) => ({
+            requestId: `sent-${index}`,
+            memberId: `member-${index}`,
+            fullName: `Waiting Person ${index}`,
             headline: "",
             photoUrl: null,
-          },
-        ]),
+          })),
+        ),
       }),
     );
-    expect(screen.getByText("Waiting Person")).toBeTruthy();
+    expect(screen.getAllByText(/^Waiting Person /)).toHaveLength(3);
+    expect(screen.getByText("5")).toBeTruthy();
   });
 
   it("hides Post an opportunity below Level 3, with the path to upgrade", async () => {
@@ -258,8 +259,8 @@ describe("Home on the combined canvas (U01)", () => {
     ]),
   };
 
-  async function showHome(w: Welcome) {
-    setWidth(COMPUTER);
+  async function showHome(w: Welcome, width = COMPUTER) {
+    setWidth(width);
     await act(async () => {
       render(
         <DashboardScreen
@@ -272,6 +273,14 @@ describe("Home on the combined canvas (U01)", () => {
       );
     });
   }
+
+  it("loads six latest items on desktop and three on mobile", async () => {
+    await showHome(welcome());
+    expect(widgets.latest).toHaveBeenLastCalledWith("all", 6);
+    cleanup();
+    await showHome(welcome(), PHONE);
+    expect(widgets.latest).toHaveBeenLastCalledWith("all", 3);
+  });
 
   it("keeps categories and puts business verification above discovery without profile cards", async () => {
     await showHome(

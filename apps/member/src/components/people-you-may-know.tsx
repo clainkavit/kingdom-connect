@@ -12,7 +12,7 @@ import { LinkButton } from "./link-button";
 import { Section } from "./profile";
 import { EmptyState, ErrorState, LoadingRows } from "./states";
 
-const SHOWN = 4;
+const SHOWN = 3;
 
 export function suggestionReason(t: Strings, r: SuggestionReason): string {
   switch (r.code) {
@@ -46,13 +46,14 @@ export function PeopleYouMayKnow({ api }: { api: PeopleYouMayKnowApi }) {
         <LoadingRows rows={2} />
       ) : loaded.value.length === 0 ? (
         <EmptyState
+          compact
           title={t.pymkEmpty}
           message={t.pymkEmptyHint}
           action={{ label: t.pymkCompleteProfile, href: "/profile/edit" }}
         />
       ) : (
         <View className={phone ? "gap-3" : "flex-row flex-wrap gap-3"}>
-          {loaded.value.map((s) => (
+          {loaded.value.slice(0, SHOWN).map((s) => (
             <View
               key={s.memberId}
               className={`gap-2.5 rounded-[18px] border border-line bg-surface p-4 ${phone ? "" : "min-w-[220px] flex-1"}`}

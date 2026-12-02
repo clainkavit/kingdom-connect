@@ -430,91 +430,107 @@ export function DashboardScreen({
     loaded.sent.length > 0 ||
     loaded.registrations.length > 0 ||
     Boolean(counts && (counts.applications || counts.ideaRequests));
+  const latestApplication = counts?.latestApplication;
+  const registrations = loaded.registrations.slice(0, latestApplication ? 2 : 3);
+  const sentRequests = loaded.sent.slice(0, 3 - registrations.length - (latestApplication ? 1 : 0));
   const activityCard = (
-    <Section
-      title={t.myActivity}
-      action={{ label: t.homeSeeAll, href: "/opportunities/responses" }}
-    >
-      {anything ? (
-        <View>
-          <ActivityRow
-            icon={UserPlus}
-            label={t.homeRequestsSent}
-            count={loaded.sent.length}
-            href="/connections"
-          />
-          <ActivityRow
-            icon={Briefcase}
-            label={t.homeApplications}
-            count={counts?.applications ?? 0}
-            href="/opportunities/responses"
-          />
-          <ActivityRow
-            icon={Lightbulb}
-            label={t.homeIdeaRequests}
-            count={counts?.ideaRequests ?? 0}
-            href="/ideas"
-          />
-          <ActivityRow
-            icon={Calendar}
-            label={t.homeTrainingEvents}
-            count={loaded.registrations.length}
-            href="/training"
-          />
-          {loaded.registrations.length ? (
-            <View className="border-t border-line pt-1.5">
-              {loaded.registrations.map((r) => (
-                <RegistrationRow key={`${r.kind}-${r.id}`} item={r} />
-              ))}
-            </View>
-          ) : null}
-          {loaded.sent.map((r) => (
-            <PersonRow key={r.requestId} person={r}>
-              <Text className="font-figtree text-sm text-ink-2">{t.requestSent}</Text>
-            </PersonRow>
-          ))}
-          {counts?.latestApplication ? (
-            <View className="flex-row items-center justify-between gap-2 border-t border-line pt-3">
-              <Text className="flex-1 font-figtree text-[14px] text-ink">
-                {counts.latestApplication.title}
-              </Text>
-              <Text className="rounded-full bg-good-soft px-2.5 py-1 font-figtree-bold text-[12px] text-good-text">
-                {t.homeResponseStatus(counts.latestApplication.status)}
-              </Text>
-            </View>
-          ) : null}
-        </View>
-      ) : (
-        <EmptyState title={t.activityEmptyTitle} message={t.activityEmptyMessage} />
-      )}
+    <Section title={t.myActivity}>
+      <View>
+        <ActivityRow
+          icon={UserPlus}
+          label={t.homeRequestsSent}
+          count={loaded.sent.length}
+          href="/connections"
+        />
+        <ActivityRow
+          icon={Briefcase}
+          label={t.homeApplications}
+          count={counts?.applications ?? 0}
+          href="/opportunities/responses"
+        />
+        <ActivityRow
+          icon={Lightbulb}
+          label={t.homeIdeaRequests}
+          count={counts?.ideaRequests ?? 0}
+          href="/ideas"
+        />
+        <ActivityRow
+          icon={Calendar}
+          label={t.homeTrainingEvents}
+          count={loaded.registrations.length}
+          href="/training"
+        />
+        {registrations.length ? (
+          <View className="border-t border-line pt-1.5">
+            {registrations.map((r) => (
+              <RegistrationRow key={`${r.kind}-${r.id}`} item={r} />
+            ))}
+          </View>
+        ) : null}
+        {sentRequests.map((r) => (
+          <PersonRow key={r.requestId} person={r}>
+            <Text className="font-figtree text-sm text-ink-2">{t.requestSent}</Text>
+          </PersonRow>
+        ))}
+        {latestApplication ? (
+          <View className="flex-row items-center justify-between gap-2 border-t border-line pt-3">
+            <Text className="flex-1 font-figtree text-[14px] text-ink">
+              {latestApplication.title}
+            </Text>
+            <Text className="rounded-full bg-good-soft px-2.5 py-1 font-figtree-bold text-[12px] text-good-text">
+              {t.homeResponseStatus(latestApplication.status)}
+            </Text>
+          </View>
+        ) : null}
+      </View>
+      {!anything ? (
+        <EmptyState compact title={t.activityEmptyTitle} message={t.activityEmptyMessage} />
+      ) : null}
     </Section>
   );
   const business = welcome.categories.includes("businessperson");
-  const two = phone ? "gap-4" : "flex-row items-start gap-4";
+  const latest = widgets ? (
+    <LatestItems api={widgets} withFeatured={false} previewLimit={phone ? 3 : 6} />
+  ) : null;
+  const matches = scan ? <HomeMatches scan={scan} business={business} /> : null;
+  const suggestions = people ? <PeopleYouMayKnow api={people} /> : null;
+  const featured = widgets ? <FeaturedList api={widgets} /> : null;
+  const updates = news ? <NewsPreview api={news} /> : null;
+  const posterHome = poster && welcome.level >= POSTER_LEVEL ? <PosterHome api={poster} /> : null;
   return (
     <View className="gap-4">
       <HomeHeader welcome={welcome} today={today} />
       <HomeActions welcome={welcome} primary />
       <HomeActions welcome={welcome} primary={false} />
-      {loaded.received.length > 0 ? requests : null}
-      <View className={two}>
-        <View className="min-w-0 flex-1 gap-4">
-          {widgets ? <LatestItems api={widgets} withFeatured={false} /> : null}
-          {scan ? <HomeMatches scan={scan} business={business} /> : null}
-        </View>
-        <View className={phone ? "gap-4" : "w-[388px] gap-4"}>
-          {people ? <PeopleYouMayKnow api={people} /> : null}
-          {loaded.received.length === 0 ? requests : null}
-        </View>
-      </View>
-      {poster && welcome.level >= POSTER_LEVEL ? <PosterHome api={poster} /> : null}
-      <View className={two}>
-        <View className="min-w-0 flex-1 gap-4">
+      {phone ? (
+        <>
+          {latest}
+          {matches}
+          {suggestions}
+          {requests}
+          {posterHome}
           {activityCard}
-          {widgets ? <FeaturedList api={widgets} /> : null}
-        </View>
-        <View className={phone ? "" : "w-[388px]"}>{news ? <NewsPreview api={news} /> : null}</View>
-      </View>
+          {featured}
+          {updates}
+        </>
+      ) : (
+        <>
+          <View className="flex-row items-start gap-4">
+            <View className="min-w-0 flex-[2] gap-4">
+              {latest}
+              {matches}
+              {activityCard}
+              {featured}
+            </View>
+            <View className="min-w-0 flex-1 gap-4">
+              {suggestions}
+              {requests}
+              {updates}
+            </View>
+          </View>
+          {posterHome}
+        </>
+      )}
     </View>
   );
 }

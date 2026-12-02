@@ -59,3 +59,17 @@ export function keyed(source: string, links: CollectedLink[]): (CollectedLink & 
     return url && key ? [{ ...link, url, key }] : [];
   });
 }
+
+/** The check's answer, or a failure once `ms` have passed, so a run ends before the function is stopped. */
+export async function beforeDeadline<T>(check: Promise<T>, ms: number): Promise<T> {
+  check.catch(() => {});
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<never>((_, fail) => {
+    timer = setTimeout(() => fail(new Error("The check took too long")), Math.max(ms, 0));
+  });
+  try {
+    return await Promise.race([check, late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}

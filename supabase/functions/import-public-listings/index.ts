@@ -24,6 +24,7 @@ import {
   readNestEntity,
   readTranslations,
 } from "../_shared/public-listings.ts";
+import { beforeDeadline } from "../_shared/scholarship-links.ts";
 import {
   CSCUK_LIST,
   geminiScholarshipRequest,
@@ -42,6 +43,8 @@ const MAX_ADVERTS_PER_RUN = 4;
 const MAX_TRANSLATIONS_PER_RUN = 60;
 const MAX_SCHOLARSHIP_CHECKS = 12;
 const MAX_COLLECTED_CHECKS = 10;
+const COLLECTED_CHECK_SECONDS = 30;
+const COLLECTED_DEADLINE_SECONDS = 100;
 const MAX_PDF_BYTES = 15 * 1024 * 1024;
 const LOOKUP_SECONDS = 40;
 const HEADERS = {
@@ -92,7 +95,14 @@ async function gemini(body: unknown): Promise<unknown> {
 }
 
 /** filteredOut: scholarship notices dropped because Tanzanians cannot apply (OPP-10). */
-type Read = { listings: Listing[]; seen: string[]; markGone: boolean; filteredOut?: number };
+type Read = {
+  listings: Listing[];
+  seen: string[];
+  markGone: boolean;
+  filteredOut?: number;
+  /** Collected links to mark as checked once the listings are saved. */
+  checked?: { url: string; outcome: string }[];
+};
 
 async function readNestAll(): Promise<Read> {
   const listings: Listing[] = [];
@@ -252,28 +262,40 @@ async function readCollected(
     select url, link_key, title, closing_hint
     from private.scholarship_links_to_check(${key}, ${MAX_COLLECTED_CHECKS})`) as unknown as CollectedLink[];
   const today = tanzaniaToday();
+  const started = Date.now();
   const listings: Listing[] = [];
+  const checked: { url: string; outcome: string }[] = [];
   let filteredOut = 0;
   let failures = 0;
   let lastFailure = "";
   for (const link of links) {
+    const spent = Date.now() - started;
+    if (spent > COLLECTED_CHECK_SECONDS * 1000) break;
     try {
-      const made = await read(link, today);
+      const made = await beforeDeadline(
+        read(link, today),
+        COLLECTED_DEADLINE_SECONDS * 1000 - spent,
+      );
       const outcome = typeof made === "string" ? made : "listed";
       if (made === "filtered") filteredOut++;
       else if (typeof made !== "string") listings.push(made);
-      await sql`select private.mark_scholarship_link(${key}, ${link.url}, ${outcome})`;
+      checked.push({ url: link.url, outcome });
     } catch (error) {
       failures++;
       lastFailure = error instanceof Error ? error.message : String(error);
+      checked.push({ url: link.url, outcome: "failed" });
     }
   }
-  if (links.length > 0 && failures === links.length) throw new Error(lastFailure);
+  if (links.length > 0 && failures === links.length) {
+    for (const link of checked)
+      await sql`select private.mark_scholarship_link(${key}, ${link.url}, ${link.outcome})`;
+    throw new Error(lastFailure);
+  }
   const [known] = await sql`select private.scholarship_seen_ids(${key}) as ids`;
   const seen = [
     ...new Set([...((known?.ids ?? []) as string[]), ...listings.map((l) => l.external_id)]),
   ];
-  return { listings, seen, markGone: true, filteredOut };
+  return { listings, seen, markGone: true, filteredOut, checked };
 }
 
 const fromList = (listings: Listing[]): Read => ({
@@ -340,7 +362,7 @@ Deno.serve(async (req) => {
       continue;
     }
     try {
-      const { listings, seen, markGone, filteredOut } = await read();
+      const { listings, seen, markGone, filteredOut, checked } = await read();
       const done = await translatedIds(key);
       await translate(listings.filter((l) => !done.has(l.external_id)));
       for (let i = 0; i < listings.length; i += 100) {
@@ -352,6 +374,8 @@ Deno.serve(async (req) => {
         select private.finish_public_listing_run(${key}, ${seen}::text[], null, ${markGone}) as closed`;
       if (filteredOut !== undefined)
         await sql`select private.record_filtered_out(${key}, ${filteredOut})`;
+      for (const link of checked ?? [])
+        await sql`select private.mark_scholarship_link(${key}, ${link.url}, ${link.outcome})`;
       report[key] = { found: listings.length, closed: Number(run?.closed ?? 0) };
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);

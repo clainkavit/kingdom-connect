@@ -21,8 +21,10 @@ insert into public.legal_acceptances (member_id, legal_text_id, context_type)
 select m.id, access.current_legal_text_id(k), 'registration'
 from public.members m, unnest(array['terms', 'privacy']) k
 where m.id::text like '00000000-0000-0000-0000-0000000033%' and access.current_legal_text_id(k) is not null;
-select private.set_identity(id, 'passport', 'PC' || right(id::text, 4))
-from public.members where id::text like '00000000-0000-0000-0000-0000000033%';
+do $$ begin
+  perform private.set_identity(id, 'passport', 'PC' || right(id::text, 4))
+  from public.members where id::text like '00000000-0000-0000-0000-0000000033%';
+end $$;
 insert into storage.objects (bucket_id, name)
 select 'identity-documents', id::text || '/' || part
 from public.members, unnest(array['face', 'id']) part where id::text like '00000000-0000-0000-0000-0000000033%';

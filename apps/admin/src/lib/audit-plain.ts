@@ -113,6 +113,8 @@ export function describe(
         return t.auditSayDuplicateId(name(r.duplicate_of));
       case "id.revealed":
         return t.auditSayIdRevealed(a, name(e.targetId));
+      case "member.contact_revealed":
+        return t.auditSayContactRevealed(a, name(e.targetId));
       case "investor_flags.insert":
         return t.auditSayInvestorGranted(a, name(member), word(r.route));
       case "investor_flags.update":

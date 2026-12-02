@@ -56,6 +56,17 @@ group("describe", () => {
     );
   });
 
+  it("says who viewed a member's contact details (R32)", () => {
+    const viewed = entry({
+      action: "member.contact_revealed",
+      targetType: "members",
+      targetId: NEEMA,
+      after: null,
+      kind: "people",
+    });
+    expect(say(viewed)).toBe("**Champion Joseph** viewed **Neema Mushi**'s phone and email");
+  });
+
   it("lists a new record's values in words, without ids, empty values or row times", () => {
     const changes = plainChanges(entry(), names, en, "en");
     expect(changes.map((c) => c.label)).toEqual(["How", "Member", "Given on", "Given by"]);

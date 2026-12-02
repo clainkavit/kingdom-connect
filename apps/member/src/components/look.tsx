@@ -172,8 +172,8 @@ function VerifyBanner({
           <Text className="font-figtree text-sm leading-5 text-navy-ink">{body}</Text>
         )}
         {!sent && done !== null ? (
-          <View className="mt-1 flex-row items-center gap-3">
-            <View className="h-2 w-[220px] max-w-full overflow-hidden rounded-full bg-navy-2">
+          <View className="mt-1 flex-row flex-wrap items-center gap-3">
+            <View className="h-2 min-w-[72px] max-w-[220px] flex-1 overflow-hidden rounded-full bg-navy-2">
               <View
                 className="h-full rounded-full bg-gold"
                 style={{ width: `${(done / total) * 100}%` }}
@@ -188,7 +188,7 @@ function VerifyBanner({
       <LinkButton
         href={VERIFY_HREF}
         label={action}
-        className="self-start rounded-full bg-gold px-6 py-3.5"
+        className={`min-h-[48px] items-center justify-center rounded-full bg-gold px-6 py-3 ${phone ? "self-stretch" : "self-start"}`}
       >
         <Text className="font-figtree-bold text-[15px] text-gold-ink">{action}</Text>
       </LinkButton>

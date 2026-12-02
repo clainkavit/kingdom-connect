@@ -211,8 +211,8 @@ function PhoneBand({ unread }: { unread: number }) {
   const header = usePhoneHeaderSlot();
   if (header?.home)
     return (
-      <View className="gap-1.5 bg-navy px-5 pb-5 pt-3">
-        <View className="flex-row items-center justify-between">
+      <View style={{ zIndex: 10 }} className="gap-1.5 bg-navy px-5 pb-5 pt-3">
+        <View style={{ zIndex: 20 }} className="flex-row items-center justify-between">
           <Mark />
           <View className="flex-row items-center">
             <NotificationBell count={unread} color="#ffffff" />
@@ -289,7 +289,10 @@ function PhoneBand({ unread }: { unread: number }) {
       </View>
     );
   return (
-    <View className="flex-row items-center justify-between bg-navy px-5 py-3">
+    <View
+      style={{ zIndex: 10 }}
+      className="flex-row items-center justify-between bg-navy px-5 py-3"
+    >
       <Mark />
       <View className="flex-row items-center">
         <NotificationBell count={unread} color="#ffffff" />

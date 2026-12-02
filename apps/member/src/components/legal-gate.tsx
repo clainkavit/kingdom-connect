@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../lib/auth";
 import { useLanguage } from "../lib/language";
 import { acceptTexts, legalEntityName, usePendingTexts } from "../lib/legal";
-import { AuthCard, TextButton } from "./auth-card";
+import { TextButton } from "./auth-card";
+import { EntryCard } from "./entry-card";
 import { AcceptTexts } from "./legal";
 import { ErrorState } from "./states";
 
@@ -19,16 +20,16 @@ export function LegalGate({ children }: { children: React.ReactNode }) {
 
   if (failed) {
     return (
-      <AuthCard title={t.acceptUpdatedTitle}>
+      <EntryCard title={t.acceptUpdatedTitle}>
         <ErrorState message={t.network} onRetry={reload} />
         <TextButton label={t.logOut} onPress={signOut} />
-      </AuthCard>
+      </EntryCard>
     );
   }
   if (pending === null) return null;
   if (pending.length === 0) return <>{children}</>;
   return (
-    <AuthCard wide title={t.acceptUpdatedTitle}>
+    <EntryCard wide title={t.acceptUpdatedTitle}>
       <AcceptTexts
         texts={pending}
         entityName={entityName}
@@ -38,6 +39,6 @@ export function LegalGate({ children }: { children: React.ReactNode }) {
         }}
       />
       <TextButton label={t.logOut} onPress={signOut} />
-    </AuthCard>
+    </EntryCard>
   );
 }

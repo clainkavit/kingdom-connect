@@ -1,4 +1,5 @@
 import { accountItems, growthSections } from "@kingdom-connect/shared";
+import { Fragment } from "react";
 import { Text, View } from "react-native";
 import { useLanguage } from "../lib/language";
 import ChevronLeft from "lucide-react-native/icons/chevron-left";
@@ -110,26 +111,28 @@ export function GrowthList() {
 }
 
 /** The account page's links: My profile, News, Reports & Safety and Settings. */
-export function AccountList() {
+export function AccountList({ profileNote }: { profileNote?: React.ReactNode } = {}) {
   const { t } = useLanguage();
   return (
     <View className="rounded-card border border-line bg-surface">
       {accountItems.map((item, i) => (
-        <LinkButton
-          key={item.href}
-          href={item.href}
-          label={t[item.key]}
-          className={`min-h-[52px] flex-row items-center justify-between px-4 ${i < accountItems.length - 1 ? "border-b border-line" : ""}`}
-        >
-          <Text
-            className={`text-[15px] ${item.href === "/reports" ? "font-figtree-semibold text-bad-text" : "font-figtree text-ink"}`}
+        <Fragment key={item.href}>
+          <LinkButton
+            href={item.href}
+            label={t[item.key]}
+            className={`min-h-[52px] flex-row items-center justify-between px-4 ${i < accountItems.length - 1 ? "border-b border-line" : ""}`}
           >
-            {t[item.key]}
-          </Text>
-          <Text aria-hidden className="font-figtree text-[15px] text-ink-2">
-            ›
-          </Text>
-        </LinkButton>
+            <Text
+              className={`text-[15px] ${item.href === "/reports" ? "font-figtree-semibold text-bad-text" : "font-figtree text-ink"}`}
+            >
+              {t[item.key]}
+            </Text>
+            <Text aria-hidden className="font-figtree text-[15px] text-ink-2">
+              ›
+            </Text>
+          </LinkButton>
+          {item.href === "/profile" ? profileNote : null}
+        </Fragment>
       ))}
     </View>
   );

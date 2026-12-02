@@ -1,7 +1,5 @@
 import { DashboardScreen } from "../../src/components/dashboard";
 import { LookHome, useLook } from "../../src/components/look";
-import { useLanguage } from "../../src/lib/language";
-import { memberProfileApi } from "../../src/lib/profile-api";
 import { connectionsApi } from "../../src/lib/connections";
 import { dashboardApi } from "../../src/lib/dashboard";
 import { dashboardWidgetsApi } from "../../src/lib/dashboard-widgets";
@@ -19,7 +17,6 @@ const applicationStatus = async () => registrationClient.status(await accessToke
 const stepsDone = async () => verifyProgress((await loadDraft()).data);
 
 export default function DashboardPage() {
-  const { language } = useLanguage();
   const { looking } = useLook();
   if (looking)
     return (
@@ -33,7 +30,6 @@ export default function DashboardPage() {
       news={memberNewsApi}
       people={peopleYouMayKnowApi}
       scan={scanApi}
-      profile={() => memberProfileApi.load(null, language)}
       activity={loadMyActivity}
       poster={{ posts: opportunitiesApi.mine, responses: memberResponsesApi }}
     />

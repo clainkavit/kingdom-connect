@@ -74,6 +74,22 @@ describe("DashboardScreen (S08)", () => {
     expect(connections.answer).toHaveBeenCalledWith("q1", true);
   });
 
+  it("previews the five newest requests and shows the full count", async () => {
+    const received = Array.from({ length: 10 }, (_, index) => ({
+      requestId: `request-${index}`,
+      memberId: `member-${index}`,
+      fullName: `Member ${index}`,
+      headline: "",
+      photoUrl: null,
+      note: `Request note ${index}`,
+    }));
+    await show(fakeApi(), fakeConnections({ received: vi.fn().mockResolvedValue(received) }));
+    expect(screen.getByText("10 waiting for you")).toBeTruthy();
+    expect(screen.getAllByText(/^Request note /).map((note) => note.textContent)).toEqual(
+      received.slice(0, 5).map((request) => request.note),
+    );
+  });
+
   it("gives each widget its own empty state", async () => {
     await show(fakeApi(), fakeConnections());
     expect(screen.getByText("No requests waiting")).toBeTruthy();
@@ -177,25 +193,6 @@ describe("My activity: training and events (T01)", () => {
 });
 
 describe("Home layout (13 Nov 2026 redesign)", () => {
-  const me = {
-    memberId: "m1",
-    own: true,
-    fullName: "Dash Member",
-    headline: "",
-    bio: "",
-    profession: "Accountant",
-    experience: "",
-    certifications: "",
-    regionId: "r1",
-    districtId: null,
-    location: "Mwanza",
-    study: { institution: "", course: "", year: null },
-    skills: [],
-    photoUrl: null,
-    hidden: false,
-    contact: null,
-  };
-
   const showWith = (width: number) => {
     setWidth(width);
     return act(async () => {
@@ -203,7 +200,6 @@ describe("Home layout (13 Nov 2026 redesign)", () => {
         <DashboardScreen
           api={fakeApi()}
           connections={fakeConnections()}
-          profile={vi.fn().mockResolvedValue(me)}
           today={new Date("2026-11-04T09:00:00+03:00")}
         />,
       );
@@ -215,12 +211,12 @@ describe("Home layout (13 Nov 2026 redesign)", () => {
     expect(screen.getByRole("heading", { name: "Welcome, Dash" })).toBeTruthy();
     expect(screen.getByText("Welcome, Dash")).toBeTruthy();
     expect(screen.getByText("Verified member")).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Your profile" })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Your profile" })).toBeNull();
     for (const name of ["Share an idea", "Post training"])
       expect(screen.getByRole("link", { name })).toBeTruthy();
   });
 
-  it("says in one line that no requests are waiting", async () => {
+  it("shows the empty state when there are no pending requests", async () => {
     await showWith(COMPUTER);
     expect(screen.getByText("No requests waiting")).toBeTruthy();
     expect(screen.queryByText("Find people to connect with.")).toBeNull();
@@ -229,7 +225,7 @@ describe("Home layout (13 Nov 2026 redesign)", () => {
 
   it("keeps the same pieces on a phone, stacked", async () => {
     await showWith(PHONE);
-    expect(screen.getByRole("heading", { name: "Your profile" })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Complete your profile" })).toBeNull();
     expect(screen.getByText("No requests waiting")).toBeTruthy();
   });
 });
@@ -277,7 +273,7 @@ describe("Home on the combined canvas (U01)", () => {
     });
   }
 
-  it("shows the categories as chips and a card for each in My profiles, with the business levels", async () => {
+  it("keeps categories and puts business verification above discovery without profile cards", async () => {
     await showHome(
       welcome({
         categories: ["professional", "businessperson"],
@@ -286,12 +282,16 @@ describe("Home on the combined canvas (U01)", () => {
       }),
     );
     expect(screen.getAllByText("Professional").length).toBeGreaterThan(0);
-    expect(screen.getByRole("heading", { name: "My profiles" })).toBeTruthy();
-    expect(screen.getByText("Dash Tailoring")).toBeTruthy();
-    expect(screen.getByText("Level 3")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Add certificates" }).getAttribute("href")).toBe(
-      "/profile/edit",
-    );
+    expect(screen.queryByRole("heading", { name: "My profiles" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Your profile" })).toBeNull();
+    const discovery = screen.getByRole("heading", { name: "Latest opportunities and more" });
+    for (const name of ["Share an idea", "Post training", "Verify your business"]) {
+      const action = screen.getByRole("link", { name });
+      expect(
+        action.compareDocumentPosition(discovery) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    }
+    expect(screen.queryByRole("link", { name: "Add certificates" })).toBeNull();
   });
 
   it("lists jobs for the member's skills with the reasons, and tenders only for a businessperson", async () => {

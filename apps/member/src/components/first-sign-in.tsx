@@ -102,11 +102,6 @@ export function GoogleButton({
         onPress={async () => setFailed(!(await onPress().catch(() => false)))}
       />
       <Message text={failed ? t.googleFailed : null} />
-      <View className="flex-row items-center gap-3">
-        <View className="h-px flex-1 bg-line" />
-        <Text className="font-figtree-semibold text-[13px] text-ink-2">{t.orDivider}</Text>
-        <View className="h-px flex-1 bg-line" />
-      </View>
     </View>
   );
 }

@@ -1,7 +1,7 @@
 import { Redirect, useRouter } from "expo-router";
 import { useState } from "react";
 import { Text } from "react-native";
-import { AuthCard } from "../src/components/auth-card";
+import { EntryCard } from "../src/components/entry-card";
 import { Button, Message } from "../src/components/form";
 import { useLanguage } from "../src/lib/language";
 import { demoLinks, supabase } from "../src/lib/supabase";
@@ -31,10 +31,10 @@ export default function DemoScreen() {
   };
 
   return (
-    <AuthCard title={t.demoTitle}>
+    <EntryCard title={t.demoTitle}>
       <Text className="font-figtree text-sm text-ink-2">{t.demoIntro}</Text>
       <Message text={failed ? t.demoFailed : null} />
       <Button label={t.demoOpen} onPress={open} disabled={busy} />
-    </AuthCard>
+    </EntryCard>
   );
 }

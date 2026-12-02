@@ -1,7 +1,7 @@
 import "../test-router";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { RegistrationWizard, type WizardApi } from "./registration-wizard";
+import { type PhotoResult, RegistrationWizard, type WizardApi } from "./registration-wizard";
 
 afterEach(cleanup);
 
@@ -192,7 +192,7 @@ describe("Verify your identity (S05, R28)", () => {
     await act(async () =>
       fireEvent.click(screen.getAllByRole("button", { name: "Choose photo" })[0]!),
     );
-    expect(api.pickAndUploadPhoto).toHaveBeenCalledWith("face");
+    expect(api.pickAndUploadPhoto).toHaveBeenCalledWith("face", expect.any(Function));
     expect(api.saveDraft).toHaveBeenCalledWith(4, expect.objectContaining({ facePhoto: true }));
     expect(screen.getByText("Added")).toBeTruthy();
   });
@@ -211,6 +211,88 @@ describe("Verify your identity (S05, R28)", () => {
     expect(screen.getByText(message)).toBeTruthy();
     expect(api.saveDraft).not.toHaveBeenCalledWith(4, expect.objectContaining({ facePhoto: true }));
     expect(screen.queryByText("Added")).toBeNull();
+  });
+
+  it("records whether the photo checks ran on each photo (R33)", async () => {
+    const api = fakeApi({
+      pickAndUploadPhoto: vi
+        .fn()
+        .mockResolvedValueOnce("uploaded")
+        .mockResolvedValueOnce("uploaded_unchecked"),
+    });
+    await show(4, {}, api);
+    const [face, id] = screen.getAllByRole("button", { name: "Choose photo" });
+    await act(async () => fireEvent.click(face!));
+    expect(api.saveDraft).toHaveBeenLastCalledWith(
+      4,
+      expect.objectContaining({ facePhoto: true, photoChecks: { face: "passed" } }),
+    );
+    await act(async () => fireEvent.click(id!));
+    expect(api.saveDraft).toHaveBeenLastCalledWith(
+      4,
+      expect.objectContaining({ idPhoto: true, photoChecks: { face: "passed", id: "skipped" } }),
+    );
+  });
+
+  it("starts loading the photo checks when ID and photos opens", async () => {
+    const preparePhotoChecks = vi.fn();
+    await show(4, {}, fakeApi({ preparePhotoChecks }));
+    expect(preparePhotoChecks).toHaveBeenCalled();
+  });
+
+  it("says the photo is being checked while the check runs", async () => {
+    let finish: (result: PhotoResult) => void = () => {};
+    const api = fakeApi({
+      pickAndUploadPhoto: vi.fn((_kind: "face" | "id", onChecking?: () => void) => {
+        onChecking?.();
+        return new Promise<PhotoResult>((resolve) => (finish = resolve));
+      }),
+    });
+    await show(4, {}, api);
+    await act(async () =>
+      fireEvent.click(screen.getAllByRole("button", { name: "Choose photo" })[0]!),
+    );
+    expect(screen.getByText("Checking the photo. The first check can take a minute.")).toBeTruthy();
+    await act(async () => finish("uploaded"));
+    expect(screen.queryByText(/Checking the photo/)).toBeNull();
+    expect(screen.getByText("Added")).toBeTruthy();
+  });
+
+  it.each([
+    ["check_dark", "This photo is too dark. Take it again in good light."],
+    ["check_blurry", "This photo is blurry. Hold the phone still and take it again."],
+    [
+      "check_no_face",
+      "We couldn't find a face in this photo. Take a photo of your face, looking at the camera.",
+    ],
+    ["check_many_faces", "There is more than one face in this photo. Take one of yourself alone."],
+  ] as const)(
+    "refuses a face photo that fails %s, with the reason and Retake",
+    async (result, why) => {
+      const api = fakeApi({ pickAndUploadPhoto: vi.fn().mockResolvedValue(result) });
+      await show(4, {}, api);
+      await act(async () =>
+        fireEvent.click(screen.getAllByRole("button", { name: "Choose photo" })[0]!),
+      );
+      expect(screen.getByText(why)).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Retake photo" })).toBeTruthy();
+      expect(api.saveDraft).not.toHaveBeenCalledWith(
+        4,
+        expect.objectContaining({ facePhoto: true }),
+      );
+    },
+  );
+
+  it("refuses an ID photo with no readable text, under the ID photo", async () => {
+    const api = fakeApi({ pickAndUploadPhoto: vi.fn().mockResolvedValue("check_no_text") });
+    await show(4, {}, api);
+    await act(async () =>
+      fireEvent.click(screen.getAllByRole("button", { name: "Choose photo" })[1]!),
+    );
+    expect(api.pickAndUploadPhoto).toHaveBeenCalledWith("id", expect.any(Function));
+    expect(screen.getByText(/couldn't read the text on this ID/)).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: "Choose photo" })).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "Retake photo" })).toBeTruthy();
   });
 
   it("says nothing when the person closes the photo picker", async () => {

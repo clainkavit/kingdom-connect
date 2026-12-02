@@ -693,6 +693,15 @@ export const en = {
   photoWrongType: "This photo can't be used. Choose a JPEG or PNG photo.",
   photoTooBig: "This photo is too big. Choose one under 5 MB.",
   photoUnreadable: "We couldn't open this photo. Try another one, such as a JPEG or PNG.",
+  photoChecking: "Checking the photo. The first check can take a minute.",
+  photoRetake: "Retake photo",
+  photoCheckDark: "This photo is too dark. Take it again in good light.",
+  photoCheckBlurry: "This photo is blurry. Hold the phone still and take it again.",
+  photoCheckNoFace:
+    "We couldn't find a face in this photo. Take a photo of your face, looking at the camera.",
+  photoCheckManyFaces: "There is more than one face in this photo. Take one of yourself alone.",
+  photoCheckNoText:
+    "We couldn't read the text on this ID. Take it again flat, in good light, with the whole card in the photo.",
   photosPrivate: "Only administrators see these photos. They are never shown to members.",
   privacyContact: "Other members see this only if you connect and choose to share it.",
   privacyIdNumber: "Stored encrypted. Only administrators can open it, and each time is recorded.",
@@ -731,6 +740,7 @@ export const en = {
   reviewCheckHint:
     "Check that the name and ID number on the ID photo match the form, that the face photo matches the ID photo, and that the ID has not expired.",
   reviewFacePhoto: "Face photo",
+  reviewPhotoChecksSkipped: "Photo checks did not run",
   reviewIdPhoto: "ID photo",
   reviewNameOnForm: "Name on the form",
   reviewIdHidden: "Hidden",

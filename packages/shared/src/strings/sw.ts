@@ -706,6 +706,14 @@ export const sw: Strings = {
   photoWrongType: "Picha hii haiwezi kutumika. Chagua picha ya JPEG au PNG.",
   photoTooBig: "Picha hii ni kubwa mno. Chagua iliyo chini ya MB 5.",
   photoUnreadable: "Hatukuweza kufungua picha hii. Jaribu nyingine, kama JPEG au PNG.",
+  photoChecking: "Tunakagua picha. Ukaguzi wa kwanza unaweza kuchukua dakika moja.",
+  photoRetake: "Piga picha tena",
+  photoCheckDark: "Picha hii ina giza sana. Ipige tena mahali penye mwanga mzuri.",
+  photoCheckBlurry: "Picha hii haiko wazi. Shika simu bila kutikisika na upige tena.",
+  photoCheckNoFace: "Hatukuona uso kwenye picha hii. Piga picha ya uso wako ukiangalia kamera.",
+  photoCheckManyFaces: "Kuna nyuso zaidi ya moja kwenye picha hii. Piga picha yako peke yako.",
+  photoCheckNoText:
+    "Hatukuweza kusoma maandishi kwenye kitambulisho hiki. Kipige tena kikiwa kimelala, kwenye mwanga mzuri, na kadi yote ionekane.",
   photosPrivate: "Wasimamizi pekee ndio wanaoona picha hizi. Hazionyeshwi kamwe kwa wanachama.",
   privacyContact: "Wanachama wengine wanaiona tu mkiunganishwa na ukichagua kuishiriki.",
   privacyIdNumber:
@@ -745,6 +753,7 @@ export const sw: Strings = {
   reviewCheckHint:
     "Hakikisha jina na namba kwenye picha ya kitambulisho vinalingana na fomu, picha ya uso inafanana na picha ya kitambulisho, na kitambulisho hakijaisha muda wake.",
   reviewFacePhoto: "Picha ya uso",
+  reviewPhotoChecksSkipped: "Ukaguzi wa picha haukufanyika",
   reviewIdPhoto: "Picha ya kitambulisho",
   reviewNameOnForm: "Jina kwenye fomu",
   reviewIdHidden: "Imefichwa",

@@ -39,3 +39,6 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# photo check detectors, copied from npm by scripts/copy-photo-checks.mjs
+/public/photo-checks/

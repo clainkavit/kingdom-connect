@@ -53,7 +53,6 @@ export function MembersList({ api }: { api: MembersApi }) {
   }, [typed]);
 
   const load = useCallback(() => {
-    setState("loading");
     api
       .search(query, filter === "all" ? null : filter, page)
       .then(setState)

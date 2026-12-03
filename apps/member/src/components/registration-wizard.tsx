@@ -172,6 +172,7 @@ export function RegistrationWizard({
     phone,
   );
   const titleClass = `font-figtree-extrabold text-navy ${phone ? "text-[24px] leading-[29px]" : "text-[32px] leading-[37px]"}`;
+  const stepNumber = shownStepNumber(step);
 
   if (overview)
     return (
@@ -204,8 +205,8 @@ export function RegistrationWizard({
     <View className="gap-4">
       {inBand ? null : (
         <View className="items-start gap-2">
-          <Text className="rounded-full bg-surface-2 px-2.5 py-1 font-figtree-bold text-[12px] text-ink">
-            {t.stepOf(shownStepNumber(step), VERIFY_STEPS.length)}
+          <Text className="font-figtree-semibold text-sm text-blue">
+            {t.stepOf(stepNumber, VERIFY_STEPS.length)}
           </Text>
           <Text role="heading" aria-level={1} className={titleClass}>
             {t[verifyStepTitles[step]!] as string}
@@ -213,7 +214,23 @@ export function RegistrationWizard({
         </View>
       )}
 
-      <View className="gap-4 rounded-card border border-line bg-surface px-6 py-6">
+      <View
+        role="progressbar"
+        aria-label={t.verifyTitle}
+        aria-valuemin={1}
+        aria-valuemax={VERIFY_STEPS.length}
+        aria-valuenow={stepNumber}
+        className="flex-row gap-1.5"
+      >
+        {VERIFY_STEPS.map((value, index) => (
+          <View
+            key={value}
+            className={`h-1.5 flex-1 rounded-full ${index < stepNumber ? "bg-blue" : "bg-blue-soft"}`}
+          />
+        ))}
+      </View>
+
+      <View className="kc-verify-panel gap-4 rounded-card border border-line bg-surface px-4 py-5 sm:px-6 sm:py-6">
         {step === 1 ? <PersonalStep {...props} regions={regions} districts={districts} /> : null}
         {step === 2 ? <CategoryStep {...props} /> : null}
         {step === 3 ? <DetailsStep {...props} sectors={sectors} /> : null}
@@ -230,7 +247,7 @@ export function RegistrationWizard({
         {step === 6 ? <ReviewStep draft={draft} labelOf={labelOf} onEdit={(n) => go(n)} /> : null}
 
         <Message text={message} />
-        <View className="flex-row flex-wrap gap-2.5">
+        <View className="flex-row flex-wrap items-center justify-between gap-2.5 border-t border-line pt-4">
           <Button secondary label={t.back} onPress={back} disabled={busy} />
           {step < CHECK_AND_SEND ? (
             <Button label={t.verifySaveContinue} onPress={nextStep} disabled={busy} />

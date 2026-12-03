@@ -5,6 +5,7 @@ People • Opportunities • Growth. Requirements and planning repo for the King
 - Start with [CLAUDE.md](CLAUDE.md), then [docs/prd.md](docs/prd.md).
 - Open decisions are tracked on the [wayfinder map](https://github.com/clainkavit/kingdom-connect/issues/1).
 - Source documents are in [sources/](sources/).
+- Resume member design work from the [UI and UX handover](docs/ui-ux-handover.md).
 
 ## How we work
 

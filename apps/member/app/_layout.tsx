@@ -1,5 +1,6 @@
 import "../global.css";
 import "../src/components/shell.css";
+import "../src/components/brand-web.css";
 import { useFonts } from "expo-font";
 import { Slot } from "expo-router";
 import { Platform } from "react-native";

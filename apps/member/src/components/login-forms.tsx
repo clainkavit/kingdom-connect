@@ -152,7 +152,10 @@ export function CodeForm({
 
   return (
     <View className="gap-3">
-      <CodeBoxes value={code} onChange={setCode} />
+      <View className="gap-1.5">
+        <Text className="font-figtree-bold text-sm text-ink">{t.emailCode}</Text>
+        <CodeBoxes value={code} onChange={setCode} />
+      </View>
       <Message text={message} />
       <Button label={t.verify} onPress={submit} disabled={busy} />
       <Button

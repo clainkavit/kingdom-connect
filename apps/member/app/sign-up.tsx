@@ -23,7 +23,7 @@ const anyOtherWay = googleSignIn || facebookSignIn || appleSignIn || phoneSignIn
 /** S01 Welcome, then S02 sign-up with email. With only email switched on, the form shows at once. */
 export default function SignUpScreen() {
   const { startSession } = useAuth();
-  const { t, platformName } = useLanguage();
+  const { t } = useLanguage();
   const router = useRouter();
   const [withEmail, setWithEmail] = useState(!anyOtherWay);
   const footer = (
@@ -36,7 +36,9 @@ export default function SignUpScreen() {
     <Guard route="login">
       {withEmail ? (
         <EntryCard
-          title={platformName ? t.signUpTitle(platformName) : t.createAccount}
+          appearance="signup"
+          scrollForm
+          title={t.createAccount}
           subtitle={t.signUpIntro}
           back={anyOtherWay ? { label: t.back, onPress: () => setWithEmail(false) } : undefined}
           footer={footer}
@@ -48,7 +50,12 @@ export default function SignUpScreen() {
           />
         </EntryCard>
       ) : (
-        <EntryCard title={t.createAccount} subtitle={t.welcomeIntro} footer={footer}>
+        <EntryCard
+          appearance="signup"
+          title={t.createAccount}
+          subtitle={t.welcomeIntro}
+          footer={footer}
+        >
           <WelcomeChoices
             providers={providers}
             phone={phoneSignIn}

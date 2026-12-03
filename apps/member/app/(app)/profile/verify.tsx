@@ -103,7 +103,7 @@ export default function VerifyIdentityScreen() {
 
   const drafting = !failed && loaded?.status.kind === "drafting" && loaded.draft;
   const main = (
-    <View className="min-w-0 flex-1 gap-4">
+    <View className="kc-brand-web kc-verification min-w-0 flex-1 gap-4">
       {drafting || loaded?.status.kind === "under_review" ? null : (
         <ScreenTitle>{t.verifyTitle}</ScreenTitle>
       )}
@@ -125,7 +125,7 @@ export default function VerifyIdentityScreen() {
   );
   if (phone) return main;
   return (
-    <View className="w-full max-w-[1200px] flex-row items-start gap-6 self-center">
+    <View className="kc-brand-web kc-verification w-full max-w-[1200px] flex-row items-start gap-6 self-center">
       <VerifySideCard
         name={loaded?.draft?.data.fullName || profileName}
         underReview={loaded?.status.kind === "under_review"}

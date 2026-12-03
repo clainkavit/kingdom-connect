@@ -4,6 +4,14 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CodeForm, ForgotPasswordForm, LoginForm } from "./login-forms";
 
+vi.mock("@react-native-async-storage/async-storage", () => ({
+  default: {
+    getItem: async () => null,
+    setItem: async () => undefined,
+    removeItem: async () => undefined,
+  },
+}));
+
 const fakeClient = (overrides: Partial<LoginClient>): LoginClient => ({
   requestEmailRecovery: vi.fn(),
   logIn: vi.fn(),

@@ -4,7 +4,7 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/((?!_expo/|assets/|icons/|manifest\\.json$|favicon\\.ico$).*)",
+      "source": "/((?!_expo/|assets/|icons/|brand-fonts/|page-loader\\.css$|manifest\\.json$|favicon\\.ico$).*)",
       "destination": "/index.html"
     }
   ],

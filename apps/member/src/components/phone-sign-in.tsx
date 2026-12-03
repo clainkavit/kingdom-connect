@@ -65,6 +65,7 @@ export function PhoneSignIn({
   if (!phone)
     return (
       <EntryCard
+        appearance="phone"
         title={t.phoneTitle}
         subtitle={t.phoneIntro}
         back={{ label: t.back, onPress: onAnotherWay }}
@@ -104,6 +105,7 @@ export function PhoneSignIn({
 
   return (
     <EntryCard
+      appearance="code"
       title={t.phoneCodeTitle}
       subtitle={t.phoneCodeSent(maskPhone(phone))}
       back={{ label: t.back, onPress: () => setPhone(null) }}

@@ -1,3 +1,17 @@
+@font-face {
+  font-family: Sora;
+  src: url("/brand-fonts/Sora-Variable.ttf") format("truetype");
+  font-weight: 100 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Inter;
+  src: url("/brand-fonts/Inter-Variable.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 @property --kc-fill {
   syntax: "<percentage>";
   inherits: false;
@@ -19,10 +33,15 @@
   justify-content: center;
   padding: 1rem;
   overflow: auto;
-  background: #250d16;
-  color: #fff6e9;
+  background-color: #4a2c82;
+  background-image: radial-gradient(ellipse at center, #634397, transparent 68%);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: min(68rem, 135vw) min(38rem, 82vh);
+  color: #ffffff;
   font:
-    500 0.9375rem/1.5 system-ui,
+    500 0.9375rem/1.5 Inter,
+    system-ui,
     sans-serif;
   text-align: center;
 }
@@ -44,17 +63,18 @@
 
 .kc-boot-word {
   position: relative;
-  color: #9a6b6e;
-  font-size: clamp(1.5rem, 10.2vw, 10rem);
-  font-weight: 850;
+  color: #c4aef2;
+  font-family: Sora, system-ui, sans-serif;
+  font-size: clamp(1.5rem, 8.2vw, 8rem);
+  font-weight: 700;
   line-height: 1.06;
-  letter-spacing: -0.07em;
+  letter-spacing: -0.05em;
 }
 
 .kc-boot-word::after {
   position: absolute;
   inset: 0;
-  color: #fff6e9;
+  color: #ffffff;
   content: attr(data-word);
   clip-path: polygon(
     -2% calc(var(--kc-fill) + 7% * sin(var(--kc-wave-angle))),
@@ -81,10 +101,10 @@
 }
 
 .kc-boot button {
-  min-height: 44px;
+  min-height: 48px;
   padding: 0.5rem 1.25rem;
   border: 1px solid currentColor;
-  border-radius: 100px;
+  border-radius: 12px;
   background: transparent;
   color: inherit;
   font: inherit;
@@ -92,8 +112,8 @@
 }
 
 .kc-boot button:focus-visible {
-  outline: 2px solid #e5be83;
-  outline-offset: 3px;
+  outline: 2px solid #f2b632;
+  outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: no-preference) {

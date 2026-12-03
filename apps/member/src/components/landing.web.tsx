@@ -7,9 +7,9 @@ import GraduationCap from "lucide-react-native/icons/graduation-cap";
 import MapPin from "lucide-react-native/icons/map-pin";
 import { Image } from "react-native";
 import hands from "../../assets/brand/joined-hands.jpg";
-import logo from "../../assets/brand/logo.jpg";
 import textile from "../../assets/brand/welcome-textile.jpg";
 import { useLanguage } from "../lib/language";
+import { PublicBrand } from "./public-brand.web";
 import "./landing.css";
 
 export function WelcomePhoto() {
@@ -35,15 +35,10 @@ export function Landing() {
   ];
 
   return (
-    <div className="kc-public">
+    <div className="kc-public kc-brand-web">
       <header className="kc-public-header">
         <div className="kc-public-container kc-public-header-inner">
-          <div className="kc-public-brand">
-            <div className="kc-public-logo" aria-hidden="true">
-              <Image source={logo} style={{ width: "100%", height: "100%" }} />
-            </div>
-            <span>{brandName}</span>
-          </div>
+          <PublicBrand label={brandName} />
           <div className="kc-public-tools">
             <div className="kc-public-languages" role="group" aria-label={t.language}>
               {languages.map(({ code, name }) => (

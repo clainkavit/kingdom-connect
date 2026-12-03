@@ -6,7 +6,7 @@ import {
   signUpProblems,
 } from "@kingdom-connect/shared";
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { useLanguage } from "../lib/language";
 import { Button, Field, Message, problemText } from "./form";
 
@@ -68,9 +68,6 @@ export function SignUpForm({
 
   return (
     <View className="gap-3">
-      <Text className="text-center font-figtree text-[15px] leading-[22px] text-ink-2">
-        {t.signUpIntro}
-      </Text>
       <Field
         label={t.username}
         value={input.username}

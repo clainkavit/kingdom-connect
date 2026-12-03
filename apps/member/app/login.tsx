@@ -11,14 +11,11 @@ import { useLanguage } from "../src/lib/language";
 
 export default function LoginScreen() {
   const { startSession } = useAuth();
-  const { t, platformName } = useLanguage();
+  const { t } = useLanguage();
   const router = useRouter();
   return (
     <Guard route="login">
-      <EntryCard
-        title={platformName ? t.loginTitle(platformName) : t.logIn}
-        subtitle={t.loginSubtitle}
-      >
+      <EntryCard appearance="login" title={t.logIn} subtitle={t.loginSubtitle}>
         <LoginForm client={loginClient} onCodeSent={startSession} />
         <View className="flex-row flex-wrap items-center gap-x-3">
           <View className="min-w-0 flex-row flex-wrap items-center gap-x-2">

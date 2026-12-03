@@ -6,7 +6,7 @@
   overflow: auto;
   background: var(--kc-bg);
   color: var(--kc-ink);
-  font-family: system-ui, sans-serif;
+  font-family: var(--kc-body-font);
   padding: 1rem clamp(1rem, 5vw, 5rem);
 }
 
@@ -65,6 +65,7 @@
 }
 
 .kc-welcome h1 {
+  font-family: var(--kc-display-font);
   margin-block: 0.75rem 1rem;
   font-size: clamp(2rem, 5vw, 4.75rem);
   font-weight: 700;
@@ -323,7 +324,7 @@
   overflow: auto;
   color: var(--kc-ink);
   background: var(--kc-surface-2);
-  font-family: Figtree_400Regular, system-ui, sans-serif;
+  font-family: var(--kc-body-font);
 }
 
 .kc-public-container {
@@ -332,7 +333,6 @@
 }
 
 .kc-public-header-inner,
-.kc-public-brand,
 .kc-public-tools,
 .kc-public-languages,
 .kc-public-footer,
@@ -354,20 +354,20 @@
 }
 
 .kc-public-brand {
-  gap: 0.65rem;
-  color: var(--kc-public-accent);
-  font:
-    clamp(0.95rem, 1.95vw, 1.875rem)/1.1 Figtree_800ExtraBold,
-    system-ui,
-    sans-serif;
+  display: block;
+  width: clamp(7.5rem, 18vw, 15rem);
+  aspect-ratio: 1200 / 214;
 }
 
-.kc-public-logo {
-  flex: none;
-  width: clamp(2.75rem, 5.35vw, 5rem);
-  aspect-ratio: 1;
-  overflow: hidden;
-  border-radius: 23%;
+.kc-public-brand-light,
+:root[data-theme="dark"] .kc-public-brand-dark {
+  display: block;
+  height: 100%;
+}
+
+.kc-public-brand-dark,
+:root[data-theme="dark"] .kc-public-brand-light {
+  display: none;
 }
 
 .kc-public-tools {
@@ -385,9 +385,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
-  border-radius: 100px;
-  font-family: Figtree_700Bold, system-ui, sans-serif;
+  min-height: 48px;
+  border-radius: 12px;
+  font-weight: 600;
 }
 
 .kc-public-languages button {
@@ -405,12 +405,30 @@
 
 .kc-public-login {
   padding-inline: 1.35rem;
-  border: 1px solid currentColor;
+  border: 1px solid var(--kc-field);
   color: var(--kc-public-accent);
 }
 
 .kc-public-hero {
-  background: var(--kc-bg);
+  background-color: var(--kc-bg);
+  background-image:
+    radial-gradient(
+      ellipse at center,
+      color-mix(in srgb, var(--kc-blue) 14%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse at center,
+      color-mix(in srgb, var(--kc-gold) 24%, transparent),
+      transparent 70%
+    );
+  background-position:
+    left -12rem top -15rem,
+    right -10rem bottom -15rem;
+  background-repeat: no-repeat;
+  background-size:
+    min(65rem, 110vw) 45rem,
+    min(49rem, 90vw) 38rem;
 }
 
 .kc-public-hero-inner {
@@ -430,14 +448,16 @@
 .kc-public h2,
 .kc-public-opportunity strong {
   color: var(--kc-public-accent);
-  font-family: Figtree_800ExtraBold, system-ui, sans-serif;
+  font-family: var(--kc-display-font);
+  font-weight: 700;
 }
 
 .kc-public h1 {
   max-width: 11ch;
-  font-size: clamp(3rem, 7.1vw, 7rem);
+  font-size: clamp(3rem, 5.75vw, 5.25rem);
   line-height: 0.96;
   letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
 }
 
 .kc-public-intro p {
@@ -445,6 +465,7 @@
   margin-block: 1.15rem 1.65rem;
   font-size: clamp(1.125rem, 2.15vw, 2rem);
   line-height: 1.25;
+  color: var(--kc-ink-2);
 }
 
 .kc-public-signup {
@@ -458,7 +479,7 @@
   min-width: 0;
   padding: clamp(1rem, 2.25vw, 2.15rem);
   border: 1px solid var(--kc-line-2);
-  border-radius: 1.25rem;
+  border-radius: 12px;
   background: var(--kc-surface-2);
 }
 
@@ -499,10 +520,8 @@
   color: var(--kc-public-accent);
   border-radius: 1rem;
   background: var(--kc-blue-soft);
-  font:
-    clamp(0.875rem, 1.15vw, 1.125rem)/1.2 Figtree_700Bold,
-    system-ui,
-    sans-serif;
+  font: 600 clamp(0.875rem, 1.15vw, 1.125rem)/1.2 var(--kc-body-font);
+  overflow-wrap: anywhere;
 }
 
 .kc-public-opportunity {
@@ -570,8 +589,8 @@
 }
 
 .kc-public :is(a, button):focus-visible {
-  outline: 2px solid var(--kc-public-accent);
-  outline-offset: 4px;
+  outline: 2px solid var(--kc-focus);
+  outline-offset: 2px;
 }
 
 .kc-public :is(a, button):active {
@@ -579,8 +598,12 @@
 }
 
 @media (hover: hover) {
-  .kc-public :is(.kc-public-signup, .kc-public-login):hover {
-    opacity: 0.82;
+  .kc-public-signup:hover {
+    background: var(--kc-royal-strong);
+  }
+
+  .kc-public-login:hover {
+    background: var(--kc-blue-soft);
   }
 
   .kc-public-footer a:hover {
@@ -590,6 +613,15 @@
 }
 
 @media (max-width: 51.99rem) {
+  .kc-public-hero {
+    background-position:
+      left -8rem top -14rem,
+      right -6rem bottom -12rem;
+    background-size:
+      36rem 36rem,
+      28rem 30rem;
+  }
+
   .kc-public-hero-inner {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -626,11 +658,6 @@
 }
 
 @media (max-width: 26rem) {
-  .kc-public-brand {
-    max-width: 8rem;
-    font-size: 0.875rem;
-  }
-
   .kc-public-header-inner {
     column-gap: 0.35rem;
   }

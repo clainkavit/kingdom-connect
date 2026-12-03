@@ -1,0 +1,45 @@
+# Kingdom Connect UI and UX handover
+
+Updated 3 December 2026. Start here when resuming member UI and UX work in a new chat, with another assistant, or with another engineer. Check `git status --short` and `git log -5 --oneline` before editing because this handover distinguishes committed work from work in progress.
+
+## Design direction
+
+- The task is to improve the UI and UX of the existing member app in phases. The December UI/UX Design PDF shows suggested Android layouts and journeys. Use it to understand hierarchy and interactions, then develop a layout suited to the desktop website and adapt it to smaller viewports.
+- Use the new brand direction from the December Brand Guidelines. Royal Purple (`#4A2C82`) leads, Kingdom Gold (`#D99A1E`) is an accent, and the light surfaces are white and soft lavender. Use Sora for headings and Inter for forms and body copy. The guide includes dark-theme tokens, 12 px default corners, and 48 px minimum touch targets.
+- The official logo assets are in [the member brand folder](../apps/member/assets/brand/logos). Each of the five variants is available as PNG and SVG. Use the horizontal wordmark on light surfaces, the reversed wordmark on dark surfaces, the crown mark for compact placements, the monochrome mark for single-color uses, and the app icon for launcher and favicon work. The public web headers use the supplied PNG wordmarks to preserve their lettering across browsers.
+- The user previously selected the **See what’s possible** desktop Welcome concept, with sample opportunities beside the signup action. Treat it as a starting point for the desktop exploration in the new brand. Review a rendered design before applying the direction to the next phase.
+- The December PRD and SRS describe possible changes to signup, roles, navigation, and scoring. Reconcile those with [the repository PRD](prd.md) and the current app before changing product behavior. This pass covers visual design and usability, including accessible controls, responsive layouts, and English and Kiswahili copy.
+
+## Current state
+
+| Area | Status | Work and evidence |
+| --- | --- | --- |
+| Public Welcome | Layout committed in `c4193a7`, brand updated locally | The **See what’s possible** web layout uses the official wordmark, a lavender halo behind the headline, and a restrained gold halo by the opportunities card. |
+| Account screens | Implemented locally, uncommitted | Signup, login, email-code entry, phone sign-in, forgot password, and recovery share the web layout. Dense desktop signup and recovery forms scroll independently while the artwork stays centered. Their desktop scrollbars are hidden. Narrow screens use page scrolling. The preceding browser pass checked five widths from 390 to 1440 px and the signup scroll behavior. Member typecheck and 36 focused form tests passed during this phase. Live email and SMS delivery were outside those checks. |
+| Opportunities and Home entry | Implemented locally, uncommitted | Opportunities has grouped results, removable filters, and underlined active category and sort tabs. Home links directly to browse and can open the Tenders category. Earlier component checks passed. Review the populated experience again when applying the new brand. |
+| December documents | Reviewed | Read the README, PRD, SRS, user manual, brand guidelines, and UI/UX Design. The mobile screen concepts informed the direction. Desktop mockups for the updated brand are still open. |
+| Official logo assets | Imported locally | Added the five variants in both original formats and verified all ten copies by SHA-256. The Welcome and shared web account headers use the horizontal and reversed wordmarks. The signed-in shell, legal pages, native screens, launcher icon, and favicon still need a branding pass. |
+| Web entry colors and fonts | Applied locally | Welcome and account screens use the December light and dark palette, Sora for headings, and Inter for forms and body text. The startup loading screen uses Royal Purple with a static violet halo. The [self-hosted fonts and licenses](../apps/member/public/brand-fonts) serve the startup and account screens. |
+| Identity verification | First layout pass applied locally | The overview puts progress above the checklist, highlights the current step, and gives its Continue button more room on phones. Step forms have a segmented progress indicator and a separate action row. Review status inherits the shared web brand. |
+
+The branch was `dulla/opportunities-ui` when this handover was written. The working tree also had an existing change in `apps/member/src/lib/auth.tsx`. Inspect current changes and stage only the work intended for a commit.
+
+## Where to resume
+
+1. Review the refreshed Welcome and account screens alongside the approved desktop concept and supplied mobile boards. Verify the email-code screen with a session awaiting confirmation.
+2. Review the verification overview, step forms, and review status, then update first Home. Apply the palette, typography, and remaining logo placements one journey at a time. Record any proposed change to authentication, verification, role handling, or navigation for review.
+
+Run the web app with `pnpm member:web`. For account previews, start at `/welcome`, `/login`, `/sign-up`, `/phone-sign-in`, `/forgot-password`, or `/recover`. The email-code route requires a session awaiting confirmation. Consult [the UI and UX workflow](../context/memory/ui-ux-workflow.md) and [the screen inventory](screens.md) for further context.
+
+## Keep this handover current
+
+At the end of each completed UI or UX task, update **Current state** and **Where to resume**. Add a short dated record below for changes that affect the next session. Include the affected screens, what was implemented, what was verified, what still needs review, and the commit or PR if one exists. Record decisions and blockers near the work they affect. Leave credentials and personal data out of the handover.
+
+### Task log
+
+| Date | Task | Result and what remains |
+| --- | --- | --- |
+| 3 December 2026 | Establish the living handover | Recorded the updated brand and the role of the mobile references, captured committed and local work, and documented the next desktop design pass. Official logo delivery and desktop visual review remain open. |
+| 3 December 2026 | Import the official logos | Wired the supplied wordmarks into the Welcome and shared web account headers. Member typecheck and formatting passed. Playwright with Chrome checked Welcome and signup at 320, 390, 768, and 1440 px, and login, phone sign-in, forgot password, and recovery at 390 and 1440 px. Also checked the reversed wordmark, the Kiswahili switch, and the phone sign-in link back to Welcome. The session-gated email-code screen still needs a rendered check. The next phase is the desktop and responsive design pass with the new colors and fonts. |
+| 3 December 2026 | Apply the December colors and fonts | Applied the new brand to public web entry and startup. The Welcome hero has localized, static purple and gold glows. Form surfaces stay solid. Chrome verified Welcome, login, signup, forgot password, and recovery at 320, 390, 768, and 1440 px. |
+| 3 December 2026 | Start the verification refresh | Reworked the overview and step forms. Member typecheck and all 26 verification component tests passed. The browser sign-in attempt did not reach the email-code screen, so authenticated visual QA is pending. First Home remains open. |

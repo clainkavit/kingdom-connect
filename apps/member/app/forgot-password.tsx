@@ -9,7 +9,11 @@ export default function ForgotPasswordScreen() {
   const router = useRouter();
   const logIn = () => router.replace("/login");
   return (
-    <EntryCard title={t.forgotTitle} back={{ label: t.backToLogIn, onPress: logIn }}>
+    <EntryCard
+      appearance="reset"
+      title={t.forgotTitle}
+      back={{ label: t.backToLogIn, onPress: logIn }}
+    >
       <ForgotPasswordForm client={loginClient} onLogIn={logIn} />
     </EntryCard>
   );

@@ -15,7 +15,7 @@ Updated 3 December 2026. Start here when resuming member UI and UX work in a new
 | Area | Status | Work and evidence |
 | --- | --- | --- |
 | Public Welcome and account entry | Committed in `29e4341` | The **See what’s possible** web layout uses the official wordmark with lavender and gold accents. Signup, login, email-code entry, phone sign-in, forgot password, and recovery share the web layout. Dense desktop forms scroll independently. Narrow screens use page scrolling. Live email and SMS delivery were outside the checks. |
-| Opportunities and Home entry | Implemented locally, uncommitted | Opportunities has grouped results, removable filters, and underlined active category and sort tabs. Home links directly to browse and can open the Tenders category. Earlier component checks passed. Review the populated experience again when applying the new brand. |
+| Opportunities | Updated | Browse groups search, categories, and filters in one panel. Phones use a scrollable category row. Results are separated from the desktop tools, and listing details keep the action rail available while reading. The Home link can open the Tenders category. |
 | December documents | Reviewed | Read the README, PRD, SRS, user manual, brand guidelines, and UI/UX Design. The mobile screen concepts informed the direction. Desktop mockups for the updated brand are still open. |
 | Official logo assets | Imported locally | Added the five variants in both original formats and verified all ten copies by SHA-256. The Welcome and shared web account headers use the horizontal and reversed wordmarks. The signed-in shell, legal pages, native screens, launcher icon, and favicon still need a branding pass. |
 | Web entry colors and fonts | Applied locally | Welcome and account screens use the December light and dark palette, Sora for headings, and Inter for forms and body text. The startup loading screen uses Royal Purple with a static violet halo. The [self-hosted fonts and licenses](../apps/member/public/brand-fonts) serve the startup and account screens. |
@@ -27,8 +27,7 @@ The branch was `dulla/opportunities-ui` when this handover was written. The work
 
 ## Where to resume
 
-1. Refine Opportunities and its detail pages.
-2. Continue through People and profiles, Messages, Growth, and account settings. Run responsive and interaction checks before committing each phase locally.
+1. Continue through People and profiles, Messages, Growth, and account settings. Run responsive and interaction checks before committing each phase locally.
 3. Verify email-code entry and the verification wizard in the authenticated app when a test session is available.
 
 Run the web app with `pnpm member:web`. For account previews, start at `/welcome`, `/login`, `/sign-up`, `/phone-sign-in`, `/forgot-password`, or `/recover`. The email-code route requires a session awaiting confirmation. Consult [the UI and UX workflow](../context/memory/ui-ux-workflow.md) and [the screen inventory](screens.md) for further context.
@@ -47,3 +46,4 @@ At the end of each completed UI or UX task, update **Current state** and **Where
 | 3 December 2026 | Start the verification refresh | Reworked the overview and step forms. Member typecheck and all 26 verification component tests passed. The browser sign-in attempt did not reach the email-code screen, so authenticated visual QA is pending. First Home remains open. |
 | 3 December 2026 | Refresh member navigation | Updated desktop and phone navigation, search focus, language access, and active states. Member typecheck and all 29 navigation tests passed. Chrome checked the rendered shell at eight widths from 320 to 1440 px, including compact search focus and the Kiswahili switch. |
 | 3 December 2026 | Redesign member Home | Redesigned verified and read-only Home around their primary actions. Member typecheck and 29 Home and read-only component tests passed. Chrome rendered both Home states with fixture data at 320, 390, 960, and 1440 px. |
+| 3 December 2026 | Redesign Opportunities | Grouped discovery controls, clarified result titles and deadlines, and resized the detail action rail. Member typecheck and 64 Opportunities and Home component tests passed. Chrome checked fixture-powered browse and detail at 320, 390, 960, and 1440 px and exercised category switching. |

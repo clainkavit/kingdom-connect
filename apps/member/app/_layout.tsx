@@ -2,6 +2,7 @@ import "../global.css";
 import "../src/components/shell.css";
 import "../src/components/brand-web.css";
 import "../src/components/home.css";
+import "../src/components/opportunities.css";
 import { useFonts } from "expo-font";
 import { Slot } from "expo-router";
 import { Platform } from "react-native";

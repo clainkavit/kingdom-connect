@@ -1,0 +1,75 @@
+.kc-brand-web.kc-opportunities [role="heading"],
+.kc-opportunities .kc-opportunity-title {
+  font-family: var(--kc-display-font);
+}
+
+.kc-opportunities [aria-level="1"] {
+  color: var(--kc-blue);
+  overflow-wrap: anywhere;
+}
+
+.kc-opportunity-intro {
+  background:
+    radial-gradient(ellipse at 10% -15%, var(--kc-blue-soft), transparent 72%), var(--kc-surface);
+}
+
+.kc-opportunity-controls input {
+  font-size: 1rem;
+}
+
+.kc-opportunity-description {
+  max-width: 72ch;
+  overflow-wrap: anywhere;
+}
+
+.kc-opportunity-detail .kc-opportunity-apply-panel {
+  position: sticky;
+  top: 1rem;
+  width: clamp(16rem, 26vw, 23rem);
+  flex-shrink: 0;
+}
+
+.kc-opportunities :is(a, button, input, [role="button"], [role="radio"]):focus-visible {
+  outline: 2px solid var(--kc-focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .kc-opportunity-row:has(a:hover) {
+    background-color: var(--kc-bg);
+  }
+
+  .kc-opportunity-categories [role="radio"]:hover {
+    background-color: var(--kc-bg);
+  }
+}
+
+@media (min-width: 67rem) {
+  .kc-opportunities .kc-opportunity-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 22%);
+    align-items: start;
+  }
+}
+
+@media (max-width: 34rem) {
+  .kc-opportunity-intro .kc-opportunity-intro-copy {
+    flex-basis: 100%;
+  }
+
+  .kc-opportunity-intro [aria-level="1"] {
+    font-size: clamp(1.625rem, 7vw, 1.8125rem);
+  }
+
+  .kc-opportunities .kc-opportunity-categories {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 0.125rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--kc-line) transparent;
+  }
+
+  .kc-opportunity-categories [role="radio"] {
+    flex-shrink: 0;
+  }
+}

@@ -6,7 +6,7 @@ import {
   type SkillProblem,
 } from "@kingdom-connect/shared";
 import { useEffect, useState } from "react";
-import { Image, Pressable, Text, View } from "react-native";
+import { Image, Platform, Pressable, Text, View } from "react-native";
 import { useLanguage } from "../lib/language";
 import type { Option } from "../lib/registration";
 import type { Profile, ProfileApi, ProfileChanges } from "../lib/profile";
@@ -26,13 +26,18 @@ export function Section({
   title,
   children,
   action,
+  homeEmpty,
 }: {
   title: string;
   children: React.ReactNode;
   action?: { label: string; href: string };
+  homeEmpty?: boolean;
 }) {
   return (
-    <View className="gap-3 rounded-card border border-line bg-surface px-5 py-5">
+    <View
+      {...(Platform.OS === "web" && homeEmpty ? { dataSet: { homeEmpty: "true" } } : {})}
+      className="gap-3 rounded-card border border-line bg-surface px-5 py-5"
+    >
       <View className="flex-row flex-wrap items-center justify-between gap-2">
         <Text role="heading" aria-level={2} className="font-figtree-bold text-[17px] text-ink">
           {title}

@@ -24,12 +24,13 @@ Updated 3 December 2026. Start here when resuming member UI and UX work in a new
 | Member Home | Updated | Verified Home leads with a photo, greeting, and one primary action. Desktop gives discovery the wider column and places requests and activity beside it. Read-only Home shows verification progress and a separate row for the next action before the opportunities. |
 | People and profiles | Updated | The directory groups its search and filters, gives Professionals and Businesses a shared tab treatment, and separates profile links from connection actions. Desktop profiles put the avatar and actions in a light, responsive header. Phones use the shared detail header without a second colored band. |
 | Messages | Updated | Desktop gives the inbox and conversation separate scrolling areas and keeps the composer visible. The conversation follows new messages while the reader is near the end. Phone inbox and conversation layouts use the shared visual language, and filtered lists explain when nothing matches. |
+| Growth | Updated | The hub uses a responsive grid for Events, Training, Ideas, and Milestone plans. Phones surface active plans and joined training ahead of the schedule. Schedule rows keep their status readable at narrow widths. |
 
 The branch was `dulla/opportunities-ui` when this handover was written. The working tree also had an existing change in `apps/member/src/lib/auth.tsx`. Inspect current changes and stage only the work intended for a commit.
 
 ## Where to resume
 
-1. Continue through Growth and account settings. Run responsive and interaction checks before committing each phase locally.
+1. Continue through account settings, then review secondary destinations such as training and event details, notifications, and legal pages.
 3. Verify email-code entry and the verification wizard in the authenticated app when a test session is available.
 
 Run the web app with `pnpm member:web`. For account previews, start at `/welcome`, `/login`, `/sign-up`, `/phone-sign-in`, `/forgot-password`, or `/recover`. The email-code route requires a session awaiting confirmation. Consult [the UI and UX workflow](../context/memory/ui-ux-workflow.md) and [the screen inventory](screens.md) for further context.
@@ -51,3 +52,4 @@ At the end of each completed UI or UX task, update **Current state** and **Where
 | 3 December 2026 | Redesign Opportunities | Grouped discovery controls, clarified result titles and deadlines, and resized the detail action rail. Member typecheck and 64 Opportunities and Home component tests passed. Chrome checked fixture-powered browse and detail at 320, 390, 960, and 1440 px and exercised category switching. |
 | 3 December 2026 | Refresh People and profiles | Updated the directory tabs, search, cards, and profile information hierarchy. Chrome validated the directory and profile with fixtures at 320, 390, 960, and 1440 px, including switching People tabs and showing masked contact details. |
 | 3 December 2026 | Refresh Messages | Updated the inbox, conversation, composer, and filtered empty states. All 10 message component tests passed. Chrome checked the desktop and phone layouts, the search empty state, and sending a message using fixture data. |
+| 3 December 2026 | Refresh Growth | Updated the discovery grid, schedule, and access to active plans and training. Typecheck and all three Growth tests passed. Chrome checked four widths and exercised schedule filtering using fixtures. |

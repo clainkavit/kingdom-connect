@@ -391,6 +391,7 @@ function ShellFrame({
   const brandedPage =
     pathname === "/" ||
     pathname === "/people" ||
+    pathname === "/growth" ||
     pathname.startsWith("/messages") ||
     pathname.startsWith("/profile") ||
     pathname.startsWith("/opportunities");

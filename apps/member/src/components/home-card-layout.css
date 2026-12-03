@@ -1,0 +1,11 @@
+.kc-home-card-fill {
+  align-self: stretch;
+  border-radius: var(--kc-radius);
+  background: var(--kc-surface);
+  box-shadow: inset 0 0 0 1px var(--kc-line);
+}
+
+.kc-home-card-fill [data-home-empty] {
+  border-color: transparent !important;
+  background-color: transparent !important;
+}

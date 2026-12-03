@@ -22,12 +22,13 @@ Updated 3 December 2026. Start here when resuming member UI and UX work in a new
 | Identity verification | First layout pass committed in `29e4341` | The overview puts progress above the checklist, highlights the current step, and gives its Continue button more room on phones. Step forms have a segmented progress indicator and a separate action row. Review status inherits the shared web brand. |
 | Member navigation | Updated | The signed-in header uses the official crown, the current destination has an underline on desktop, and active phone tabs use a lavender icon background. Wide desktop displays icon and label inline, and narrower desktop keeps both visible with compact search. Phones can switch languages from the top bar. |
 | Member Home | Updated | Verified Home leads with a photo, greeting, and one primary action. Desktop gives discovery the wider column and places requests and activity beside it. Read-only Home shows verification progress and a separate row for the next action before the opportunities. |
+| People and profiles | Updated | The directory groups its search and filters, gives Professionals and Businesses a shared tab treatment, and separates profile links from connection actions. Desktop profiles put the avatar and actions in a light, responsive header. Phones use the shared detail header without a second colored band. |
 
 The branch was `dulla/opportunities-ui` when this handover was written. The working tree also had an existing change in `apps/member/src/lib/auth.tsx`. Inspect current changes and stage only the work intended for a commit.
 
 ## Where to resume
 
-1. Continue through People and profiles, Messages, Growth, and account settings. Run responsive and interaction checks before committing each phase locally.
+1. Continue through Messages, Growth, and account settings. Run responsive and interaction checks before committing each phase locally.
 3. Verify email-code entry and the verification wizard in the authenticated app when a test session is available.
 
 Run the web app with `pnpm member:web`. For account previews, start at `/welcome`, `/login`, `/sign-up`, `/phone-sign-in`, `/forgot-password`, or `/recover`. The email-code route requires a session awaiting confirmation. Consult [the UI and UX workflow](../context/memory/ui-ux-workflow.md) and [the screen inventory](screens.md) for further context.
@@ -47,3 +48,4 @@ At the end of each completed UI or UX task, update **Current state** and **Where
 | 3 December 2026 | Refresh member navigation | Updated desktop and phone navigation, search focus, language access, and active states. Member typecheck and all 29 navigation tests passed. Chrome checked the rendered shell at eight widths from 320 to 1440 px, including compact search focus and the Kiswahili switch. |
 | 3 December 2026 | Redesign member Home | Redesigned verified and read-only Home around their primary actions. Member typecheck and 29 Home and read-only component tests passed. Chrome rendered both Home states with fixture data at 320, 390, 960, and 1440 px. |
 | 3 December 2026 | Redesign Opportunities | Grouped discovery controls, clarified result titles and deadlines, and resized the detail action rail. Member typecheck and 64 Opportunities and Home component tests passed. Chrome checked fixture-powered browse and detail at 320, 390, 960, and 1440 px and exercised category switching. |
+| 3 December 2026 | Refresh People and profiles | Updated the directory tabs, search, cards, and profile information hierarchy. Chrome validated the directory and profile with fixtures at 320, 390, 960, and 1440 px, including switching People tabs and showing masked contact details. |

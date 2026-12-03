@@ -1,0 +1,38 @@
+.kc-brand-web.kc-people [role="heading"],
+.kc-people .kc-people-card-name {
+  font-family: var(--kc-display-font);
+  overflow-wrap: anywhere;
+}
+
+.kc-people-intro,
+.kc-profile-hero {
+  background:
+    radial-gradient(ellipse at 16% 0%, var(--kc-blue-soft), transparent 76%), var(--kc-surface);
+}
+
+.kc-people .kc-people-search input {
+  font-size: 1rem;
+}
+
+.kc-people :is(a, button, input, [role="tab"], [role="button"]):focus-visible {
+  outline: 2px solid var(--kc-focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .kc-people-card:focus-within,
+  .kc-people-card:has(a:hover) {
+    border-color: var(--kc-blue);
+  }
+
+  .kc-people-card-name:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}
+
+@media (max-width: 23rem) {
+  .kc-people-intro .kc-people-intro-copy {
+    flex-basis: 100%;
+  }
+}

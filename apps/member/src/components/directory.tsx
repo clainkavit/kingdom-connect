@@ -44,8 +44,8 @@ function RelationAction({ card, wide }: { card: DirectoryCard; wide: boolean }) 
   const palette = usePalette();
   const relation: Relation = card.relation;
   const shape = wide
-    ? "min-h-[40px] w-full items-center justify-center rounded-full"
-    : "min-h-[38px] items-center justify-center rounded-full px-3.5";
+    ? "min-h-[48px] w-full items-center justify-center rounded-xl"
+    : "min-h-[48px] items-center justify-center rounded-xl px-3.5";
   const text = wide ? "text-sm" : "text-[13px]";
   if (relation === "none" || relation === "received") {
     const label = relation === "none" ? t.connect : t.respondInConnections;
@@ -95,7 +95,7 @@ export function DirectoryCardView({ card, fill }: { card: DirectoryCard; fill?: 
   const palette = usePalette();
   return (
     <View
-      className={`${fill ? "flex-1 " : ""}gap-2.5 rounded-card border border-line bg-surface px-[18px] py-[18px]`}
+      className={`kc-people-card ${fill ? "flex-1 " : ""}gap-3 rounded-card border border-line bg-surface p-[18px]`}
     >
       <LinkButton
         href={`/profile/${card.memberId}`}
@@ -104,7 +104,9 @@ export function DirectoryCardView({ card, fill }: { card: DirectoryCard; fill?: 
       >
         <Avatar name={card.fullName} url={card.photoUrl} size={56} />
         <View className="min-w-0 flex-1 gap-0.5">
-          <Text className="font-figtree-bold text-[16px] text-navy underline">{card.fullName}</Text>
+          <Text className="kc-people-card-name font-figtree-bold text-[16px] text-navy">
+            {card.fullName}
+          </Text>
           {card.headline ? (
             <Text numberOfLines={1} className="font-figtree text-[13px] text-ink-2">
               {card.headline}
@@ -131,7 +133,7 @@ export function DirectoryCardView({ card, fill }: { card: DirectoryCard; fill?: 
         </View>
       ) : null}
       {card.business ? <BusinessBadge /> : null}
-      <View className="mt-auto">
+      <View className="mt-auto border-t border-line pt-3">
         <RelationAction card={card} wide />
       </View>
     </View>
@@ -149,7 +151,7 @@ function BusinessCardView({ card, fill }: { card: BusinessCard; fill?: boolean }
   const { t } = useLanguage();
   return (
     <View
-      className={`${fill ? "flex-1 " : ""}gap-3 rounded-card border border-line bg-surface px-5 py-[18px]`}
+      className={`kc-people-card ${fill ? "flex-1 " : ""}gap-3 rounded-card border border-line bg-surface px-5 py-[18px]`}
     >
       <LinkButton
         href={`/profile/${card.memberId}`}
@@ -158,7 +160,9 @@ function BusinessCardView({ card, fill }: { card: BusinessCard; fill?: boolean }
       >
         <Avatar name={card.name} url={null} size={52} />
         <View className="flex-1 gap-0.5">
-          <Text className="font-figtree-bold text-base text-ink">{card.name}</Text>
+          <Text className="kc-people-card-name font-figtree-bold text-base text-ink">
+            {card.name}
+          </Text>
           <Text className="font-figtree text-[13px] text-ink-2">
             {[card.sector, t[sizeLabel[card.size]] as string].join(" · ")}
           </Text>
@@ -400,13 +404,16 @@ function SearchRow({
   );
   if (phone)
     return (
-      <View className="flex-row items-center gap-2">
+      <View className="kc-people-search flex-row items-center gap-2 rounded-xl border border-line bg-surface p-2">
         {box}
         {children}
       </View>
     );
   return (
-    <View className="gap-4" style={{ zIndex: 20 }}>
+    <View
+      className="kc-people-search gap-3 rounded-xl border border-line bg-surface p-3"
+      style={{ zIndex: 20 }}
+    >
       <View className="flex-row">{box}</View>
       <FilterCard>{children}</FilterCard>
     </View>
@@ -781,24 +788,14 @@ function Tabs({ value, onChange }: { value: Tab; onChange: (tab: Tab) => void })
   return (
     <View
       role="tablist"
-      className={
-        phone
-          ? "flex-row rounded-xl border border-line bg-surface-2 p-1"
-          : "flex-row rounded-full border border-line bg-surface p-1"
-      }
+      className="kc-people-tabs flex-row rounded-xl border border-line bg-bg p-1"
     >
       {tabs.map((tab) => {
         const selected = tab.key === value;
-        const look = phone
-          ? `min-h-[38px] flex-1 items-center justify-center rounded-full ${selected ? "bg-surface shadow-sm" : ""}`
-          : `min-h-[40px] justify-center rounded-full px-5 ${selected ? "bg-navy" : ""}`;
-        const text = phone
-          ? selected
-            ? "font-figtree-bold text-ink"
-            : "font-figtree-semibold text-ink-2"
-          : selected
-            ? "font-figtree-bold text-blue-ink"
-            : "font-figtree-semibold text-navy";
+        const look = `min-h-[48px] min-w-0 items-center justify-center rounded-lg px-2 sm:px-5 ${phone ? "flex-1" : ""} ${selected ? "bg-blue" : ""}`;
+        const text = selected
+          ? "font-figtree-bold text-blue-ink"
+          : "font-figtree-semibold text-ink-2";
         return (
           <Pressable
             key={tab.key}
@@ -827,32 +824,33 @@ export function DirectoryScreen({
   const phone = usePhone();
   const [tab, setTab] = useState<Tab>("professionals");
   return (
-    <View className="gap-4">
-      <View className="flex-row flex-wrap items-start justify-between gap-3">
-        <View className="min-w-0 flex-1 gap-1">
-          <Text
-            role="heading"
-            aria-level={1}
-            className={`font-figtree-extrabold text-navy ${phone ? "text-[24px] leading-[28px]" : "text-[32px] leading-[37px]"}`}
-          >
-            {t.navPeople}
-          </Text>
-          {phone ? null : (
-            <Text className="font-figtree text-[15px] text-ink-2">{t.peopleIntro}</Text>
-          )}
-        </View>
-        <View className="flex-row flex-wrap items-center gap-3">
+    <View className="kc-brand-web kc-people gap-4">
+      <View className="kc-people-intro gap-4 rounded-card border border-line bg-surface p-4 sm:p-6">
+        <View className="flex-row flex-wrap items-center justify-between gap-3">
+          <View className="kc-people-intro-copy min-w-[130px] flex-1 gap-1">
+            <Text
+              role="heading"
+              aria-level={1}
+              className={`font-figtree-extrabold text-navy ${phone ? "text-[24px] leading-[28px]" : "text-[32px] leading-[37px]"}`}
+            >
+              {t.navPeople}
+            </Text>
+            {phone ? null : (
+              <Text className="font-figtree text-[15px] text-ink-2">{t.peopleIntro}</Text>
+            )}
+          </View>
           <LinkButton
             href="/connections"
             label={t.myConnections}
-            className="min-h-[48px] items-center justify-center rounded-full border border-line-2 bg-surface px-5"
+            className="min-h-[48px] items-center justify-center rounded-xl border border-line-2 bg-surface px-4"
           >
             <Text className="font-figtree-semibold text-[14px] text-navy">{t.myConnections}</Text>
           </LinkButton>
-          {phone ? null : <Tabs value={tab} onChange={setTab} />}
+        </View>
+        <View className={phone ? "" : "items-start"}>
+          <Tabs value={tab} onChange={setTab} />
         </View>
       </View>
-      {phone ? <Tabs value={tab} onChange={setTab} /> : null}
       <EnterOnChange value={tab} className="gap-4">
         {tab === "professionals" ? (
           <ProfessionalsPanel api={api} initialQuery={initialQuery} />

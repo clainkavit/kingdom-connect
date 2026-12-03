@@ -467,6 +467,15 @@ export const sw: Strings = {
       removed: "Imeondolewa",
       closed: "Imefungwa",
     })[status] ?? status,
+  aprTitle: "Majibu kwa tangazo la admin",
+  aprIntro: "Kila Msimamizi anayaona na kuyaamua. Mwanachama anaona Kingdom Connect, si jina lako.",
+  aprBack: "Rudi kwenye Fursa",
+  aprEmptyHint: "Majibu yataonekana hapa wanachama wakiomba au kuonyesha nia.",
+  aprNotAdminPost: "Hili si tangazo la admin",
+  aprNotAdminPostHint:
+    "Hapa yanaonyeshwa majibu kwa matangazo yaliyowekwa kama Kingdom Connect pekee.",
+  aprHiredConfirm: (name: string) =>
+    `Umweke ${name} kama aliyeajiriwa? Ataambiwa Kingdom Connect imemchagua. Matangazo ya admin hayana tathmini.`,
   adminNavPublicListings: "Matangazo ya umma",
   adminNavReports: "Ripoti",
   adminNavReverification: "Uthibitishaji upya",

@@ -456,6 +456,15 @@ export const en = {
       removed: "Removed",
       closed: "Closed",
     })[status] ?? status,
+  aprTitle: "Responses to an admin post",
+  aprIntro:
+    "Every Administrator sees and decides these. The member sees Kingdom Connect, not your name.",
+  aprBack: "Back to Opportunities",
+  aprEmptyHint: "Responses appear here when members apply or show interest.",
+  aprNotAdminPost: "This is not an admin post",
+  aprNotAdminPostHint: "Only the responses to posts made as Kingdom Connect are shown here.",
+  aprHiredConfirm: (name: string) =>
+    `Mark ${name} as hired? They are told Kingdom Connect chose them. Admin posts do not lead to ratings.`,
   adminNavPublicListings: "Public listings",
   adminNavReports: "Reports",
   adminNavReverification: "Re-verification",

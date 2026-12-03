@@ -1,6 +1,35 @@
-#member-desktop-bar :is(a, button, [role="button"]):focus-visible {
-  outline: 2px solid var(--kc-blue);
+.kc-member-chrome :is(a, button, [role="button"], [role="menuitem"]):focus-visible {
+  outline: 2px solid var(--kc-focus);
   outline-offset: 2px;
+}
+
+.kc-member-chrome [role="button"],
+.kc-member-chrome a[aria-label] {
+  min-height: 48px;
+}
+
+.kc-member-chrome .kc-member-wordmark,
+.kc-member-phone-header [role="heading"] {
+  font-family: var(--kc-display-font);
+}
+
+.kc-member-nav-link:active,
+.kc-member-tab:active {
+  background: var(--kc-blue-soft);
+}
+
+@media (hover: hover) {
+  .kc-member-nav-link:hover,
+  .kc-member-tab:hover {
+    background: var(--kc-bg);
+  }
+}
+
+@media (max-width: 359px) {
+  .kc-member-tabs .kc-member-tab-label {
+    font-size: 10px;
+    letter-spacing: -0.01em;
+  }
 }
 
 #member-header-search:focus {
@@ -8,5 +37,7 @@
 }
 
 #member-header-search-field:focus-within {
-  border-color: var(--kc-field);
+  border-color: var(--kc-focus);
+  outline: 2px solid var(--kc-focus);
+  outline-offset: 2px;
 }

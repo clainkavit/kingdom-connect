@@ -1,11 +1,12 @@
 import { isCurrent, memberNav, memberPhoneTabs, type NavItem } from "@kingdom-connect/shared";
-import logo from "../../assets/brand/logo.jpg";
+import logo from "../../assets/brand/logos/kc-mark.png";
 import { usePathname, useRouter } from "expo-router";
 import ChevronLeft from "lucide-react-native/icons/chevron-left";
 import Search from "lucide-react-native/icons/search";
 import { useEffect, useRef, useState, type ComponentRef } from "react";
 import {
   Image,
+  Platform,
   Pressable,
   ScrollView,
   Text,
@@ -24,16 +25,29 @@ import { ProfileLink } from "./profile-link";
 import { usePalette } from "./palette";
 
 const WIDE = 881;
+const INLINE_NAV = 1240;
+const royal = Platform.OS === "web" ? "var(--kc-blue)" : "#4a2c82";
+const muted = Platform.OS === "web" ? "var(--kc-ink-2)" : "#5d5770";
 
-/** The crown logo, cropped as on the canvas header: 40 by 36 with 10px corners. */
-function Mark() {
+function MemberBrand({ showName = true }: { showName?: boolean }) {
+  const { platformName } = useLanguage();
+  const name = platformName || "Kingdom Connect";
   return (
-    <Image
-      source={logo}
-      aria-hidden
-      resizeMode="cover"
-      style={{ width: 40, height: 36, borderRadius: 10 }}
-    />
+    <LinkButton
+      href="/"
+      label={name}
+      className="min-h-[48px] flex-row items-center gap-2 rounded-xl"
+    >
+      <Image source={logo} aria-hidden resizeMode="contain" style={{ width: 34, height: 34 }} />
+      {showName ? (
+        <Text
+          numberOfLines={1}
+          className="kc-member-wordmark max-w-[185px] font-figtree-extrabold text-base text-blue"
+        >
+          {name}
+        </Text>
+      ) : null}
+    </LinkButton>
   );
 }
 
@@ -58,7 +72,7 @@ function TopSearch({ compact, pathname }: { compact: boolean; pathname: string }
   const field = (
     <View
       nativeID="member-header-search-field"
-      className="min-h-[42px] w-full max-w-[400px] flex-row items-center gap-2.5 rounded-full border border-line bg-bg px-3.5"
+      className="min-h-[48px] w-full max-w-[400px] flex-row items-center gap-2.5 rounded-xl border border-line bg-bg px-3.5"
     >
       <Search size={18} color={palette.ink2} aria-hidden />
       <TextInput
@@ -86,13 +100,13 @@ function TopSearch({ compact, pathname }: { compact: boolean; pathname: string }
         aria-label={t.searchEverything(platformName)}
         aria-expanded={open}
         onPress={() => setOpen(!open)}
-        className="h-11 w-11 items-center justify-center rounded-full border border-line bg-bg active:opacity-80"
+        className="h-12 w-12 items-center justify-center rounded-xl border border-line bg-bg active:opacity-80"
       >
         <Search size={19} color={palette.ink2} aria-hidden />
       </Pressable>
       {open ? (
         <View
-          style={{ position: "absolute", top: 58, left: 0, width: 300 }}
+          style={{ position: "absolute", top: 60, left: 0, width: 300 }}
           className="rounded-xl border border-line bg-surface p-2 shadow-md"
         >
           {field}
@@ -110,7 +124,7 @@ function CountBadge({ count }: { count: number }) {
   return (
     <View
       aria-hidden
-      style={{ position: "absolute", top: -4, right: -9 }}
+      style={{ position: "absolute", top: -7, right: -6 }}
       className="min-w-[18px] items-center rounded-full bg-bad px-1"
     >
       <Text className="font-figtree-bold text-[11px] text-white">{count > 9 ? "9+" : count}</Text>
@@ -156,54 +170,23 @@ function TopBar({
   unreadMessages: number;
   width: number;
 }) {
-  const { t, platformName } = useLanguage();
-  const palette = usePalette();
+  const { t } = useLanguage();
   const label = useNavLabel(unreadMessages);
   const compact = width < 1120;
+  const inline = width >= INLINE_NAV;
   return (
     <View
-      nativeID={compact ? "member-desktop-bar" : undefined}
+      nativeID="member-desktop-bar"
       style={{ zIndex: 10 }}
-      className="border-b border-line bg-surface"
+      className="kc-brand-web kc-member-chrome border-b border-line bg-surface"
     >
-      <View
-        className={
-          compact
-            ? "min-h-[68px] w-full flex-row items-stretch gap-3 px-5"
-            : "w-full flex-row flex-wrap items-stretch gap-x-4 px-7"
-        }
-      >
-        {compact ? (
-          <LinkButton
-            href="/"
-            label={platformName}
-            className="flex-row items-center gap-2.5 rounded-xl"
-          >
-            <Mark />
-            {width >= 960 ? (
-              <Text
-                numberOfLines={1}
-                className="max-w-[180px] font-figtree-extrabold text-[17px] text-blue"
-              >
-                {platformName}
-              </Text>
-            ) : null}
-          </LinkButton>
-        ) : (
-          <View className="flex-row items-center gap-2.5">
-            <Mark />
-            <Text className="font-figtree-extrabold text-[19px] text-navy">{platformName}</Text>
-          </View>
-        )}
+      <View className="mx-auto min-h-[72px] w-full max-w-[1600px] flex-row items-stretch gap-3 px-5">
+        <MemberBrand showName={width >= 960} />
         <TopSearch compact={compact} pathname={pathname} />
         <View
           role="navigation"
           aria-label={t.memberMenu}
-          className={
-            compact
-              ? "flex-1 flex-row items-center justify-center gap-1"
-              : "flex-row flex-wrap items-stretch gap-0.5"
-          }
+          className={`flex-row items-stretch justify-center gap-1 ${compact ? "flex-1" : ""}`}
         >
           {memberNav.map((item) => {
             const current = isCurrent(pathname, item);
@@ -213,21 +196,16 @@ function TopBar({
                 href={item.href}
                 current={current}
                 label={label(item)}
-                className={
-                  compact
-                    ? `min-h-[52px] min-w-[56px] items-center justify-center gap-1 rounded-xl px-2 ${current ? "bg-blue-soft" : "hover:bg-surface-2"}`
-                    : `min-h-[72px] min-w-[62px] items-center justify-center gap-[3px] border-b-[3px] px-1 ${current ? "border-navy" : "border-transparent"}`
-                }
+                className={`kc-member-nav-link min-w-[56px] items-center justify-center border-b-[3px] px-2 ${inline ? "flex-row gap-2" : "gap-1"} ${current ? "border-blue" : "border-transparent"}`}
               >
                 <NavGlyph
                   item={item}
-                  size={compact ? 20 : 22}
-                  color={current ? (compact ? palette.blue : palette.navy) : palette.ink2}
+                  size={20}
+                  color={current ? royal : muted}
                   unreadMessages={unreadMessages}
                 />
                 <Text
-                  numberOfLines={1}
-                  className={`text-[13px] ${current ? (compact ? "font-figtree-extrabold text-blue" : "font-figtree-extrabold text-navy") : "font-figtree-semibold text-ink-2"}`}
+                  className={`text-[13px] ${current ? "font-figtree-bold text-blue" : "font-figtree-semibold text-ink-2"}`}
                 >
                   {t[item.key]}
                 </Text>
@@ -236,9 +214,9 @@ function TopBar({
           })}
         </View>
         <View className="flex-row items-center gap-1 border-l border-line pl-2.5">
-          <NotificationBell count={unread} color={palette.ink2} />
+          <NotificationBell count={unread} color={muted} />
           <LanguageMenu />
-          <ProfileLink color={palette.navy} />
+          <ProfileLink color={royal} />
         </View>
       </View>
     </View>
@@ -246,14 +224,13 @@ function TopBar({
 }
 
 function TabBar({ pathname, unreadMessages }: { pathname: string; unreadMessages: number }) {
-  const palette = usePalette();
   const { t } = useLanguage();
   const label = useNavLabel(unreadMessages);
   return (
     <View
       role="navigation"
       aria-label={t.memberTabs}
-      className="flex-row border-t border-line bg-surface px-1.5 pb-3.5 pt-1.5"
+      className="kc-brand-web kc-member-chrome kc-member-tabs flex-row border-t border-line bg-surface px-1 pb-2 pt-1.5"
     >
       {memberPhoneTabs.map((item) => {
         const current = isCurrent(pathname, item);
@@ -263,17 +240,20 @@ function TabBar({ pathname, unreadMessages }: { pathname: string; unreadMessages
             href={item.href}
             current={current}
             label={label(item)}
-            className="min-h-[56px] flex-1 items-center justify-center gap-0.5"
+            className="kc-member-tab min-h-[56px] min-w-0 flex-1 items-center justify-center gap-1 rounded-xl"
           >
-            <NavGlyph
-              item={item}
-              size={24}
-              color={current ? palette.blue : palette.ink2}
-              unreadMessages={unreadMessages}
-            />
+            <View
+              className={`h-7 w-11 items-center justify-center rounded-full ${current ? "bg-blue-soft" : ""}`}
+            >
+              <NavGlyph
+                item={item}
+                size={21}
+                color={current ? royal : muted}
+                unreadMessages={unreadMessages}
+              />
+            </View>
             <Text
-              numberOfLines={1}
-              className={`text-[11px] ${current ? "font-figtree-bold text-blue" : "font-figtree text-ink-2"}`}
+              className={`kc-member-tab-label max-w-full text-center text-[11px] ${current ? "font-figtree-bold text-blue" : "font-figtree-medium text-ink-2"}`}
             >
               {t[item.key]}
             </Text>
@@ -284,50 +264,54 @@ function TabBar({ pathname, unreadMessages }: { pathname: string; unreadMessages
   );
 }
 
-/** The maroon band on a phone: the logo, bell and avatar, or a detail page's Back and title (canvas). */
+/** A phone shows either the main tools or the current detail page's back link and title. */
 function PhoneBand({ unread }: { unread: number }) {
   const { t } = useLanguage();
   const header = usePhoneHeaderSlot();
+  const { width } = useWindowDimensions();
+  const showName = width >= 360;
   if (header?.home)
     return (
-      <View style={{ zIndex: 10 }} className="gap-1.5 bg-navy px-5 pb-5 pt-3">
+      <View
+        style={{ zIndex: 10 }}
+        className="kc-brand-web kc-member-chrome kc-member-phone-header gap-1.5 border-b border-line bg-bg px-4 pb-4 pt-2"
+      >
         <View style={{ zIndex: 20 }} className="flex-row items-center justify-between">
-          <Mark />
+          <MemberBrand showName={showName} />
           <View className="flex-row items-center">
-            <NotificationBell count={unread} color="#ffffff" />
-            <ProfileLink color="#ffffff" />
+            <NotificationBell count={unread} color={muted} />
+            <LanguageMenu />
+            <ProfileLink color={royal} />
           </View>
         </View>
         {header.detail ? (
-          <Text className="pt-1 font-figtree text-[13px] text-navy-ink">{header.detail}</Text>
+          <Text className="pt-1 font-figtree text-[13px] text-ink-2">{header.detail}</Text>
         ) : null}
         <Text
           role="heading"
           aria-level={1}
-          className="font-figtree-extrabold text-[24px] leading-[30px] text-white"
+          className="font-figtree-extrabold text-[24px] leading-[30px] text-blue"
         >
           {header.title}
         </Text>
         {header.subtitle ? (
-          <Text className="font-figtree text-[14px] leading-5 text-navy-ink">
-            {header.subtitle}
-          </Text>
+          <Text className="font-figtree text-[14px] leading-5 text-ink-2">{header.subtitle}</Text>
         ) : null}
         {header.below ?? null}
       </View>
     );
   if (header)
     return (
-      <View className="gap-1 bg-navy px-5 pb-5 pt-3">
+      <View className="kc-brand-web kc-member-chrome kc-member-phone-header gap-1 border-b border-line bg-surface px-4 pb-4 pt-1">
         {header.back?.onPress ? (
           <Pressable
             role="button"
             aria-label={header.back.label}
             onPress={header.back.onPress}
-            className="min-h-[36px] flex-row items-center gap-1 self-start"
+            className="min-h-[48px] flex-row items-center gap-1 self-start"
           >
-            <ChevronLeft size={16} color="#ffffff" aria-hidden />
-            <Text className="font-figtree-semibold text-[15px] text-white">
+            <ChevronLeft size={16} color={royal} aria-hidden />
+            <Text className="font-figtree-semibold text-[15px] text-blue">
               {header.back.short ?? t.back}
             </Text>
           </Pressable>
@@ -335,10 +319,10 @@ function PhoneBand({ unread }: { unread: number }) {
           <LinkButton
             href={header.back.href}
             label={header.back.label}
-            className="min-h-[36px] flex-row items-center gap-1 self-start"
+            className="min-h-[48px] flex-row items-center gap-1 self-start"
           >
-            <ChevronLeft size={16} color="#ffffff" aria-hidden />
-            <Text className="font-figtree-semibold text-[15px] text-white">
+            <ChevronLeft size={16} color={royal} aria-hidden />
+            <Text className="font-figtree-semibold text-[15px] text-blue">
               {header.back.short ?? t.back}
             </Text>
           </LinkButton>
@@ -349,19 +333,17 @@ function PhoneBand({ unread }: { unread: number }) {
             <Text
               role="heading"
               aria-level={1}
-              className="font-figtree-extrabold text-[22px] leading-[28px] text-white"
+              className="font-figtree-extrabold text-[22px] leading-[28px] text-blue"
             >
               {header.title}
             </Text>
             {header.subtitle ? (
-              <Text className="font-figtree text-[14px] leading-5 text-navy-ink">
+              <Text className="font-figtree text-[14px] leading-5 text-ink-2">
                 {header.subtitle}
               </Text>
             ) : null}
             {header.detail ? (
-              <Text className="font-figtree text-[13px] leading-5 text-navy-ink">
-                {header.detail}
-              </Text>
+              <Text className="font-figtree text-[13px] leading-5 text-ink-2">{header.detail}</Text>
             ) : null}
           </View>
         </View>
@@ -370,12 +352,13 @@ function PhoneBand({ unread }: { unread: number }) {
   return (
     <View
       style={{ zIndex: 10 }}
-      className="flex-row items-center justify-between bg-navy px-5 py-3"
+      className="kc-brand-web kc-member-chrome flex-row items-center justify-between gap-1 border-b border-line bg-surface px-4 py-2"
     >
-      <Mark />
+      <MemberBrand showName={showName} />
       <View className="flex-row items-center">
-        <NotificationBell count={unread} color="#ffffff" />
-        <ProfileLink color="#ffffff" />
+        <NotificationBell count={unread} color={muted} />
+        <LanguageMenu />
+        <ProfileLink color={royal} />
       </View>
     </View>
   );

@@ -1,0 +1,12 @@
+#member-desktop-bar :is(a, button, [role="button"]):focus-visible {
+  outline: 2px solid var(--kc-blue);
+  outline-offset: 2px;
+}
+
+#member-header-search:focus {
+  outline: none;
+}
+
+#member-header-search-field:focus-within {
+  border-color: var(--kc-field);
+}

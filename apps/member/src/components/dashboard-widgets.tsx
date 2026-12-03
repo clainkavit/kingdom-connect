@@ -114,6 +114,7 @@ export function LatestItems({
   previewLimit?: number;
 }) {
   const { t, language } = useLanguage();
+  const phone = usePhone();
   const [tab, setTab] = useState<LatestTab>("all");
   const [attempt, setAttempt] = useState(0);
   const loaded = useLoad(() => api.latest(tab, previewLimit), attempt);
@@ -128,7 +129,11 @@ export function LatestItems({
     setAttempt((a) => a + 1);
   };
   return (
-    <Section title={t.latestTitle} action={{ label: t.homeSeeAll, href: "/opportunities" }}>
+    <Section
+      title={t.latestTitle}
+      homeEmpty={loaded.state === "ready" && loaded.value.length === 0 && pinned.length === 0}
+      action={{ label: t.homeSeeAll, href: "/opportunities" }}
+    >
       <Chips
         hideLabel
         label={t.latestShow}
@@ -143,7 +148,7 @@ export function LatestItems({
       ) : loaded.value.length === 0 && pinned.length === 0 ? (
         <EmptyState compact title={t.latestEmpty} message={t.latestEmptyHint} />
       ) : (
-        <>
+        <View className={phone ? "gap-3" : ""}>
           {pinned.map((p) => (
             <ItemLink
               key={`featured-${p.id}`}
@@ -173,7 +178,7 @@ export function LatestItems({
                   .join(" · ")}
               />
             ))}
-        </>
+        </View>
       )}
     </Section>
   );
@@ -219,7 +224,11 @@ export function NewsPreview({ api }: { api: MemberNewsApi }) {
   const [attempt, setAttempt] = useState(0);
   const loaded = useLoad(() => api.list(), attempt);
   return (
-    <Section title={t.newsTitle} action={{ label: t.newsAll, href: "/news" }}>
+    <Section
+      title={t.newsTitle}
+      homeEmpty={loaded.state === "ready" && loaded.value.length === 0}
+      action={{ label: t.newsAll, href: "/news" }}
+    >
       {loaded.state === "failed" ? (
         <ErrorState message={t.widgetLoadFailed} onRetry={() => setAttempt((a) => a + 1)} />
       ) : loaded.state === "loading" ? (

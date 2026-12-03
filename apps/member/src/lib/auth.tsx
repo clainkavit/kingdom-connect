@@ -3,6 +3,7 @@ import { Redirect } from "expo-router";
 import { createContext, useContext, useEffect, useState } from "react";
 import { Platform } from "react-native";
 import { FullPageLoading } from "../components/full-page-loading";
+import { signedInAs } from "./cache";
 import { supabase } from "./supabase";
 
 type Auth = {

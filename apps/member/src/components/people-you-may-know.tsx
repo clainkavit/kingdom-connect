@@ -7,7 +7,7 @@ import UserPlus from "lucide-react-native/icons/user-plus";
 import { usePalette } from "./palette";
 import { Avatar } from "./profile";
 import { usePhone } from "./sheet";
-import { useLoad } from "./events";
+import { useCachedLoad } from "../lib/cache";
 import { LinkButton } from "./link-button";
 import { Section } from "./profile";
 import { EmptyState, ErrorState, LoadingRows } from "./states";
@@ -37,7 +37,7 @@ export function PeopleYouMayKnow({ api }: { api: PeopleYouMayKnowApi }) {
   const palette = usePalette();
   const phone = usePhone();
   const [attempt, setAttempt] = useState(0);
-  const loaded = useLoad(() => api.list(SHOWN), attempt);
+  const loaded = useCachedLoad(["people-you-may-know", SHOWN], () => api.list(SHOWN), attempt);
   return (
     <Section
       title={t.pymkTitle}

@@ -7,7 +7,7 @@ import { useLanguage } from "../lib/language";
 import type { MyPost } from "../lib/opportunities";
 import type { PostResponse, ResponsesApi, ResponseStatus } from "../lib/responses";
 import { Donut } from "./donut";
-import { useLoad } from "./events";
+import { useCachedLoad } from "../lib/cache";
 import { Button, Message } from "./form";
 import { LinkButton } from "./link-button";
 import { typeLabel } from "./opportunity-form";
@@ -40,12 +40,16 @@ export function PosterHome({ api }: { api: PosterApi }) {
   const phone = usePhone();
   const [attempt, setAttempt] = useState(0);
   const [failed, setFailed] = useState(false);
-  const loaded = useLoad(async (): Promise<Loaded> => {
-    const posts = await api.posts();
-    const answered = posts.filter((p) => p.status !== "draft" && p.status !== "pending_review");
-    const lists = await Promise.all(answered.map((p) => api.responses.forPost(p.id)));
-    return { posts, responses: new Map(answered.map((p, i) => [p.id, lists[i]!])) };
-  }, attempt);
+  const loaded = useCachedLoad(
+    ["home", "poster"],
+    async (): Promise<Loaded> => {
+      const posts = await api.posts();
+      const answered = posts.filter((p) => p.status !== "draft" && p.status !== "pending_review");
+      const lists = await Promise.all(answered.map((p) => api.responses.forPost(p.id)));
+      return { posts, responses: new Map(answered.map((p, i) => [p.id, lists[i]!])) };
+    },
+    attempt,
+  );
   if (loaded.state !== "ready" || loaded.value.posts.length === 0) return null;
   const { posts, responses } = loaded.value;
   const all = [...responses.values()].flat();

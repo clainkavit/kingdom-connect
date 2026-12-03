@@ -1,27 +1,17 @@
-import { useEffect, useState } from "react";
+import { updateCached, useCachedLoad } from "./cache";
 import type { OpportunityBrowseApi } from "./opportunity-browse";
+
+const SAVED_IDS = ["saved-ids"];
 
 /** O10: which posts the member has saved, with a toggle that shows at once and undoes itself if saving fails. */
 export function useSavedPosts(api: Pick<OpportunityBrowseApi, "savedIds" | "setSaved">) {
-  const [ids, setIds] = useState<Set<string>>(new Set());
-  useEffect(() => {
-    let live = true;
-    api.savedIds().then(
-      (list) => live && setIds(new Set(list)),
-      () => undefined,
-    );
-    return () => {
-      live = false;
-    };
-  }, [api]);
+  const loaded = useCachedLoad(SAVED_IDS, () => api.savedIds());
+  const ids = new Set(loaded.state === "ready" ? loaded.value : []);
 
   const flip = (id: string, on: boolean) =>
-    setIds((current) => {
-      const next = new Set(current);
-      if (on) next.add(id);
-      else next.delete(id);
-      return next;
-    });
+    updateCached<string[]>(SAVED_IDS, (current = []) =>
+      on ? [...current.filter((x) => x !== id), id] : current.filter((x) => x !== id),
+    );
 
   const toggle = async (id: string) => {
     const on = !ids.has(id);

@@ -20,7 +20,7 @@ import { usePalette } from "./palette";
 import { usePhone } from "./sheet";
 import type { MemberNewsApi } from "../lib/news";
 import type { PostKind } from "../lib/opportunity-browse";
-import { useLoad } from "./events";
+import { useCachedLoad } from "../lib/cache";
 import { Chips } from "./form";
 import { stageLabel } from "./ideas";
 import { LinkButton } from "./link-button";
@@ -117,17 +117,17 @@ export function LatestItems({
   const phone = usePhone();
   const [tab, setTab] = useState<LatestTab>("all");
   const [attempt, setAttempt] = useState(0);
-  const loaded = useLoad(() => api.latest(tab, previewLimit), attempt);
-  const featured = useLoad(
-    () => (withFeatured ? api.featured().catch(() => []) : Promise.resolve([])),
-    0,
+  const loaded = useCachedLoad(
+    ["latest", tab, previewLimit],
+    () => api.latest(tab, previewLimit),
+    attempt,
+  );
+  const featured = useCachedLoad(["featured", withFeatured], () =>
+    withFeatured ? api.featured().catch(() => []) : Promise.resolve([]),
   );
   const pinned = tab === "all" && featured.state === "ready" ? featured.value : [];
   const pinnedIds = new Set(pinned.map((p) => p.id));
-  const choose = (next: LatestTab) => {
-    setTab(next);
-    setAttempt((a) => a + 1);
-  };
+  const choose = (next: LatestTab) => setTab(next);
   return (
     <Section
       title={t.latestTitle}
@@ -189,7 +189,7 @@ export function FeaturedList({ api }: { api: DashboardWidgetsApi }) {
   const { t, language } = useLanguage();
   const palette = usePalette();
   const phone = usePhone();
-  const loaded = useLoad(() => api.featured().catch(() => []), 0);
+  const loaded = useCachedLoad(["featured", true], () => api.featured().catch(() => []));
   if (loaded.state !== "ready" || loaded.value.length === 0) return null;
   return (
     <Section title={t.featuredTitle}>
@@ -222,7 +222,7 @@ export function FeaturedList({ api }: { api: DashboardWidgetsApi }) {
 export function NewsPreview({ api }: { api: MemberNewsApi }) {
   const { t, language } = useLanguage();
   const [attempt, setAttempt] = useState(0);
-  const loaded = useLoad(() => api.list(), attempt);
+  const loaded = useCachedLoad(["news", "preview"], () => api.list(), attempt);
   return (
     <Section
       title={t.newsTitle}

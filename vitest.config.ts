@@ -41,6 +41,7 @@ export default defineConfig({
         test: {
           name: "member",
           include: ["apps/member/**/*.test.{ts,tsx}"],
+          setupFiles: ["apps/member/src/test-setup.ts"],
           exclude,
           environment: "jsdom",
         },

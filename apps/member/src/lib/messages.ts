@@ -29,6 +29,8 @@ export type ThreadSummary = {
   unread: boolean;
   /** The idea a thread opened by an NDA is about (I04). */
   ideaTitle?: string | null;
+  /** The post a thread opened by a response is about. */
+  opportunityTitle?: string | null;
   /** A thread about an admin post, answered by the staff side as Kingdom Connect (O30). */
   kingdomConnect?: boolean;
 };
@@ -52,6 +54,7 @@ export type Thread = {
   reported: boolean;
   canSend: boolean;
   ideaTitle?: string | null;
+  opportunityTitle?: string | null;
   kingdomConnect?: boolean;
   messages: Message[];
 };
@@ -111,6 +114,7 @@ export function messagesApi(pick: () => Promise<PickedFile | null>): MessagesApi
         last_message_at: string;
         unread: boolean;
         idea_title: string | null;
+        opportunity_title: string | null;
       }[];
       const [urls, deleted] = await Promise.all([
         photoLinks(rows.map((r) => r.photo_path)),
@@ -127,6 +131,7 @@ export function messagesApi(pick: () => Promise<PickedFile | null>): MessagesApi
         lastAt: r.last_message_at,
         unread: r.unread,
         ideaTitle: r.idea_title,
+        opportunityTitle: r.opportunity_title,
         kingdomConnect: r.other_id === null,
       }));
     },
@@ -194,6 +199,8 @@ export function messagesApi(pick: () => Promise<PickedFile | null>): MessagesApi
         reported: thread.data.status === "reported",
         canSend: Boolean((details.data as { can_send?: boolean } | null)?.can_send),
         ideaTitle: (details.data as { idea_title?: string | null } | null)?.idea_title ?? null,
+        opportunityTitle:
+          (details.data as { opportunity_title?: string | null } | null)?.opportunity_title ?? null,
         kingdomConnect,
         messages: rows.map((r) => ({
           id: r.id,

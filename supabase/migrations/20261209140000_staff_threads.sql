@@ -99,10 +99,14 @@ create policy "the two members, or staff once reported or on their side" on publ
   using (((select access.is_member()) and (select auth.uid()) in (member_a, member_b))
          or ((select access.is_staff()) and (status = 'reported' or staff_side)));
 
--- A staff message is unread for the member like any other: its sender_id is empty, never the member's.
-create or replace function access.my_threads()
+-- A staff message is unread for the member like any other: its sender_id is empty, never the member's. The list
+-- and one thread's details carry the post a thread is about, so threads with Kingdom Connect can be told apart.
+drop function public.my_threads();
+drop function access.my_threads();
+create function access.my_threads()
 returns table (thread_id uuid, other_id uuid, full_name text, photo_path text, last_body text,
-               last_deleted boolean, last_message_at timestamptz, unread boolean, idea_id uuid, idea_title text)
+               last_deleted boolean, last_message_at timestamptz, unread boolean, idea_id uuid, idea_title text,
+               opportunity_id uuid, opportunity_title text)
 language sql stable security definer set search_path = '' as $$
   select t.id, o.other, p.full_name, p.photo_path, last.body, last.deleted_at is not null,
          t.last_message_at,
@@ -111,7 +115,7 @@ language sql stable security definer set search_path = '' as $$
                    and m.created_at > coalesce((select r.last_read_at from public.thread_reads r
                                                 where r.thread_id = t.id and r.member_id = auth.uid()),
                                                '-infinity')),
-         t.idea_id, i.title
+         t.idea_id, i.title, t.opportunity_id, op.title
   from public.message_threads t
   cross join lateral (select case when t.member_a = auth.uid() then t.member_b else t.member_a end as other) o
   left join public.profiles p on p.member_id = o.other
@@ -119,11 +123,37 @@ language sql stable security definer set search_path = '' as $$
     and (not p.hidden_from_directory or access.is_connected(o.other, auth.uid())
          or access.idea_partners(o.other, auth.uid()))
   left join public.ideas i on i.id = t.idea_id
+  left join public.opportunities op on op.id = t.opportunity_id
   cross join lateral (select m.body, m.deleted_at from public.messages m
                       where m.thread_id = t.id order by m.created_at desc limit 1) last
   where (select access.is_member()) and auth.uid() in (t.member_a, t.member_b)
   order by t.last_message_at desc;
 $$;
+create function public.my_threads()
+returns table (thread_id uuid, other_id uuid, full_name text, photo_path text, last_body text,
+               last_deleted boolean, last_message_at timestamptz, unread boolean, idea_id uuid, idea_title text,
+               opportunity_id uuid, opportunity_title text)
+language sql stable security invoker set search_path = '' as $$ select * from access.my_threads(); $$;
+
+drop function public.thread_details(uuid);
+drop function access.thread_details(uuid);
+create function access.thread_details(thread uuid)
+returns table (can_send boolean, idea_id uuid, idea_title text, opportunity_title text)
+language sql stable security definer set search_path = '' as $$
+  select access.can_send(t.id), t.idea_id, i.title, op.title
+  from public.message_threads t
+  left join public.ideas i on i.id = t.idea_id
+  left join public.opportunities op on op.id = t.opportunity_id
+  where t.id = thread and (select access.is_member()) and auth.uid() in (t.member_a, t.member_b);
+$$;
+create function public.thread_details(thread uuid)
+returns table (can_send boolean, idea_id uuid, idea_title text, opportunity_title text)
+language sql stable security invoker set search_path = '' as $$ select * from access.thread_details(thread); $$;
+
+revoke all on function access.my_threads(), public.my_threads(), access.thread_details(uuid),
+  public.thread_details(uuid) from public, anon;
+grant execute on function access.my_threads(), public.my_threads(), access.thread_details(uuid),
+  public.thread_details(uuid) to authenticated;
 
 -- The responder's "Message" button finds the staff thread for an admin post too.
 create or replace function access.opportunity_thread(opportunity uuid, other uuid default null) returns uuid

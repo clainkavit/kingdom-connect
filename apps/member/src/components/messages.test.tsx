@@ -90,6 +90,7 @@ describe("InboxScreen (S14)", () => {
           lastDeleted: false,
           lastAt: "",
           unread: true,
+          opportunityTitle: "Shop partner",
           kingdomConnect: true,
         },
       ]),
@@ -101,6 +102,7 @@ describe("InboxScreen (S14)", () => {
     expect(screen.getByRole("link", { name: "Kingdom Connect, Unread" }).getAttribute("href")).toBe(
       "/messages/t2",
     );
+    expect(screen.getByText("About: Shop partner")).toBeTruthy();
   });
 
   it("names a member who deleted their data", async () => {
@@ -205,12 +207,18 @@ describe("ThreadScreen (S15)", () => {
   it("shows a thread about an admin post as Kingdom Connect, with no profile, report or block (O30)", async () => {
     await showThread(
       fakeApi({
-        load: vi
-          .fn()
-          .mockResolvedValue(thread({ otherId: "", otherName: "", kingdomConnect: true })),
+        load: vi.fn().mockResolvedValue(
+          thread({
+            otherId: "",
+            otherName: "",
+            kingdomConnect: true,
+            opportunityTitle: "Shop partner",
+          }),
+        ),
       }),
     );
     expect(screen.getByRole("heading", { name: "Kingdom Connect" })).toBeTruthy();
+    expect(screen.getByText("About: Shop partner")).toBeTruthy();
     expect(screen.queryByRole("link", { name: "View profile" })).toBeNull();
     expect(screen.queryByText("Report")).toBeNull();
     expect(

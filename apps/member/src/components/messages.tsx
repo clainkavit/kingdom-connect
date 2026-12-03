@@ -117,9 +117,9 @@ function InboxList({
                   {timeOf(item.lastAt, language, now)}
                 </Text>
               </View>
-              {item.ideaTitle ? (
+              {item.ideaTitle || item.opportunityTitle ? (
                 <Text numberOfLines={1} className="font-figtree-semibold text-[12px] text-ink-2">
-                  {t.threadAbout(item.ideaTitle)}
+                  {t.threadAbout((item.ideaTitle || item.opportunityTitle)!)}
                 </Text>
               ) : null}
               <View className="flex-row items-center justify-between gap-2">
@@ -441,9 +441,9 @@ export function ThreadScreen({
             >
               {name}
             </Text>
-            {thread.ideaTitle ? (
+            {thread.ideaTitle || thread.opportunityTitle ? (
               <Text className="font-figtree text-[13px] text-ink-2">
-                {t.threadAbout(thread.ideaTitle)}
+                {t.threadAbout((thread.ideaTitle || thread.opportunityTitle)!)}
               </Text>
             ) : null}
           </View>

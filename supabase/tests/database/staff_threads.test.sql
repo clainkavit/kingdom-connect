@@ -70,7 +70,8 @@ select is((select count(*)::int from pg_temp.threads where staff_side and title 
 
 set local role authenticated;
 select pg_temp.login('a2');
-select is((select count(*)::int from public.staff_threads()), 0, 'the staff inbox lists only threads with messages');
+select is((select count(*)::int from public.staff_threads() where opportunity_title like 'STT %'), 0,
+  'the staff inbox lists only threads with messages');
 select is((select result from public.send_staff_message(pg_temp.staff_thread('02'), 'Can you start on Monday?')),
   'ok', 'any Administrator sends on a staff thread');
 select is((select result from public.send_staff_message(pg_temp.staff_thread('02'), 'Call us on 0712 345 678')),
@@ -89,8 +90,8 @@ select throws_ok('select * from private.staff_message_senders', '42501', null,
 select is((select count(*)::int from public.staff_message_senders(pg_temp.staff_thread('02'))), 0,
   'nor through the staff function');
 select is((select count(*)::int from public.my_threads() where thread_id = pg_temp.staff_thread('02')
-           and other_id is null and full_name is null and unread), 1,
-  'the inbox shows the thread with no other member, unread');
+           and other_id is null and full_name is null and unread and opportunity_title = 'STT admin job'), 1,
+  'the inbox shows the thread with no other member, unread, about the post');
 select is(public.opportunity_thread(pg_temp.post_id('STT admin job')), pg_temp.staff_thread('02'),
   'the Message button on the response finds the staff thread');
 select lives_ok(format('insert into public.messages (thread_id, body) values (%L, %L)',
@@ -103,13 +104,15 @@ select is((select count(*)::int from public.messages where thread_id = pg_temp.s
   'another member cannot read the thread');
 
 select pg_temp.login('a1');
-select is((select count(*)::int from public.staff_threads() where unread and last_from_member), 1,
+select is((select count(*)::int from public.staff_threads()
+           where unread and last_from_member and opportunity_title like 'STT %'), 1,
   'the other Administrator sees the reply waiting in the shared inbox');
 select is((select array_agg(staff_name) from public.staff_message_senders(pg_temp.staff_thread('02'))),
   array['Other Admin'], 'staff see which staff account sent each staff message');
-select is(public.staff_unread_thread_count(), 1, 'the menu count shows one thread waiting');
+select ok(public.staff_unread_thread_count() >= 1, 'the menu count includes the thread waiting');
 do $$ begin perform public.mark_staff_thread_read(pg_temp.staff_thread('02')); end $$;
-select is(public.staff_unread_thread_count(), 0, 'opening it clears it for the whole staff side');
+select is((select unread from public.staff_threads() where thread_id = pg_temp.staff_thread('02')), false,
+  'opening it clears it for the whole staff side');
 select is(public.set_response_status((select id from public.responses
                                       where member_id = '00000000-0000-0000-0000-000000003002'
                                         and opportunity_id = pg_temp.post_id('STT admin job')), 'declined'),

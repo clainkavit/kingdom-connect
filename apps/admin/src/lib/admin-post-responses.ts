@@ -16,6 +16,8 @@ export type AdminPostResponse = {
   attachmentPath: string | null;
   status: ResponseStatus;
   sentAt: Date;
+  /** The staff thread with this member about the post (O30). */
+  threadId: string | null;
 };
 
 export type AdminPostResponsesApi = {
@@ -60,15 +62,23 @@ export const adminPostResponsesApi: AdminPostResponsesApi = {
       created_at: string;
     }[];
     const ids = rows.map((r) => r.member_id);
-    const [members, profiles] = ids.length
+    const [members, profiles, threads] = ids.length
       ? await Promise.all([
           supabase.from("members").select("id, username").in("id", ids),
           supabase
             .from("profiles")
             .select("member_id, headline, profession, region:regions(name_en, name_sw)")
             .in("member_id", ids),
+          supabase
+            .from("message_threads")
+            .select("id, member_a")
+            .eq("opportunity_id", id)
+            .eq("staff_side", true),
         ])
-      : [{ data: [] }, { data: [] }];
+      : [{ data: [] }, { data: [] }, { data: [] }];
+    const threadOf = new Map(
+      ((threads.data ?? []) as { id: string; member_a: string }[]).map((t) => [t.member_a, t.id]),
+    );
     const usernames = new Map(
       ((members.data ?? []) as { id: string; username: string }[]).map((m) => [m.id, m.username]),
     );
@@ -89,6 +99,7 @@ export const adminPostResponsesApi: AdminPostResponsesApi = {
         attachmentPath: r.attachment_path,
         status: r.status,
         sentAt: new Date(r.created_at),
+        threadId: threadOf.get(r.member_id) ?? null,
       };
     });
   },

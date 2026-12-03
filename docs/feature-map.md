@@ -103,7 +103,8 @@ When you add a screen, add its row in the same pull request.
 | `/ideas` | | Ideas oversight | Ideas in the menu | Administrator, Super Administrator | admin.ideas.spec.ts |
 | `/reports` | A06 | Reports queue | Reports in the menu | Administrator, Super Administrator | admin.reports.spec.ts |
 | `/reports/[id]` | A07 | One report: uphold or dismiss | Reports > a report | Administrator, Super Administrator | admin.reports.spec.ts |
-| `/members` | A10 | Member list, suspend, reinstate | Members in the menu | Administrator, Super Administrator | |
+| `/members` | A09, A10 | Members tab: search any member by name or username with a status filter; Investors tab: investor applications, invitations and holders | Members in the menu | Administrator, Super Administrator | |
+| `/members/[id]` | A09 | One member: account, Show contact (audit logged), verification history, reports, suspensions; suspend, lift a posting pause, reinstate | Members > a member | Administrator, Super Administrator | |
 | `/news` | A11 | Publish news, feature items | News in the menu | Administrator, Super Administrator | admin.featured.spec.ts |
 | `/milestone-plans` | A14 | Milestone plan oversight | Milestone plans in the menu | Administrator, Super Administrator | |
 | `/post` | A15 | Post an opportunity as staff | Post in the menu | Administrator, Super Administrator | |

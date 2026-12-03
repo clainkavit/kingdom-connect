@@ -30,6 +30,7 @@ import type { DashboardWidgetsApi } from "../lib/dashboard-widgets";
 import type { MemberNewsApi } from "../lib/news";
 import type { PeopleYouMayKnowApi } from "../lib/people-you-may-know";
 import { FeaturedList, LatestItems, NewsPreview } from "./dashboard-widgets";
+import { HomeCardLayout } from "./home-card-layout";
 import { closingDay } from "./opportunities";
 import { typeLabel } from "./opportunity-form";
 import { PosterHome } from "./poster-home";
@@ -274,13 +275,16 @@ function HomeMatches({ scan, business }: { scan: ScanApi; business: boolean }) {
   const jobs = loaded.value.filter((m) => m.type === "job").slice(0, 3);
   const tenders = loaded.value.filter((m) => m.type === "tender").slice(0, 3);
   return (
-    <View className={phone ? "gap-4" : "flex-row items-start gap-4"}>
+    <View className="gap-4">
       <View className="min-w-0 flex-1">
         <Section
           title={t.jobsForSkillsTitle}
+          homeEmpty={!business && jobs.length === 0}
           action={{ label: t.scanForMore, href: "/opportunities/scan" }}
         >
-          <Text className="font-figtree text-[13px] text-ink-2">{t.jobsForSkillsWhy}</Text>
+          {phone || jobs.length > 0 ? (
+            <Text className="font-figtree text-[13px] text-ink-2">{t.jobsForSkillsWhy}</Text>
+          ) : null}
           {jobs.length ? (
             jobs.map((m) => <MatchRow key={m.id} match={m} />)
           ) : (
@@ -294,7 +298,9 @@ function HomeMatches({ scan, business }: { scan: ScanApi; business: boolean }) {
             title={t.tendersForBusinessTitle}
             action={{ label: t.homeAllTenders, href: "/opportunities" }}
           >
-            <Text className="font-figtree text-[13px] text-ink-2">{t.tendersForBusinessWhy}</Text>
+            {phone || tenders.length > 0 ? (
+              <Text className="font-figtree text-[13px] text-ink-2">{t.tendersForBusinessWhy}</Text>
+            ) : null}
             {tenders.length ? (
               tenders.map((m) => <MatchRow key={m.id} match={m} />)
             ) : (
@@ -312,18 +318,20 @@ function ActivityRow({
   label,
   count,
   href,
+  compact,
 }: {
   icon: typeof Lightbulb;
   label: string;
   count: number;
   href: string;
+  compact?: boolean;
 }) {
   const palette = usePalette();
   return (
     <LinkButton
       href={href}
       label={`${label}: ${count}`}
-      className="min-h-[44px] flex-row items-center gap-3 border-t border-line"
+      className={`min-h-[44px] flex-row items-center ${compact ? "min-w-0 flex-1 gap-2 rounded-lg bg-surface-2 px-2.5 py-2" : "gap-3 border-t border-line"}`}
     >
       <Icon size={17} color={palette.ink2} aria-hidden />
       <Text className="flex-1 font-figtree text-[14px] text-ink">{label}</Text>
@@ -407,7 +415,11 @@ export function DashboardScreen({
 
   const { welcome } = loaded;
   const requests = (
-    <Section title={t.dashboardRequests} action={{ label: t.homeSeeAll, href: "/connections" }}>
+    <Section
+      title={t.dashboardRequests}
+      homeEmpty={loaded.received.length === 0}
+      action={{ label: t.homeSeeAll, href: "/connections" }}
+    >
       <Message text={actionFailed ? t.actionFailed : null} />
       {loaded.received.length > 0 ? (
         <Text className="font-figtree text-[13px] text-ink-2">
@@ -434,32 +446,40 @@ export function DashboardScreen({
   const registrations = loaded.registrations.slice(0, latestApplication ? 2 : 3);
   const sentRequests = loaded.sent.slice(0, 3 - registrations.length - (latestApplication ? 1 : 0));
   const activityCard = (
-    <Section title={t.myActivity}>
-      <View>
-        <ActivityRow
-          icon={UserPlus}
-          label={t.homeRequestsSent}
-          count={loaded.sent.length}
-          href="/connections"
-        />
-        <ActivityRow
-          icon={Briefcase}
-          label={t.homeApplications}
-          count={counts?.applications ?? 0}
-          href="/opportunities/responses"
-        />
-        <ActivityRow
-          icon={Lightbulb}
-          label={t.homeIdeaRequests}
-          count={counts?.ideaRequests ?? 0}
-          href="/ideas"
-        />
-        <ActivityRow
-          icon={Calendar}
-          label={t.homeTrainingEvents}
-          count={loaded.registrations.length}
-          href="/training"
-        />
+    <Section title={t.myActivity} homeEmpty={!anything && mine.state === "ready"}>
+      <View className={phone ? "" : "gap-2"}>
+        <View className={phone ? "" : "flex-row gap-2"}>
+          <ActivityRow
+            compact={!phone}
+            icon={UserPlus}
+            label={t.homeRequestsSent}
+            count={loaded.sent.length}
+            href="/connections"
+          />
+          <ActivityRow
+            compact={!phone}
+            icon={Briefcase}
+            label={t.homeApplications}
+            count={counts?.applications ?? 0}
+            href="/opportunities/responses"
+          />
+        </View>
+        <View className={phone ? "" : "flex-row gap-2"}>
+          <ActivityRow
+            compact={!phone}
+            icon={Lightbulb}
+            label={t.homeIdeaRequests}
+            count={counts?.ideaRequests ?? 0}
+            href="/ideas"
+          />
+          <ActivityRow
+            compact={!phone}
+            icon={Calendar}
+            label={t.homeTrainingEvents}
+            count={loaded.registrations.length}
+            href="/training"
+          />
+        </View>
         {registrations.length ? (
           <View className="border-t border-line pt-1.5">
             {registrations.map((r) => (
@@ -483,8 +503,11 @@ export function DashboardScreen({
           </View>
         ) : null}
       </View>
-      {!anything ? (
+      {!anything && phone ? (
         <EmptyState compact title={t.activityEmptyTitle} message={t.activityEmptyMessage} />
+      ) : null}
+      {!anything && !phone ? (
+        <Text className="font-figtree text-sm text-ink-2">{t.activityEmptyTitle}</Text>
       ) : null}
     </Section>
   );
@@ -515,19 +538,15 @@ export function DashboardScreen({
         </>
       ) : (
         <>
-          <View className="flex-row items-start gap-4">
-            <View className="min-w-0 flex-[2] gap-4">
-              {latest}
-              {matches}
-              {activityCard}
-              {featured}
-            </View>
-            <View className="min-w-0 flex-1 gap-4">
-              {suggestions}
-              {requests}
-              {updates}
-            </View>
-          </View>
+          <HomeCardLayout>
+            {latest}
+            {suggestions}
+            {requests}
+            {updates}
+            {featured}
+            {matches}
+            {activityCard}
+          </HomeCardLayout>
           {posterHome}
         </>
       )}

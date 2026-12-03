@@ -3,7 +3,7 @@ import logo from "../../assets/brand/logo.jpg";
 import { usePathname, useRouter } from "expo-router";
 import ChevronLeft from "lucide-react-native/icons/chevron-left";
 import Search from "lucide-react-native/icons/search";
-import { useState } from "react";
+import { useEffect, useRef, useState, type ComponentRef } from "react";
 import {
   Image,
   Pressable,
@@ -37,30 +37,70 @@ function Mark() {
   );
 }
 
-function TopSearch() {
+function TopSearch({ compact, pathname }: { compact: boolean; pathname: string }) {
   const { t, platformName } = useLanguage();
   const palette = usePalette();
   const router = useRouter();
   const [q, setQ] = useState("");
-  const submit = () => {
-    if (q.trim()) router.push(`/search?q=${encodeURIComponent(q.trim())}`);
+  const [open, setOpen] = useState(false);
+  const trigger = useRef<ComponentRef<typeof Pressable>>(null);
+  useEffect(() => setOpen(false), [pathname]);
+
+  const close = () => {
+    setOpen(false);
+    trigger.current?.focus();
   };
-  return (
-    <View className="min-w-[150px] flex-1 basis-0 items-center justify-center py-3">
-      <View className="min-h-[42px] w-full max-w-[400px] flex-row items-center gap-2.5 rounded-full border border-line bg-bg px-3.5">
-        <Search size={18} color={palette.ink2} aria-hidden />
-        <TextInput
-          aria-label={t.searchEverything(platformName)}
-          placeholder={t.searchPlaceholder}
-          placeholderTextColor={palette.ink3}
-          value={q}
-          onChangeText={setQ}
-          onSubmitEditing={submit}
-          returnKeyType="search"
-          className="min-w-0 flex-1 font-figtree text-[15px] text-ink"
-        />
-      </View>
+  const submit = () => {
+    if (!q.trim()) return;
+    if (compact) close();
+    router.push(`/search?q=${encodeURIComponent(q.trim())}`);
+  };
+  const field = (
+    <View
+      nativeID="member-header-search-field"
+      className="min-h-[42px] w-full max-w-[400px] flex-row items-center gap-2.5 rounded-full border border-line bg-bg px-3.5"
+    >
+      <Search size={18} color={palette.ink2} aria-hidden />
+      <TextInput
+        nativeID="member-header-search"
+        aria-label={t.searchEverything(platformName)}
+        placeholder={t.searchPlaceholder}
+        placeholderTextColor={palette.ink3}
+        value={q}
+        onChangeText={setQ}
+        onSubmitEditing={submit}
+        autoFocus={compact}
+        onKeyPress={({ nativeEvent }) => {
+          if (compact && nativeEvent.key === "Escape") close();
+        }}
+        returnKeyType="search"
+        className="min-w-0 flex-1 font-figtree text-[15px] text-ink"
+      />
     </View>
+  );
+  return compact ? (
+    <View className="relative justify-center" style={{ zIndex: 11 }}>
+      <Pressable
+        ref={trigger}
+        role="button"
+        aria-label={t.searchEverything(platformName)}
+        aria-expanded={open}
+        onPress={() => setOpen(!open)}
+        className="h-11 w-11 items-center justify-center rounded-full border border-line bg-bg active:opacity-80"
+      >
+        <Search size={19} color={palette.ink2} aria-hidden />
+      </Pressable>
+      {open ? (
+        <View
+          style={{ position: "absolute", top: 58, left: 0, width: 300 }}
+          className="rounded-xl border border-line bg-surface p-2 shadow-md"
+        >
+          {field}
+        </View>
+      ) : null}
+    </View>
+  ) : (
+    <View className="min-w-[150px] flex-1 basis-0 items-center justify-center py-3">{field}</View>
   );
 }
 
@@ -109,26 +149,61 @@ function TopBar({
   pathname,
   unread,
   unreadMessages,
+  width,
 }: {
   pathname: string;
   unread: number;
   unreadMessages: number;
+  width: number;
 }) {
   const { t, platformName } = useLanguage();
   const palette = usePalette();
   const label = useNavLabel(unreadMessages);
+  const compact = width < 1120;
   return (
-    <View style={{ zIndex: 10 }} className="border-b border-line bg-surface">
-      <View className="w-full flex-row flex-wrap items-stretch gap-x-4 px-7">
-        <View className="flex-row items-center gap-2.5">
-          <Mark />
-          <Text className="font-figtree-extrabold text-[19px] text-navy">{platformName}</Text>
-        </View>
-        <TopSearch />
+    <View
+      nativeID={compact ? "member-desktop-bar" : undefined}
+      style={{ zIndex: 10 }}
+      className="border-b border-line bg-surface"
+    >
+      <View
+        className={
+          compact
+            ? "min-h-[68px] w-full flex-row items-stretch gap-3 px-5"
+            : "w-full flex-row flex-wrap items-stretch gap-x-4 px-7"
+        }
+      >
+        {compact ? (
+          <LinkButton
+            href="/"
+            label={platformName}
+            className="flex-row items-center gap-2.5 rounded-xl"
+          >
+            <Mark />
+            {width >= 960 ? (
+              <Text
+                numberOfLines={1}
+                className="max-w-[180px] font-figtree-extrabold text-[17px] text-blue"
+              >
+                {platformName}
+              </Text>
+            ) : null}
+          </LinkButton>
+        ) : (
+          <View className="flex-row items-center gap-2.5">
+            <Mark />
+            <Text className="font-figtree-extrabold text-[19px] text-navy">{platformName}</Text>
+          </View>
+        )}
+        <TopSearch compact={compact} pathname={pathname} />
         <View
           role="navigation"
           aria-label={t.memberMenu}
-          className="flex-row flex-wrap items-stretch gap-0.5"
+          className={
+            compact
+              ? "flex-1 flex-row items-center justify-center gap-1"
+              : "flex-row flex-wrap items-stretch gap-0.5"
+          }
         >
           {memberNav.map((item) => {
             const current = isCurrent(pathname, item);
@@ -138,17 +213,21 @@ function TopBar({
                 href={item.href}
                 current={current}
                 label={label(item)}
-                className={`min-h-[72px] min-w-[62px] items-center justify-center gap-[3px] border-b-[3px] px-1 ${current ? "border-navy" : "border-transparent"}`}
+                className={
+                  compact
+                    ? `min-h-[52px] min-w-[56px] items-center justify-center gap-1 rounded-xl px-2 ${current ? "bg-blue-soft" : "hover:bg-surface-2"}`
+                    : `min-h-[72px] min-w-[62px] items-center justify-center gap-[3px] border-b-[3px] px-1 ${current ? "border-navy" : "border-transparent"}`
+                }
               >
                 <NavGlyph
                   item={item}
-                  size={22}
-                  color={current ? palette.navy : palette.ink2}
+                  size={compact ? 20 : 22}
+                  color={current ? (compact ? palette.blue : palette.navy) : palette.ink2}
                   unreadMessages={unreadMessages}
                 />
                 <Text
                   numberOfLines={1}
-                  className={`text-[13px] ${current ? "font-figtree-extrabold text-navy" : "font-figtree-semibold text-ink-2"}`}
+                  className={`text-[13px] ${current ? (compact ? "font-figtree-extrabold text-blue" : "font-figtree-extrabold text-navy") : "font-figtree-semibold text-ink-2"}`}
                 >
                   {t[item.key]}
                 </Text>
@@ -329,7 +408,7 @@ function ShellFrame({
   return (
     <View className="flex-1 bg-bg">
       {wide ? (
-        <TopBar pathname={pathname} unread={unread} unreadMessages={unreadMessages} />
+        <TopBar pathname={pathname} unread={unread} unreadMessages={unreadMessages} width={width} />
       ) : (
         <PhoneBand unread={unread} />
       )}

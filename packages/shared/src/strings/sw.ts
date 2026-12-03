@@ -1035,6 +1035,8 @@ export const sw: Strings = {
     "Hatukuweza kupakia miunganisho yako. Angalia mtandao wako, kisha ujaribu tena.",
   actionFailed: "Haikufanikiwa. Angalia mtandao wako, kisha ujaribu tena.",
   noMessagesTitle: "Bado hakuna jumbe",
+  messagesNoMatches: "Hakuna mazungumzo yanayolingana na utafutaji wako",
+  messagesNoUnread: "Hakuna mazungumzo ambayo hujasoma",
   noMessagesMessage:
     "Mtumie ujumbe mtu uliyeunganishwa naye kutoka kwenye wasifu wake au kwenye Miunganisho.",
   messagesLoadFailed: "Hatukuweza kupakia jumbe zako. Angalia mtandao wako, kisha ujaribu tena.",

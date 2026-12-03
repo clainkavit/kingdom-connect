@@ -1,0 +1,44 @@
+.kc-brand-web.kc-messages [role="heading"] {
+  font-family: var(--kc-display-font);
+}
+
+.kc-messages .kc-messages-workspace {
+  height: clamp(32.5rem, calc(100dvh - 11rem), 60rem);
+}
+
+.kc-messages .kc-messages-list {
+  width: clamp(15rem, 29vw, 21rem);
+  flex-shrink: 0;
+}
+
+.kc-thread-history :is(a, [dir]) {
+  overflow-wrap: anywhere;
+}
+
+.kc-messages :is(a, button, input, textarea, [role="button"], [role="radio"]):focus-visible {
+  outline: 2px solid var(--kc-focus);
+  outline-offset: 2px;
+}
+
+.kc-thread-send svg {
+  color: var(--kc-blue-ink);
+  stroke: currentColor;
+}
+
+@media (hover: hover) {
+  .kc-inbox-row:hover {
+    background-color: var(--kc-bg);
+  }
+
+  .kc-inbox-row[aria-current="page"]:hover {
+    background-color: var(--kc-blue-soft);
+  }
+}
+
+@media (max-width: 55rem) {
+  .kc-thread .kc-thread-composer {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+  }
+}

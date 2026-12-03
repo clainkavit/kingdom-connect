@@ -1015,6 +1015,8 @@ export const en = {
   connectionsLoadFailed: "We couldn't load your connections. Check your connection and try again.",
   actionFailed: "That didn't work. Check your connection and try again.",
   noMessagesTitle: "No messages yet",
+  messagesNoMatches: "No conversations match your search",
+  messagesNoUnread: "No unread conversations",
   noMessagesMessage: "Message a connection from their profile or from Connections.",
   messagesLoadFailed: "We couldn't load your messages. Check your connection and try again.",
   threadNotFound: "Conversation not found",

@@ -79,7 +79,9 @@ function List({ api, tab }: { api: AdminOpportunitiesApi; tab: OpportunityTab })
             {state.rows.map((o) => (
               <li key={o.id}>
                 <Link
-                  href={`/moderation/${o.id}`}
+                  href={
+                    tab === "admin" ? `/opportunities/${o.id}/responses` : `/moderation/${o.id}`
+                  }
                   className="flex flex-col gap-1.5 rounded-[18px] border bg-card px-5 py-4 shadow-card hover:border-primary"
                 >
                   <span className="flex flex-wrap items-center gap-2">

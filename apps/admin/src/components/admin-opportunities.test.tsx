@@ -45,11 +45,14 @@ describe("AdminOpportunities (A22, O28)", () => {
     );
   });
 
-  it("switches to Admin posts and Public listings", async () => {
+  it("switches to Admin posts, whose rows open their responses (O29), and Public listings", async () => {
     const api = fakeApi();
     await show(api);
     await act(async () => fireEvent.click(screen.getByRole("tab", { name: "Admin posts" })));
     expect(api.list).toHaveBeenLastCalledWith("admin", "", 0);
+    expect(screen.getByRole("link", { name: /Clinic Nurse/ }).getAttribute("href")).toBe(
+      "/opportunities/o1/responses",
+    );
     await act(async () => fireEvent.click(screen.getByRole("tab", { name: "Public listings" })));
     expect(api.list).toHaveBeenLastCalledWith("public", "", 0);
   });

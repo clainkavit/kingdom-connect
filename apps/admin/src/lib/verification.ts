@@ -43,6 +43,8 @@ export type Application = {
   idExpiresOn: string | null;
   facePhotoUrl: string | null;
   idPhotoUrl: string | null;
+  /** The photo checks (R33) did not run on the member's device. */
+  photoChecksSkipped: boolean;
   duplicate: { username: string; facePhotoUrl: string | null } | null;
 };
 
@@ -120,7 +122,7 @@ export const verificationApi: VerificationApi = {
     const { data, error } = await supabase
       .from("verification_requests")
       .select(
-        `id, member_id, status, reason, submitted_at, duplicate_suspected_of,
+        `id, member_id, status, reason, submitted_at, duplicate_suspected_of, photo_checks_skipped,
          member:members!verification_requests_member_id_fkey(username, categories, status, resubmissions_used,
            requests:verification_requests!verification_requests_member_id_fkey(submitted_at),
            profile:profiles(full_name, category_details, study_institution, study_course, study_year,
@@ -230,6 +232,7 @@ export const verificationApi: VerificationApi = {
       idExpiresOn: member.private?.id_expires_on ?? null,
       facePhotoUrl: links.get(pathOf("face_photo") ?? "") ?? null,
       idPhotoUrl: links.get(pathOf("id_photo") ?? "") ?? null,
+      photoChecksSkipped: Boolean(data.photo_checks_skipped),
       duplicate,
     };
   },

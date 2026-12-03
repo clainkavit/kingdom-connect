@@ -13,3 +13,4 @@ apps/member/global.css
 
 # Saved copies of real source pages, kept as the source served them
 supabase/functions/import-public-listings/fixtures/*.html
+apps/member/photo-checks/

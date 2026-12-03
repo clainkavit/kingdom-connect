@@ -26,6 +26,7 @@ const application = (over: Partial<Application> = {}): Application => ({
   idExpiresOn: null,
   facePhotoUrl: "https://photos.test/face",
   idPhotoUrl: "https://photos.test/id",
+  photoChecksSkipped: false,
   duplicate: null,
   ...over,
 });
@@ -90,6 +91,19 @@ describe("ApplicationReview (A03)", () => {
     expect(screen.getByText("Compare the two photos above.")).toBeTruthy();
     expect(screen.getByText(/Only staff can open these photos/)).toBeTruthy();
     expect(screen.getByText("Nurse")).toBeTruthy();
+  });
+
+  it("says when the photo checks did not run on the applicant's device (R33)", async () => {
+    await show(fakeApi());
+    expect(screen.getByRole("heading", { name: "What you check" })).toBeTruthy();
+    expect(screen.queryByText("Photo checks did not run", { exact: true })).toBeNull();
+    cleanup();
+    await show(
+      fakeApi({
+        application: vi.fn().mockResolvedValue(application({ photoChecksSkipped: true })),
+      }),
+    );
+    expect(screen.getByText("Photo checks did not run", { exact: true })).toBeTruthy();
   });
 
   it("hides the ID number until staff reveal it", async () => {

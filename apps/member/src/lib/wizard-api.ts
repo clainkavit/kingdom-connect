@@ -9,6 +9,7 @@ import {
   sectorOptions,
   uploadPhoto,
 } from "./registration";
+import { checkPhoto, preparePhotoChecks } from "./photo-checks/run";
 import { registrationClient } from "./supabase";
 
 export function wizardApi(language: Language): WizardApi {
@@ -17,7 +18,8 @@ export function wizardApi(language: Language): WizardApi {
     saveIdentity: async (identity) =>
       registrationClient.saveIdentity(await accessToken(), identity),
     submit: async () => registrationClient.submit(await accessToken()),
-    pickAndUploadPhoto: async (kind) => {
+    preparePhotoChecks,
+    pickAndUploadPhoto: async (kind, onChecking) => {
       let picked: ImagePicker.ImagePickerResult;
       try {
         picked = await ImagePicker.launchImageLibraryAsync({
@@ -37,7 +39,15 @@ export function wizardApi(language: Language): WizardApi {
       } catch {
         return "unreadable";
       }
-      return photoProblem({ mimeType: blob.type, size: blob.size }) ?? uploadPhoto(kind, blob);
+      const problem = photoProblem({ mimeType: blob.type, size: blob.size });
+      if (problem) return problem;
+      onChecking?.();
+      const check = await checkPhoto(kind, blob);
+      if (check.result === "failed") return `check_${check.problem}`;
+      const uploaded = await uploadPhoto(kind, blob);
+      return uploaded === "uploaded" && check.result === "skipped"
+        ? "uploaded_unchecked"
+        : uploaded;
     },
     regions: () => regionOptions(language),
     districts: (regionId) => districtOptions(regionId, language),

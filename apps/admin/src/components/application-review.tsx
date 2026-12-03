@@ -510,6 +510,9 @@ export function ApplicationReview({
         <div className="flex min-w-0 flex-col gap-4">
           <section className="flex flex-col gap-4 rounded-[22px] border bg-card px-6 py-6 shadow-card">
             <h2 className="text-[17px] font-bold text-foreground">{t.reviewPhotosTitle}</h2>
+            {app.photoChecksSkipped ? (
+              <Notice tone="warn" text={t.reviewPhotoChecksSkipped} />
+            ) : null}
             <div className="grid gap-4 sm:grid-cols-2">
               <Photo label={t.reviewFacePhoto} url={app.facePhotoUrl} />
               <Photo label={t.reviewIdPhoto} url={app.idPhotoUrl} />

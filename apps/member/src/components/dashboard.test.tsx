@@ -48,6 +48,43 @@ async function show(api: DashboardApi, connections: ConnectionsApi) {
 }
 
 describe("DashboardScreen (S08)", () => {
+  it("shows the last data at once when Home is opened again, then refreshes it (U07)", async () => {
+    await show(fakeApi(), fakeConnections());
+    cleanup();
+    const slow = fakeApi();
+    slow.welcome = vi.fn(() => new Promise<Welcome | null>(() => undefined));
+    render(
+      <DashboardScreen
+        api={slow}
+        connections={fakeConnections()}
+        today={new Date("2026-11-04T09:00:00+03:00")}
+      />,
+    );
+    expect(screen.getByText("Welcome, Dash")).toBeTruthy();
+    expect(slow.welcome).toHaveBeenCalledTimes(1);
+  });
+
+  it("refreshes the requests after answering one (U07)", async () => {
+    const connections = fakeConnections({
+      received: vi
+        .fn()
+        .mockResolvedValueOnce([
+          {
+            requestId: "q1",
+            memberId: "m2",
+            fullName: "Asking Person",
+            headline: "Teacher",
+            photoUrl: null,
+            note: "We met on Sunday",
+          },
+        ])
+        .mockResolvedValue([]),
+    });
+    await show(fakeApi(), connections);
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Accept" })));
+    expect(screen.queryByText("We met on Sunday")).toBeNull();
+  });
+
   it("welcomes the member with the date and their location", async () => {
     await show(fakeApi(), fakeConnections());
     expect(screen.getByText("Welcome, Dash")).toBeTruthy();

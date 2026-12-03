@@ -4,6 +4,7 @@ import CircleUser from "lucide-react-native/icons/circle-user";
 import X from "lucide-react-native/icons/x";
 import { useEffect, useState } from "react";
 import { Pressable, Text, View, useWindowDimensions } from "react-native";
+import { useCachedLoad } from "../lib/cache";
 import { useLanguage } from "../lib/language";
 import { myId, supabase } from "../lib/supabase";
 import { LinkButton } from "./link-button";
@@ -19,37 +20,34 @@ export const initialsOf = (name: string) =>
     .map((w) => w[0]!.toUpperCase())
     .join("");
 
+async function loadOwnProfile() {
+  const id = await myId();
+  if (!id) return null;
+  const { data: row } = await supabase
+    .from("profiles")
+    .select("full_name, profession, certifications")
+    .eq("member_id", id)
+    .maybeSingle();
+  return row ? { id, ...row } : null;
+}
+
 function useCertificateProfile() {
   const { looking } = useLook();
-  const [profile, setProfile] = useState<{
-    id: string;
-    initials: string;
-    eligible: boolean;
-  } | null>(null);
   const pathname = usePathname();
   const editing = pathname === "/profile/edit";
-  useEffect(() => {
-    let live = true;
-    (async () => {
-      const id = await myId();
-      if (!id) return;
-      const { data: row } = await supabase
-        .from("profiles")
-        .select("full_name, profession, certifications")
-        .eq("member_id", id)
-        .maybeSingle();
-      if (live && row) {
-        setProfile({
-          id,
-          initials: initialsOf(row.full_name ?? ""),
-          eligible: !looking && Boolean(row.profession?.trim()) && !row.certifications?.trim(),
-        });
+  const loaded = useCachedLoad(
+    ["own-profile"],
+    () => loadOwnProfile().catch(() => null),
+    editing ? 1 : 0,
+  );
+  const row = loaded.state === "ready" ? loaded.value : null;
+  const profile = row
+    ? {
+        id: row.id,
+        initials: initialsOf(row.full_name ?? ""),
+        eligible: !looking && Boolean(row.profession?.trim()) && !row.certifications?.trim(),
       }
-    })().catch(() => undefined);
-    return () => {
-      live = false;
-    };
-  }, [looking, editing]);
+    : null;
   return { profile, pathname };
 }
 

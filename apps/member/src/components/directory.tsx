@@ -4,7 +4,7 @@ import MapPin from "lucide-react-native/icons/map-pin";
 import UserPlus from "lucide-react-native/icons/user-plus";
 import { usePalette } from "./palette";
 import type { Language, Strings, TextKey } from "@kingdom-connect/shared";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Pressable, Text, useWindowDimensions, View } from "react-native";
 import {
   noBusinessFilters,
@@ -17,6 +17,7 @@ import {
   type DirectoryFilters,
   type ResultPage,
 } from "../lib/directory";
+import { useCachedLoad } from "../lib/cache";
 import { useLanguage } from "../lib/language";
 import type { Option } from "../lib/registration";
 import { Button, ChoiceList, Field } from "./form";
@@ -186,32 +187,42 @@ function BusinessCardView({ card, fill }: { card: BusinessCard; fill?: boolean }
 
 type Results<C> = ResultPage<C> & { page: number };
 
+/** A list that never changes in a session (regions, sectors, districts), fetched once. */
+function useLookup(
+  key: readonly unknown[],
+  load: () => Promise<Option[]>,
+  enabled = true,
+): Option[] {
+  const loaded = useCachedLoad(key, () => load().catch(() => []), 0, {
+    forSession: true,
+    enabled,
+  });
+  return loaded.state === "ready" ? loaded.value : [];
+}
+
 /** The applied filters, the loaded pages and Load more, shared by both tabs. */
 function useSearch<F, C>(
+  name: string,
   search: (filters: F, page: number, language: Language) => Promise<ResultPage<C>>,
   initial: F,
   keyOf: (card: C) => string,
 ) {
   const { language } = useLanguage();
   const [applied, setApplied] = useState<F>(initial);
-  const [results, setResults] = useState<Results<C> | null>(null);
-  const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    let live = true;
-    search(applied, 0, language).then(
-      (page) => live && setResults({ ...page, page: 0 }),
-      () => live && setFailed(true),
-    );
-    return () => {
-      live = false;
-    };
-  }, [search, applied, language, attempt]);
+  const [extended, setExtended] = useState<Results<C> | null>(null);
+  const [moreFailed, setMoreFailed] = useState(false);
+  const first = useCachedLoad(
+    [name, applied, language],
+    async (): Promise<Results<C>> => ({ ...(await search(applied, 0, language)), page: 0 }),
+    attempt,
+  );
+  const results = extended ?? (first.state === "ready" ? first.value : null);
+  const failed = moreFailed || first.state === "failed";
 
   const run = (filters: F) => {
-    setFailed(false);
-    setResults(null);
+    setMoreFailed(false);
+    setExtended(null);
     setApplied(filters);
     setAttempt((a) => a + 1);
   };
@@ -220,10 +231,10 @@ function useSearch<F, C>(
     if (!results) return;
     const next = results.page + 1;
     const page = await search(applied, next, language).catch(() => null);
-    if (!page) return setFailed(true);
+    if (!page) return setMoreFailed(true);
     const seen = new Set(results.cards.map(keyOf));
     const fresh = page.cards.filter((c) => !seen.has(keyOf(c)));
-    setResults({ cards: [...results.cards, ...fresh], more: page.more, page: next });
+    setExtended({ cards: [...results.cards, ...fresh], more: page.more, page: next });
   };
 
   return { applied, results, failed, run, loadMore };
@@ -418,18 +429,14 @@ function BusinessesPanel({ api }: { api: DirectoryApi }) {
   const phone = usePhone();
   const [draft, setDraft] = useState<BusinessFilters>(noBusinessFilters);
   const [menu, setMenu] = useState<string | null>(null);
-  const [regions, setRegions] = useState<Option[]>([]);
-  const [sectors, setSectors] = useState<Option[]>([]);
+  const regions = useLookup(["directory-regions", language], () => api.regions(language));
+  const sectors = useLookup(["directory-sectors", language], () => api.sectors(language));
   const { applied, results, failed, run, loadMore } = useSearch(
+    "businesses",
     api.searchBusinesses,
     noBusinessFilters,
     (c: BusinessCard) => c.businessId,
   );
-
-  useEffect(() => {
-    api.regions(language).then(setRegions);
-    api.sectors(language).then(setSectors);
-  }, [api, language]);
 
   const update = (next: Partial<BusinessFilters>) => setDraft((d) => ({ ...d, ...next }));
   const choices = (options: Option[]) => [{ value: "", label: t.anyOption }, ...options];
@@ -551,23 +558,20 @@ function ProfessionalsPanel({
   const phone = usePhone();
   const [draft, setDraft] = useState<DirectoryFilters>({ ...noFilters, q: initialQuery });
   const [menu, setMenu] = useState<string | null>(null);
-  const [regions, setRegions] = useState<Option[]>([]);
-  const [districts, setDistricts] = useState<Option[]>([]);
-  const [sectors, setSectors] = useState<Option[]>([]);
+  const regions = useLookup(["directory-regions", language], () => api.regions(language));
+  const sectors = useLookup(["directory-sectors", language], () => api.sectors(language));
   const { applied, results, failed, run, loadMore } = useSearch(
+    "people",
     api.search,
     { ...noFilters, q: initialQuery },
     (c: DirectoryCard) => c.memberId,
   );
   const region = phone ? draft.region : applied.region;
-
-  useEffect(() => {
-    api.regions(language).then(setRegions);
-    api.sectors(language).then(setSectors);
-  }, [api, language]);
-  useEffect(() => {
-    if (region) api.districts(region, language).then(setDistricts);
-  }, [api, language, region]);
+  const districts = useLookup(
+    ["districts", region, language],
+    () => (region ? api.districts(region, language) : Promise.resolve([])),
+    Boolean(region),
+  );
 
   const update = (next: Partial<DirectoryFilters>) => setDraft((d) => ({ ...d, ...next }));
   const choices = (options: Option[]) => [{ value: "", label: t.anyOption }, ...options];

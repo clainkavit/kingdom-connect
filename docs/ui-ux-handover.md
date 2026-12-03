@@ -21,12 +21,13 @@ Updated 3 December 2026. Start here when resuming member UI and UX work in a new
 | Web entry colors and fonts | Applied locally | Welcome and account screens use the December light and dark palette, Sora for headings, and Inter for forms and body text. The startup loading screen uses Royal Purple with a static violet halo. The [self-hosted fonts and licenses](../apps/member/public/brand-fonts) serve the startup and account screens. |
 | Identity verification | First layout pass committed in `29e4341` | The overview puts progress above the checklist, highlights the current step, and gives its Continue button more room on phones. Step forms have a segmented progress indicator and a separate action row. Review status inherits the shared web brand. |
 | Member navigation | Updated | The signed-in header uses the official crown, the current destination has an underline on desktop, and active phone tabs use a lavender icon background. Wide desktop displays icon and label inline, and narrower desktop keeps both visible with compact search. Phones can switch languages from the top bar. |
+| Member Home | Updated | Verified Home leads with a photo, greeting, and one primary action. Desktop gives discovery the wider column and places requests and activity beside it. Read-only Home shows verification progress and a separate row for the next action before the opportunities. |
 
 The branch was `dulla/opportunities-ui` when this handover was written. The working tree also had an existing change in `apps/member/src/lib/auth.tsx`. Inspect current changes and stage only the work intended for a commit.
 
 ## Where to resume
 
-1. Update signed-in and read-only Home, then refine Opportunities and its detail pages.
+1. Refine Opportunities and its detail pages.
 2. Continue through People and profiles, Messages, Growth, and account settings. Run responsive and interaction checks before committing each phase locally.
 3. Verify email-code entry and the verification wizard in the authenticated app when a test session is available.
 
@@ -45,3 +46,4 @@ At the end of each completed UI or UX task, update **Current state** and **Where
 | 3 December 2026 | Apply the December colors and fonts | Applied the new brand to public web entry and startup. The Welcome hero has localized, static purple and gold glows. Form surfaces stay solid. Chrome verified Welcome, login, signup, forgot password, and recovery at 320, 390, 768, and 1440 px. |
 | 3 December 2026 | Start the verification refresh | Reworked the overview and step forms. Member typecheck and all 26 verification component tests passed. The browser sign-in attempt did not reach the email-code screen, so authenticated visual QA is pending. First Home remains open. |
 | 3 December 2026 | Refresh member navigation | Updated desktop and phone navigation, search focus, language access, and active states. Member typecheck and all 29 navigation tests passed. Chrome checked the rendered shell at eight widths from 320 to 1440 px, including compact search focus and the Kiswahili switch. |
+| 3 December 2026 | Redesign member Home | Redesigned verified and read-only Home around their primary actions. Member typecheck and 29 Home and read-only component tests passed. Chrome rendered both Home states with fixture data at 320, 390, 960, and 1440 px. |

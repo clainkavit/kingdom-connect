@@ -6,6 +6,14 @@ import type { ConnectionsApi } from "../lib/connections";
 import type { DashboardApi, Welcome } from "../lib/dashboard";
 import { DashboardScreen } from "./dashboard";
 
+vi.mock("@react-native-async-storage/async-storage", () => ({
+  default: {
+    getItem: async () => null,
+    setItem: async () => undefined,
+    removeItem: async () => undefined,
+  },
+}));
+
 afterEach(cleanup);
 
 const welcome = (over: Partial<Welcome> = {}): Welcome => ({
@@ -117,6 +125,9 @@ describe("DashboardScreen (S08)", () => {
 
   it("hides Post an opportunity below Level 3, with the path to upgrade", async () => {
     await show(fakeApi(), fakeConnections());
+    expect(screen.getByRole("link", { name: "Browse opportunities" }).getAttribute("href")).toBe(
+      "/opportunities",
+    );
     expect(screen.getByRole("link", { name: "Share an idea" }).getAttribute("href")).toBe(
       "/ideas/new",
     );

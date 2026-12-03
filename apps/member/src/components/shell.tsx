@@ -389,7 +389,7 @@ function ShellFrame({
   const pathname = usePathname();
   const wide = width >= WIDE;
   return (
-    <View className="flex-1 bg-bg">
+    <View className={`flex-1 bg-bg ${pathname === "/" ? "kc-brand-web" : ""}`}>
       {wide ? (
         <TopBar pathname={pathname} unread={unread} unreadMessages={unreadMessages} width={width} />
       ) : (

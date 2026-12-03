@@ -1371,6 +1371,7 @@ export const sw: Strings = {
   quickActions: "Vitendo vya haraka",
   actionShareIdea: "Shiriki wazo",
   actionScan: "Tafuta fursa",
+  actionBrowseOpportunities: "Vinjari fursa",
   actionPostTraining: "Chapisha mafunzo",
   actionPostOpportunity: "Chapisha fursa",
   upgradeToPost: "Thibitisha biashara yako ili kuchapisha fursa",
@@ -1693,6 +1694,7 @@ export const sw: Strings = {
   oppPluralScholarship: "Ufadhili wa masomo",
   oppRolling: "Wakati wowote: omba sasa",
   oppStudyLabel: "Ngazi na fani",
+  oppRemoveFilter: (label: string) => `Ondoa kichujio: ${label}`,
   oppListLine: (kinds: string | null, region: string | null, best: boolean) =>
     `${kinds ?? "Fursa"}${region ? ` mkoani ${region}` : ""}, ${best ? "zinazokufaa zaidi kwanza" : "mpya kwanza"}`,
   oppPosted: "Ilitangazwa",

@@ -1345,6 +1345,7 @@ export const en = {
   quickActions: "Quick actions",
   actionShareIdea: "Share an idea",
   actionScan: "Scan for opportunities",
+  actionBrowseOpportunities: "Browse opportunities",
   actionPostTraining: "Post training",
   actionPostOpportunity: "Post an opportunity",
   upgradeToPost: "Verify your business to post opportunities",
@@ -1662,6 +1663,7 @@ export const en = {
   oppPluralScholarship: "Scholarships",
   oppRolling: "Rolling: apply any time",
   oppStudyLabel: "Level and field",
+  oppRemoveFilter: (label: string) => `Remove filter: ${label}`,
   oppListLine: (kinds: string | null, region: string | null, best: boolean) =>
     `${kinds ?? "Opportunities"}${region ? ` in ${region}` : ""}, ${best ? "best matches first" : "newest first"}`,
   oppPosted: "Posted",

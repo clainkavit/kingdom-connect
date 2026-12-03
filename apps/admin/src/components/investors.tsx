@@ -229,7 +229,13 @@ function InvestorRow({
 }
 
 /** A09 and A10: invite members for the investor flag, decide applications, list and revoke holders (I06). */
-export function InvestorsScreen({ api }: { api: InvestorsApi }) {
+export function InvestorsScreen({
+  api,
+  embedded = false,
+}: {
+  api: InvestorsApi;
+  embedded?: boolean;
+}) {
   const { t } = useLanguage();
   const [state, setState] = useState<"loading" | "failed" | Loaded>("loading");
   const load = useCallback(() => {
@@ -241,7 +247,7 @@ export function InvestorsScreen({ api }: { api: InvestorsApi }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <ScreenTitle>{t.adminNavMembers}</ScreenTitle>
+      {embedded ? null : <ScreenTitle>{t.adminNavMembers}</ScreenTitle>}
       <Notice tone="warn" text={t.adminInvestorPrivate} />
       {state === "failed" ? (
         <ErrorState message={t.decideFailed} onRetry={load} />

@@ -96,12 +96,15 @@ When you add a screen, add its row in the same pull request.
 | `/recoveries` | A02 | Email recovery requests | Verification > Recoveries | Administrator, Super Administrator | |
 | `/moderation` | A04 | Moderation queue for posts, ideas, trainings, events | Moderation in the menu | Administrator, Super Administrator | admin.dashboard.spec.ts |
 | `/moderation/[id]` | A05 | One item to approve or reject | Moderation > an item | Administrator, Super Administrator | |
+| `/opportunities` | A22 | Every opportunity but drafts, in Member posts, Admin posts and Public listings, searched by title; a member post or public listing opens its moderation item, an admin post opens its responses | Opportunities in the menu | Administrator, Super Administrator | |
+| `/opportunities/[id]/responses` | A23 | Responses to an admin post: the member, their summary, the note and CV; Shortlist, Decline, Mark as hired (O29) | Opportunities > Admin posts > a post | Administrator, Super Administrator | |
 | `/public-listings` | A21 | Public listings queue and sources: approve or discard imported tenders and jobs, switch sources, add a company | Public listings in the menu | Administrator, Super Administrator | admin.public-listings.spec.ts |
 | `/picks` | A18 | Picks for posters | Picks in the menu | Administrator, Super Administrator | admin.picks.spec.ts |
 | `/ideas` | | Ideas oversight | Ideas in the menu | Administrator, Super Administrator | admin.ideas.spec.ts |
 | `/reports` | A06 | Reports queue | Reports in the menu | Administrator, Super Administrator | admin.reports.spec.ts |
 | `/reports/[id]` | A07 | One report: uphold or dismiss | Reports > a report | Administrator, Super Administrator | admin.reports.spec.ts |
-| `/members` | A10 | Member list, suspend, reinstate | Members in the menu | Administrator, Super Administrator | |
+| `/members` | A09, A10 | Members tab: search any member by name or username with a status filter; Investors tab: investor applications, invitations and holders | Members in the menu | Administrator, Super Administrator | |
+| `/members/[id]` | A09 | One member: account, Show contact (audit logged), verification history, reports, suspensions; suspend, lift a posting pause, reinstate | Members > a member | Administrator, Super Administrator | |
 | `/news` | A11 | Publish news, feature items | News in the menu | Administrator, Super Administrator | admin.featured.spec.ts |
 | `/milestone-plans` | A14 | Milestone plan oversight | Milestone plans in the menu | Administrator, Super Administrator | |
 | `/post` | A15 | Post an opportunity as staff | Post in the menu | Administrator, Super Administrator | |

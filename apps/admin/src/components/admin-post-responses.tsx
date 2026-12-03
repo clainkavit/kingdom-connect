@@ -85,6 +85,11 @@ function ResponseCard({
       </p>
       {r.note ? <p className="text-[15px] whitespace-pre-line text-foreground">{r.note}</p> : null}
       <div className="flex flex-wrap gap-2">
+        {r.threadId ? (
+          <Link href={`/messages/${r.threadId}`} className={buttonVariants({ variant: "outline" })}>
+            {t.aprMessage}
+          </Link>
+        ) : null}
         {r.attachmentPath ? (
           <button
             type="button"

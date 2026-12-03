@@ -19,6 +19,7 @@ const response = (over: Partial<AdminPostResponse> = {}): AdminPostResponse => (
   attachmentPath: "m1/cv.pdf",
   status: "new",
   sentAt: new Date("2026-12-01T10:00:00+03:00"),
+  threadId: "t1",
   ...over,
 });
 
@@ -104,6 +105,13 @@ describe("AdminPostResponses (A23, O29)", () => {
     await click("Open the attached PDF");
     expect(api.fileLink).toHaveBeenCalledWith("m1/cv.pdf");
     expect(open).toHaveBeenCalledWith("https://files.test/cv.pdf", "_blank", "noopener");
+  });
+
+  it("links each response to its staff thread (O30)", async () => {
+    await show(fakeApi());
+    expect(screen.getByRole("link", { name: "Message the member" }).getAttribute("href")).toBe(
+      "/messages/t1",
+    );
   });
 
   it("says when the post is not an admin post", async () => {

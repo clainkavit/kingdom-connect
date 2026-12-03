@@ -50,7 +50,15 @@ describe("member navigation", () => {
   });
 
   it("never contains an admin item", () => {
-    const shared = ["Dashboard", "Home", "Ideas", "Opportunities", "Reports", "Settings"];
+    const shared = [
+      "Dashboard",
+      "Home",
+      "Ideas",
+      "Messages",
+      "Opportunities",
+      "Reports",
+      "Settings",
+    ];
     const adminOnly = labels(adminNav).filter((l) => !shared.includes(l));
     for (const label of adminOnly) expect(labels(memberNav)).not.toContain(label);
   });
@@ -67,6 +75,7 @@ describe("admin navigation", () => {
       "Verification queue",
       "Moderation queue",
       "Opportunities",
+      "Messages",
       "Public listings",
       "Picks for posters",
       "Ideas",

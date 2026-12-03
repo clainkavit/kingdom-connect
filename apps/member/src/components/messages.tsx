@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import { formatDate } from "@kingdom-connect/shared";
+import { formatDate, type Strings } from "@kingdom-connect/shared";
 import ChevronLeft from "lucide-react-native/icons/chevron-left";
 import Lock from "lucide-react-native/icons/lock";
 import Paperclip from "lucide-react-native/icons/paperclip";
@@ -70,6 +70,11 @@ const timeOf = (iso: string, language: string, now: Date) => {
   }).format(at);
 };
 
+function threadName(t: Strings, item: ThreadSummary) {
+  if (item.kingdomConnect) return t.kingdomConnectName;
+  return item.fullName || (item.otherDeleted ? t.deletedMember : t.memberUnavailable);
+}
+
 function InboxList({
   threads,
   selected,
@@ -80,8 +85,7 @@ function InboxList({
   now: Date;
 }) {
   const { t, language } = useLanguage();
-  const nameOf = (item: ThreadSummary) =>
-    item.fullName || (item.otherDeleted ? t.deletedMember : t.memberUnavailable);
+  const nameOf = (item: ThreadSummary) => threadName(t, item);
   return (
     <View className="gap-1">
       {threads.map((item) => {
@@ -94,7 +98,11 @@ function InboxList({
             label={item.unread ? `${nameOf(item)}, ${t.unread}` : nameOf(item)}
             className={`min-h-[68px] flex-row items-center gap-3 rounded-[14px] px-3 py-2.5 ${on ? "bg-blue-soft" : ""}`}
           >
-            <Avatar name={item.fullName || "?"} url={item.photoUrl} size={44} />
+            <Avatar
+              name={item.kingdomConnect ? t.kingdomConnectName : item.fullName || "?"}
+              url={item.photoUrl}
+              size={44}
+            />
             <View className="min-w-0 flex-1 gap-0.5">
               <View className="flex-row items-center justify-between gap-2">
                 <Text
@@ -172,7 +180,7 @@ export function MessagesTwoPane({
   const shown = threads.filter(
     (th) =>
       (show === "all" || th.unread) &&
-      (!words || `${th.fullName} ${th.lastBody}`.toLowerCase().includes(words)),
+      (!words || `${threadName(t, th)} ${th.lastBody}`.toLowerCase().includes(words)),
   );
   const unread = threads.filter((th) => th.unread).length;
   return (
@@ -236,7 +244,7 @@ export function InboxScreen({ api }: { api: MessagesApi }) {
   const shown = threads.filter(
     (th) =>
       (show === "all" || th.unread) &&
-      (!words || `${th.fullName} ${th.lastBody}`.toLowerCase().includes(words)),
+      (!words || `${threadName(t, th)} ${th.lastBody}`.toLowerCase().includes(words)),
   );
   const unread = threads.filter((th) => th.unread).length;
   return (
@@ -390,7 +398,9 @@ export function ThreadScreen({
     setReloads((r) => r + 1);
   };
 
-  const name = thread.otherName || (thread.otherDeleted ? t.deletedMember : t.memberUnavailable);
+  const name = thread.kingdomConnect
+    ? t.kingdomConnectName
+    : thread.otherName || (thread.otherDeleted ? t.deletedMember : t.memberUnavailable);
   const first = name.split(/\s+/)[0] ?? name;
   const dayOf = (iso: string) =>
     valid(iso) ? new Date(new Date(iso).getTime() + 3 * 3_600_000).toISOString().slice(0, 10) : "";
@@ -438,16 +448,18 @@ export function ThreadScreen({
             ) : null}
           </View>
         </View>
-        <View className="flex-row flex-wrap items-center gap-2">
-          <LinkButton
-            href={`/profile/${thread.otherId}`}
-            label={t.viewProfile}
-            className="min-h-[40px] items-center justify-center rounded-full border border-line-2 bg-surface px-4"
-          >
-            <Text className="font-figtree-semibold text-[14px] text-navy">{t.viewProfile}</Text>
-          </LinkButton>
-          <ReportLink target={{ type: "thread", id: thread.id }} memberId={thread.otherId} />
-        </View>
+        {thread.kingdomConnect ? null : (
+          <View className="flex-row flex-wrap items-center gap-2">
+            <LinkButton
+              href={`/profile/${thread.otherId}`}
+              label={t.viewProfile}
+              className="min-h-[40px] items-center justify-center rounded-full border border-line-2 bg-surface px-4"
+            >
+              <Text className="font-figtree-semibold text-[14px] text-navy">{t.viewProfile}</Text>
+            </LinkButton>
+            <ReportLink target={{ type: "thread", id: thread.id }} memberId={thread.otherId} />
+          </View>
+        )}
       </View>
       {thread.reported ? <Message tone="info" text={t.threadReported} /> : null}
       <View className={`gap-1.5 ${embedded ? "flex-1 bg-bg px-6 py-5" : ""}`}>
@@ -542,7 +554,10 @@ export function ThreadScreen({
         className={`flex-row items-center justify-center gap-1.5 ${embedded ? "bg-bg pb-2" : ""}`}
       >
         <Lock size={12} color={palette.ink2} aria-hidden />
-        <Text className="font-figtree text-[12px] text-ink-2">{t.threadPrivacy(first)}</Text>
+        <Text className="font-figtree text-[12px] text-ink-2">
+          {" "}
+          {thread.kingdomConnect ? t.kcThreadPrivacy : t.threadPrivacy(first)}
+        </Text>
       </View>
       {thread.canSend ? (
         <View className={`gap-2 ${embedded ? "border-t border-line px-5 py-3.5" : ""}`}>

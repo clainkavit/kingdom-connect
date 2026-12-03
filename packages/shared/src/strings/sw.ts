@@ -476,6 +476,21 @@ export const sw: Strings = {
     "Hapa yanaonyeshwa majibu kwa matangazo yaliyowekwa kama Kingdom Connect pekee.",
   aprHiredConfirm: (name: string) =>
     `Umweke ${name} kama aliyeajiriwa? Ataambiwa Kingdom Connect imemchagua. Matangazo ya admin hayana tathmini.`,
+  aprMessage: "Mtumie mwanachama ujumbe",
+  adminNavMessages: "Ujumbe",
+  smIntro:
+    "Mazungumzo na wanachama waliojibu tangazo la admin. Msimamizi yeyote anajibu. Wanachama wanaona Kingdom Connect, si jina lako.",
+  smEmptyTitle: "Bado hakuna jumbe",
+  smEmptyHint: "Fungua jibu la tangazo la admin, kisha uchague Mtumie mwanachama ujumbe.",
+  smBack: "Rudi kwenye Ujumbe",
+  smComposeHint: "Mwanachama ataona hii kutoka Kingdom Connect, si jina lako.",
+  smSentBy: (name: string) => `Kingdom Connect · imetumwa na ${name}`,
+  smClosed: "Jibu si Mpya wala Imechaguliwa tena, kwa hiyo mazungumzo haya ni ya kusoma tu.",
+  smContactDetails: "Ondoa namba ya simu au barua pepe. Mawasiliano hayatumwi kamwe kwa wanachama.",
+  smResponseStatus: (status: string) => `Jibu: ${status}`,
+  kingdomConnectName: "Kingdom Connect",
+  kcThreadPrivacy:
+    "Wafanyakazi wa Kingdom Connect wanasoma na kujibu hii. Usitume pesa wala namba za vitambulisho hapa.",
   adminNavPublicListings: "Matangazo ya umma",
   adminNavReports: "Ripoti",
   adminNavReverification: "Uthibitishaji upya",

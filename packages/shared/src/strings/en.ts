@@ -465,6 +465,22 @@ export const en = {
   aprNotAdminPostHint: "Only the responses to posts made as Kingdom Connect are shown here.",
   aprHiredConfirm: (name: string) =>
     `Mark ${name} as hired? They are told Kingdom Connect chose them. Admin posts do not lead to ratings.`,
+  aprMessage: "Message the member",
+  adminNavMessages: "Messages",
+  smIntro:
+    "Conversations with members who responded to an admin post. Any Administrator replies. Members see Kingdom Connect, not your name.",
+  smEmptyTitle: "No messages yet",
+  smEmptyHint: "Open a response to an admin post and choose Message the member.",
+  smBack: "Back to Messages",
+  smComposeHint: "The member sees this from Kingdom Connect, not your name.",
+  smSentBy: (name: string) => `Kingdom Connect · sent by ${name}`,
+  smClosed: "The response is no longer New or Shortlisted, so this conversation is read-only.",
+  smContactDetails:
+    "Remove phone numbers and email addresses. Contact details are never sent to members.",
+  smResponseStatus: (status: string) => `Response: ${status}`,
+  kingdomConnectName: "Kingdom Connect",
+  kcThreadPrivacy:
+    "Kingdom Connect staff read and answer this. Never send money or ID numbers here.",
   adminNavPublicListings: "Public listings",
   adminNavReports: "Reports",
   adminNavReverification: "Re-verification",

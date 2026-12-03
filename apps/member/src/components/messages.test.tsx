@@ -77,6 +77,32 @@ describe("InboxScreen (S14)", () => {
     expect(screen.getByText("See you Sunday")).toBeTruthy();
   });
 
+  it("lists a thread with the staff side as Kingdom Connect, found by that name (O30)", async () => {
+    const api = fakeApi({
+      threads: vi.fn().mockResolvedValue([
+        {
+          threadId: "t2",
+          otherId: "",
+          fullName: "",
+          photoUrl: null,
+          otherDeleted: false,
+          lastBody: "Can you start on Monday?",
+          lastDeleted: false,
+          lastAt: "",
+          unread: true,
+          kingdomConnect: true,
+        },
+      ]),
+    });
+    await act(async () => {
+      render(<InboxScreen api={api} />);
+    });
+    fireEvent.change(screen.getByLabelText("Search messages"), { target: { value: "kingdom" } });
+    expect(screen.getByRole("link", { name: "Kingdom Connect, Unread" }).getAttribute("href")).toBe(
+      "/messages/t2",
+    );
+  });
+
   it("names a member who deleted their data", async () => {
     const api = fakeApi({
       threads: vi.fn().mockResolvedValue([
@@ -174,6 +200,25 @@ describe("ThreadScreen (S15)", () => {
     await showThread(fakeApi({ load: vi.fn().mockResolvedValue(thread({ canSend: false })) }));
     expect(screen.getByText("You can't send messages in this conversation.")).toBeTruthy();
     expect(screen.queryByLabelText("Write a message")).toBeNull();
+  });
+
+  it("shows a thread about an admin post as Kingdom Connect, with no profile, report or block (O30)", async () => {
+    await showThread(
+      fakeApi({
+        load: vi
+          .fn()
+          .mockResolvedValue(thread({ otherId: "", otherName: "", kingdomConnect: true })),
+      }),
+    );
+    expect(screen.getByRole("heading", { name: "Kingdom Connect" })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "View profile" })).toBeNull();
+    expect(screen.queryByText("Report")).toBeNull();
+    expect(
+      screen.getByText(
+        "Kingdom Connect staff read and answer this. Never send money or ID numbers here.",
+      ),
+    ).toBeTruthy();
+    expect(screen.getByLabelText("Write a message")).toBeTruthy();
   });
 });
 

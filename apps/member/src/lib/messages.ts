@@ -29,6 +29,8 @@ export type ThreadSummary = {
   unread: boolean;
   /** The idea a thread opened by an NDA is about (I04). */
   ideaTitle?: string | null;
+  /** A thread about an admin post, answered by the staff side as Kingdom Connect (O30). */
+  kingdomConnect?: boolean;
 };
 
 export type Attachment = { id: string; fileName: string; mime: string; url: string | null };
@@ -50,6 +52,7 @@ export type Thread = {
   reported: boolean;
   canSend: boolean;
   ideaTitle?: string | null;
+  kingdomConnect?: boolean;
   messages: Message[];
 };
 
@@ -100,7 +103,7 @@ export function messagesApi(pick: () => Promise<PickedFile | null>): MessagesApi
       if (error) throw error;
       const rows = (data ?? []) as {
         thread_id: string;
-        other_id: string;
+        other_id: string | null;
         full_name: string | null;
         photo_path: string | null;
         last_body: string | null;
@@ -111,19 +114,20 @@ export function messagesApi(pick: () => Promise<PickedFile | null>): MessagesApi
       }[];
       const [urls, deleted] = await Promise.all([
         photoLinks(rows.map((r) => r.photo_path)),
-        deletedAmong(rows.filter((r) => !r.full_name).map((r) => r.other_id)),
+        deletedAmong(rows.flatMap((r) => (!r.full_name && r.other_id ? [r.other_id] : []))),
       ]);
       return rows.map((r) => ({
         threadId: r.thread_id,
-        otherId: r.other_id,
+        otherId: r.other_id ?? "",
         fullName: r.full_name ?? "",
         photoUrl: (r.photo_path && urls.get(r.photo_path)) || null,
-        otherDeleted: deleted.has(r.other_id),
+        otherDeleted: r.other_id !== null && deleted.has(r.other_id),
         lastBody: r.last_body ?? "",
         lastDeleted: r.last_deleted,
         lastAt: r.last_message_at,
         unread: r.unread,
         ideaTitle: r.idea_title,
+        kingdomConnect: r.other_id === null,
       }));
     },
 
@@ -154,12 +158,17 @@ export function messagesApi(pick: () => Promise<PickedFile | null>): MessagesApi
       const me = await userId();
       const thread = await supabase
         .from("message_threads")
-        .select("id, member_a, member_b, status")
+        .select("id, member_a, member_b, status, staff_side")
         .eq("id", threadId)
         .maybeSingle();
       if (thread.error) throw thread.error;
       if (!thread.data) return null;
-      const otherId = thread.data.member_a === me ? thread.data.member_b : thread.data.member_a;
+      const kingdomConnect = thread.data.staff_side === true;
+      const otherId: string = kingdomConnect
+        ? ""
+        : thread.data.member_a === me
+          ? thread.data.member_b
+          : thread.data.member_a;
       const [messages, other, details, deleted] = await Promise.all([
         supabase
           .from("messages")
@@ -168,9 +177,11 @@ export function messagesApi(pick: () => Promise<PickedFile | null>): MessagesApi
           )
           .eq("thread_id", threadId)
           .order("created_at"),
-        supabase.from("profiles").select("full_name").eq("member_id", otherId).maybeSingle(),
+        kingdomConnect
+          ? Promise.resolve({ data: null })
+          : supabase.from("profiles").select("full_name").eq("member_id", otherId).maybeSingle(),
         supabase.rpc("thread_details", { thread: threadId }).maybeSingle(),
-        deletedAmong([otherId]),
+        deletedAmong(kingdomConnect ? [] : [otherId]),
       ]);
       if (messages.error) throw messages.error;
       const rows = (messages.data ?? []) as MessageRow[];
@@ -183,6 +194,7 @@ export function messagesApi(pick: () => Promise<PickedFile | null>): MessagesApi
         reported: thread.data.status === "reported",
         canSend: Boolean((details.data as { can_send?: boolean } | null)?.can_send),
         ideaTitle: (details.data as { idea_title?: string | null } | null)?.idea_title ?? null,
+        kingdomConnect,
         messages: rows.map((r) => ({
           id: r.id,
           mine: r.sender_id === me,

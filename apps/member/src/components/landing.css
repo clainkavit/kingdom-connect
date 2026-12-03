@@ -314,3 +314,348 @@
     margin-bottom: 0.25rem;
   }
 }
+
+/* The public landing page has its own layout. Entry forms use the shared shell above. */
+.kc-public {
+  --kc-public-accent: var(--kc-blue);
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  color: var(--kc-ink);
+  background: var(--kc-surface-2);
+  font-family: Figtree_400Regular, system-ui, sans-serif;
+}
+
+.kc-public-container {
+  width: min(100% - clamp(2rem, 7vw, 7rem), 90rem);
+  margin-inline: auto;
+}
+
+.kc-public-header-inner,
+.kc-public-brand,
+.kc-public-tools,
+.kc-public-languages,
+.kc-public-footer,
+.kc-public-footer nav {
+  display: flex;
+  align-items: center;
+}
+
+.kc-public-header-inner,
+.kc-public-footer {
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.kc-public-header-inner {
+  min-height: clamp(4.75rem, 6.6vw, 6.15rem);
+  padding-block: 0.625rem;
+}
+
+.kc-public-brand {
+  gap: 0.65rem;
+  color: var(--kc-public-accent);
+  font:
+    clamp(0.95rem, 1.95vw, 1.875rem)/1.1 Figtree_800ExtraBold,
+    system-ui,
+    sans-serif;
+}
+
+.kc-public-logo {
+  flex: none;
+  width: clamp(2.75rem, 5.35vw, 5rem);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 23%;
+}
+
+.kc-public-tools {
+  gap: clamp(0.5rem, 2vw, 1.25rem);
+}
+
+.kc-public-languages {
+  padding-inline-end: clamp(0.4rem, 1.6vw, 1.1rem);
+  border-inline-end: 1px solid var(--kc-line-2);
+}
+
+.kc-public-languages button,
+.kc-public-login,
+.kc-public-signup {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border-radius: 100px;
+  font-family: Figtree_700Bold, system-ui, sans-serif;
+}
+
+.kc-public-languages button {
+  min-width: 44px;
+  padding-inline: 0.85rem;
+  font-size: 0.8125rem;
+  color: var(--kc-public-accent);
+}
+
+.kc-public-languages button[aria-pressed="true"],
+.kc-public-signup {
+  background: var(--kc-public-accent);
+  color: var(--kc-blue-ink);
+}
+
+.kc-public-login {
+  padding-inline: 1.35rem;
+  border: 1px solid currentColor;
+  color: var(--kc-public-accent);
+}
+
+.kc-public-hero {
+  background: var(--kc-bg);
+}
+
+.kc-public-hero-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 0.67fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(1.75rem, 5vw, 5rem);
+  min-height: clamp(25rem, 37.9vw, 35.25rem);
+  padding-block: clamp(1.9rem, 2.9vw, 2.75rem);
+}
+
+.kc-public-intro {
+  padding-top: clamp(0.5rem, 1.65vw, 1.65rem);
+}
+
+.kc-public h1,
+.kc-public h2,
+.kc-public-opportunity strong {
+  color: var(--kc-public-accent);
+  font-family: Figtree_800ExtraBold, system-ui, sans-serif;
+}
+
+.kc-public h1 {
+  max-width: 11ch;
+  font-size: clamp(3rem, 7.1vw, 7rem);
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+}
+
+.kc-public-intro p {
+  max-width: 27rem;
+  margin-block: 1.15rem 1.65rem;
+  font-size: clamp(1.125rem, 2.15vw, 2rem);
+  line-height: 1.25;
+}
+
+.kc-public-signup {
+  gap: 0.85rem;
+  min-height: clamp(54px, 4.3vw, 64px);
+  padding-inline: clamp(1.35rem, 2.2vw, 2rem);
+  font-size: clamp(1rem, 1.65vw, 1.5rem);
+}
+
+.kc-public-examples {
+  min-width: 0;
+  padding: clamp(1rem, 2.25vw, 2.15rem);
+  border: 1px solid var(--kc-line-2);
+  border-radius: 1.25rem;
+  background: var(--kc-surface-2);
+}
+
+.kc-public-examples h2 {
+  margin-bottom: 0.55rem;
+  font-size: clamp(1.3rem, 2.4vw, 2rem);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+
+.kc-public-examples li {
+  display: grid;
+  grid-template-columns: minmax(0, 0.69fr) minmax(0, 2.2fr);
+  align-items: center;
+  gap: clamp(0.6rem, 2vw, 1.5rem);
+  padding-block: clamp(0.75rem, 2.05vw, 1.95rem);
+}
+
+.kc-public-examples li + li {
+  border-top: 1px solid var(--kc-line-2);
+}
+
+.kc-public-examples li:last-child {
+  padding-bottom: clamp(0.25rem, 1.5vw, 1.4rem);
+}
+
+.kc-public-opportunity-type,
+.kc-public-opportunity span {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.kc-public-opportunity-type {
+  min-width: 0;
+  min-height: clamp(1.9rem, 2.9vw, 2.8rem);
+  padding: 0.35rem 0.65rem;
+  color: var(--kc-public-accent);
+  border-radius: 1rem;
+  background: var(--kc-blue-soft);
+  font:
+    clamp(0.875rem, 1.15vw, 1.125rem)/1.2 Figtree_700Bold,
+    system-ui,
+    sans-serif;
+}
+
+.kc-public-opportunity {
+  display: grid;
+  gap: 0.22rem;
+  min-width: 0;
+  padding-inline-start: clamp(0.6rem, 2vw, 1.5rem);
+  border-inline-start: 1px solid var(--kc-line-2);
+}
+
+.kc-public-opportunity svg,
+.kc-public-opportunity-type svg {
+  flex: none;
+}
+
+.kc-public-opportunity strong {
+  font-size: clamp(1rem, 1.8vw, 1.5rem);
+  line-height: 1.16;
+  overflow-wrap: anywhere;
+}
+
+.kc-public-opportunity span {
+  font-size: clamp(0.875rem, 1.3vw, 1.125rem);
+}
+
+.kc-public-outro {
+  position: relative;
+}
+
+.kc-public-outro-inner {
+  display: flex;
+  align-items: center;
+  min-height: clamp(10rem, 19vw, 19rem);
+  padding-block: 2rem;
+}
+
+.kc-public-outro h2 {
+  max-width: 56%;
+  font-size: clamp(2rem, 4.6vw, 4.5rem);
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.kc-public-textile {
+  position: absolute;
+  inset: 0 0 0 58%;
+  clip-path: polygon(17.5% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.kc-public-footer {
+  border-top: 1px solid var(--kc-line-2);
+  margin-top: 1.35rem;
+  padding-bottom: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.kc-public-footer nav {
+  gap: 1rem;
+}
+
+.kc-public-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.kc-public :is(a, button):focus-visible {
+  outline: 2px solid var(--kc-public-accent);
+  outline-offset: 4px;
+}
+
+.kc-public :is(a, button):active {
+  opacity: 0.75;
+}
+
+@media (hover: hover) {
+  .kc-public :is(.kc-public-signup, .kc-public-login):hover {
+    opacity: 0.82;
+  }
+
+  .kc-public-footer a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
+@media (max-width: 51.99rem) {
+  .kc-public-hero-inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kc-public-intro {
+    padding-top: 0;
+  }
+
+  .kc-public h1 {
+    font-size: clamp(3rem, 12vw, 5.5rem);
+  }
+
+  .kc-public-intro p {
+    margin-block: 0.8rem 1.25rem;
+  }
+
+  .kc-public-signup {
+    width: 100%;
+  }
+
+  .kc-public-outro-inner {
+    min-height: auto;
+  }
+
+  .kc-public-outro h2 {
+    max-width: 16ch;
+  }
+
+  .kc-public-textile {
+    position: static;
+    height: clamp(8rem, 31vw, 12rem);
+    clip-path: none;
+  }
+}
+
+@media (max-width: 26rem) {
+  .kc-public-brand {
+    max-width: 8rem;
+    font-size: 0.875rem;
+  }
+
+  .kc-public-header-inner {
+    column-gap: 0.35rem;
+  }
+
+  .kc-public-tools,
+  .kc-public-languages {
+    gap: 0;
+  }
+
+  .kc-public-languages button {
+    padding-inline: 0.45rem;
+  }
+
+  .kc-public-login {
+    margin-inline-start: 0.45rem;
+    padding-inline: 0.65rem;
+    font-size: 0.875rem;
+  }
+
+  .kc-public-opportunity-type {
+    padding-inline: 0.4rem;
+    font-size: 0.78rem;
+  }
+
+  .kc-public-examples li {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
+  }
+}

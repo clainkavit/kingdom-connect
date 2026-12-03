@@ -39,7 +39,11 @@ export function PeopleYouMayKnow({ api }: { api: PeopleYouMayKnowApi }) {
   const [attempt, setAttempt] = useState(0);
   const loaded = useLoad(() => api.list(SHOWN), attempt);
   return (
-    <Section title={t.pymkTitle} action={{ label: t.homeSeeAll, href: "/people" }}>
+    <Section
+      title={t.pymkTitle}
+      homeEmpty={loaded.state === "ready" && loaded.value.length === 0}
+      action={{ label: t.homeSeeAll, href: "/people" }}
+    >
       {loaded.state === "failed" ? (
         <ErrorState message={t.widgetLoadFailed} onRetry={() => setAttempt((a) => a + 1)} />
       ) : loaded.state === "loading" ? (

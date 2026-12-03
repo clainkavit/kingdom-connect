@@ -60,6 +60,19 @@ describe("MemberShell on a wide screen", () => {
 });
 
 describe("MemberShell top bar search (R22)", () => {
+  it("opens compact search at a narrow desktop width and restores focus on Escape", () => {
+    width(900);
+    inLanguage("en", <MemberShell>content</MemberShell>);
+    const button = screen.getByRole("button", { name: "Search Test Platform" });
+    expect(screen.queryByRole("textbox", { name: "Search Test Platform" })).toBeNull();
+    fireEvent.click(button);
+    const field = screen.getByRole("textbox", { name: "Search Test Platform" });
+    expect(button.getAttribute("aria-expanded")).toBe("true");
+    fireEvent.keyDown(field, { key: "Escape" });
+    expect(screen.queryByRole("textbox", { name: "Search Test Platform" })).toBeNull();
+    expect(document.activeElement).toBe(button);
+  });
+
   it("opens the Search page with the typed words", () => {
     width(1280);
     router.pushed.length = 0;

@@ -31,7 +31,11 @@ test("a Member's language is saved to their account and comes back on a new devi
   };
 
   const first = await signIn();
-  await expect(first.page.getByRole("heading", { name: /^(Home|Welcome, .+)$/ })).toBeVisible();
+  await expect(
+    first.page.getByRole("heading", {
+      name: /^(?:Home|Good (?:morning|afternoon|evening)(?:, .+)?)$/,
+    }),
+  ).toBeVisible();
   await first.page.getByRole("button", { name: "Change language" }).click();
   await first.page.getByRole("menuitem", { name: "Kiswahili" }).click();
   await expect(first.page.getByRole("heading", { name: /^(Nyumbani|Karibu, .+)$/ })).toBeVisible();

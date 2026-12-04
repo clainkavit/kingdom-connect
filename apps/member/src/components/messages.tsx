@@ -620,7 +620,6 @@ export function ThreadScreen({
       >
         <Lock size={12} color={palette.ink2} aria-hidden />
         <Text className="font-figtree text-[12px] text-ink-2">
-          {" "}
           {thread.kingdomConnect ? t.kcThreadPrivacy : t.threadPrivacy(first)}
         </Text>
       </View>

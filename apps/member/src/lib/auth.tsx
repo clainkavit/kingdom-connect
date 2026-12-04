@@ -24,12 +24,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
+      signedInAs(data.session?.user.id ?? null);
       setAccessToken(data.session?.access_token ?? null);
       setReady(true);
     });
-    const { data } = supabase.auth.onAuthStateChange((_event, session) =>
-      setAccessToken(session?.access_token ?? null),
-    );
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      signedInAs(session?.user.id ?? null);
+      setAccessToken(session?.access_token ?? null);
+    });
     return () => data.subscription.unsubscribe();
   }, []);
 

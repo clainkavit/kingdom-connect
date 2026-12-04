@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 import { Platform } from "react-native";
 import { FullPageLoading } from "../components/full-page-loading";
 import { signedInAs } from "./cache";
+import { signedOutForInactivity } from "./idle";
 import { supabase } from "./supabase";
 
 type Auth = {
@@ -77,6 +78,16 @@ export function Guard({
   const actual = routeFor(accessToken, "member");
   const allowed: readonly Route[] = typeof route === "string" ? [route] : route;
   if (!allowed.includes(actual))
-    return <Redirect href={actual === "login" ? "/welcome" : routePaths[actual]} />;
+    return (
+      <Redirect
+        href={
+          actual === "login"
+            ? signedOutForInactivity()
+              ? "/login"
+              : "/welcome"
+            : routePaths[actual]
+        }
+      />
+    );
   return <>{children}</>;
 }

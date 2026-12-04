@@ -16,8 +16,7 @@ import { LinkButton } from "./link-button";
 import { ScreenTitle } from "./screens";
 import { EmptyState, ErrorState, LoadingRows, LockedState } from "./states";
 import { useAct } from "./look";
-
-type Loaded<T> = { state: "loading" } | { state: "failed" } | { state: "ready"; value: T };
+import type { Loaded } from "../lib/cache";
 
 export function useLoad<T>(load: () => Promise<T>, attempt: number): Loaded<T> {
   const [loaded, setLoaded] = useState<Loaded<T>>({ state: "loading" });

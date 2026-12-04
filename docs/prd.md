@@ -115,7 +115,7 @@ Members and administrators get different menus; a member never sees admin items,
 
 **Investor additions (inside Ideas only):** investor filters, Saved ideas, anonymous "Express interest" option. No separate menu item.
 
-**Admin sidebar:** Dashboard · Verification queue (members, businesses, investors) · Moderation queue (opportunities, ideas, training, events, tenders) · Public listings (tenders and jobs imported from public sources, and their sources; added 28 Nov, [#376](https://github.com/clainkavit/kingdom-connect/issues/376); trainings and events join it once built, decided 29 Nov, [#384](https://github.com/clainkavit/kingdom-connect/issues/384)) · Ideas (decided 10 Nov, [#186](https://github.com/clainkavit/kingdom-connect/issues/186)) · Reports · Re-verification · Members and investors · News and featured · Milestone plans · Post as admin · Audit log. Platform settings are on the Super Administrator's pages.
+**Admin sidebar:** Dashboard · Verification queue (members, businesses, investors) · Moderation queue (opportunities, ideas, training, events, tenders) · Opportunities (every post but drafts: member posts, admin posts and public listings; added 2 Dec, [#405](https://github.com/clainkavit/kingdom-connect/issues/405)) · Public listings (tenders and jobs imported from public sources, and their sources; added 28 Nov, [#376](https://github.com/clainkavit/kingdom-connect/issues/376); trainings and events join it once built, decided 29 Nov, [#384](https://github.com/clainkavit/kingdom-connect/issues/384)) · Ideas (decided 10 Nov, [#186](https://github.com/clainkavit/kingdom-connect/issues/186)) · Reports · Re-verification · Members and investors · News and featured · Milestone plans · Post as admin · Audit log. Platform settings are on the Super Administrator's pages.
 
 **On phones** the menu becomes a bottom tab bar: Home, People, Opportunities, Messages, More for members, shown as icons with their names read out by screen readers; Home, Verify, Moderate, Reports, More for admins. More lists the remaining menu items.
 
@@ -196,6 +196,7 @@ Anyone can get in quickly and look around; nothing that reaches another member h
 14. NIDA's verification service may be connected after the pilot, for NIDA holders, once the company exists and the production hosting is decided (NIDA asks where the server is; ticket [#30](https://github.com/clainkavit/kingdom-connect/issues/30)). Passports, driving licences and voter's IDs stay manual, and Persona is deferred until the company exists.
 15. **Sign-up is open from day one (decided 22 Oct, ticket [#30](https://github.com/clainkavit/kingdom-connect/issues/30)),** so review volume is managed in four ways:
     - The sign-up form checks what it can before an admin sees the application: a NIDA number must be 20 digits, the phone must start with +255, the address must come from the region and district lists, a duplicate ID is flagged automatically, and the face photo and ID photo are required.
+    - The photos are checked on the member's device before sending (decided 2 Dec, [#407](https://github.com/clainkavit/kingdom-connect/issues/407); the collaborator agreed). A face photo with no face, more than one face, or that is too dark or blurry, and an ID photo that is too dark, blurry or has no readable text, must be retaken. The check blocks sending; it never rejects an application, and no photo or result leaves the device for it. In the browser the text reader loads only at the ID and photos step. If a check cannot run on a device, the member can still send, and the admin sees "Photo checks did not run"; whether the checks ran is the only thing stored.
     - Applications are reviewed oldest first. The admin dashboard shows queue size and the age of the oldest application, with an alert when an application has waited 2 working days. Applicants see "Your application is being reviewed. You will get a notification when the review is done.", with no expected time (decided 10 Nov, [#180](https://github.com/clainkavit/kingdom-connect/issues/180)).
     - A daily cap on new applications is a Super Administrator setting, off by default. When it is on, people over the cap see "We're reviewing a high number of applications, please try again tomorrow".
     - The pilot starts with at least 3 staff accounts, including trusted volunteers, not one admin.
@@ -279,6 +280,7 @@ Two members can message only after one accepts the other's connection request. (
 5. Either side can remove a connection or block a member; blocking stops messages and hides each from the other's searches.
 6. Every message thread has a "Report" action that sends the thread to admins (section 13).
 7. Idea-related conversations (section 11) open as message threads too, labelled with the idea title.
+8. **Staff threads about admin posts (decided 2 Dec, [#404](https://github.com/clainkavit/kingdom-connect/issues/404); the collaborator agreed).** Staff never connect with members, but staff can message a member who responded to an admin post, inside a thread about that post. It is the only way staff message a member. The member sees the other side as Kingdom Connect, never a staff name. Any Administrator or Super Administrator reads and replies, and staff see which staff account sent each message. The thread is open while the response is New or Shortlisted and read-only after, and staff messages are screened for contact details like member messages. Contact details are never shown to the member.
 
 ## 10. Opportunity marketplace
 
@@ -287,7 +289,7 @@ Level 3 businesses and Administrators post opportunities, including tenders. Eve
 **Stories**
 - **OPP-1** As an Opportunity Poster, I want to post a job, partnership, collaboration, investment opportunity or tender so that I can reach verified members.
 - **OPP-2** As a member, I want to browse, filter and apply through the platform so that my details stay private until I choose to apply.
-- **OPP-3** As a poster, I want to see and respond to applications and expressions of interest in one place.
+- **OPP-3** As a poster, I want to see and respond to applications and expressions of interest in one place. For an admin post every Administrator sees its responses in the admin console and can message the member who responded (decided 2 Dec, [#404](https://github.com/clainkavit/kingdom-connect/issues/404); the collaborator agreed).
 - **OPP-4** As a member, I want to "Scan for Opportunities" so that I see ones that match my skills and location.
 - **OPP-5** As an admin, I want to feature selected opportunities on the dashboard.
 - **OPP-6** As an admin, I want to post opportunities and tenders on behalf of the community so that members see them without waiting for a business to post (changed 15 Oct).
@@ -543,7 +545,8 @@ A reported opportunity disappears from members' view the moment it is reported; 
 5. Two upheld reports against a business within 12 months suspend its posting rights; three suspend the account pending review.
 6. Re-verification: 30 and 7 days before a business licence expires, the member is reminded. On expiry, Level 2 and 3 rights pause until new documents are approved.
 7. Audit log records who, what, when, and before/after values for approvals, rejections, moderation, role changes, investor flag changes, admin-posted opportunities, and every view of idea details. Logs are read-only and kept at least 5 years, including after a member deletes their data, as a legal record.
-8. Admins cannot see message contents unless a thread has been reported.
+8. Admins cannot see message contents unless a thread has been reported. Threads about an admin post (section 9) are the exception: staff are one side of them.
+9. **Admin overview (decided 2 Dec, [#405](https://github.com/clainkavit/kingdom-connect/issues/405) and [#406](https://github.com/clainkavit/kingdom-connect/issues/406); the collaborator agreed).** Administrators see every opportunity on one Opportunities page, split into Member posts, Admin posts and Public listings, with search by title. They search and open any member on the Members page: name, username, status, level, region and district, joined date, verification history, reports and suspensions. Phone and email stay hidden until Show contact, and each reveal is written to the audit log.
 
 **Legal texts** (decided 20 Oct, ticket [#11](https://github.com/clainkavit/kingdom-connect/issues/11)). The platform needs five legal texts, each with a version number:
 
@@ -1099,6 +1102,13 @@ Year 1 targets come from the Project Plan v1.1; the product measures below show 
 - The listing fields, the Level and Field of study filters and matching on study year, as written in section 10.
 - Building may start before the collaborator agrees; no build pull request is merged before this decision is.
 
+**Decided on 2 December 2026 (admin oversight and verification photos, Champion, [#404](https://github.com/clainkavit/kingdom-connect/issues/404) to [#407](https://github.com/clainkavit/kingdom-connect/issues/407); the collaborator agreed)**
+- Every Administrator sees the responses to every admin post and marks them New, Shortlisted, Declined or Hired. Staff can message the member who responded, the one exception to staff not messaging members (#404).
+- An Opportunities page lists every opportunity, split into Member posts, Admin posts and Public listings, searched by title (#405).
+- A Members page searches and opens any member. Phone and email stay hidden until Show contact, which is audit logged (#406).
+- The face and ID photos are checked on the device before sending: no face, more than one face, too dark, blurry, or an ID with no readable text must be retaken. Nothing is rejected automatically and nothing leaves the device (#407). Reading the ID with AI and matching the face to the ID were not chosen.
+- Threads about admin posts show Kingdom Connect to the member, are answered by any staff account, close as member threads do, and are screened for contact details. The Opportunities and Members pages follow the details in #405 and #406. In the browser the ID text check loads only at the photo step; a member whose device cannot run the checks can still send, marked "Photo checks did not run" for the admin.
+
 **Open.** Every open question is a ticket on the [wayfinder map](https://github.com/clainkavit/kingdom-connect/issues/1) and is linked where it applies above.
 
 **Outside this spec**
@@ -1154,6 +1164,7 @@ Year 1 targets come from the Project Plan v1.1; the product measures below show 
 | 28 Nov 2026 | Public listings: the staff review queue and sources (#376), and what members see, with "Apply on the official site" for every verified member (#375) | 5, 10, 18 |
 | 29 Nov 2026 | Public trainings and events in Growth, imported for staff review, registered on the official site (#384); every official-site button opens the exact notice | 5, 10, 12, 16, 18 |
 | 2 Dec 2026 | Scholarships and fellowships (OPP-10): a new public listing type, filtered by AI for Tanzanian eligibility, read daily from the Commonwealth, the Ministry of Education and DAAD (#389) | 10, 16, 18 |
+| 2 Dec 2026 | Admin oversight: responses and staff messages on admin posts, an Opportunities page and a Members page with contact shown on reveal; verification photos checked on the device before sending (#404 to #407) | 6, 9, 10, 13, 18 |
 | 4 Nov 2026 | Member dashboard: Release 1 widgets, My activity as requests sent, quick actions by level | 7, 18 |
 | 4 Nov 2026 | Admin dashboard: Release 1 counts only, live counts reloaded every 15 minutes | 7, 18 |
 | 4 Nov 2026 | Legal acceptance enforced on the server: no member data until the current terms and privacy notice are accepted | 13, 18 |

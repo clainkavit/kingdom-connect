@@ -16,6 +16,7 @@ import Camera from "lucide-react-native/icons/camera";
 import { Pressable, Text, View } from "react-native";
 import { useLanguage } from "../lib/language";
 import type { Option } from "../lib/registration";
+import type { CheckFailure, PhotoState } from "./registration-wizard";
 import {
   Button,
   Checkbox,
@@ -233,6 +234,14 @@ export function DetailsStep({
   );
 }
 
+const checkMessages = {
+  check_dark: "photoCheckDark",
+  check_blurry: "photoCheckBlurry",
+  check_no_face: "photoCheckNoFace",
+  check_many_faces: "photoCheckManyFaces",
+  check_no_text: "photoCheckNoText",
+} as const satisfies Record<CheckFailure, keyof Strings>;
+
 function PhotoPicker({
   label,
   hint,
@@ -240,6 +249,7 @@ function PhotoPicker({
   busy,
   onPick,
   problem,
+  state,
 }: {
   label: string;
   hint: string;
@@ -247,15 +257,17 @@ function PhotoPicker({
   busy: boolean;
   onPick: () => void;
   problem?: string | null;
+  state?: PhotoState;
 }) {
   const { t } = useLanguage();
   const palette = usePalette();
+  const failed = state && "failed" in state ? state.failed : null;
   return (
     <View className="min-w-[220px] flex-1 gap-1.5">
       <Text className="font-figtree-semibold text-sm text-ink">{label}</Text>
       <Pressable
         role="button"
-        aria-label={added ? t.replacePhoto : t.choosePhoto}
+        aria-label={failed ? t.photoRetake : added ? t.replacePhoto : t.choosePhoto}
         aria-disabled={busy}
         disabled={busy}
         onPress={onPick}
@@ -263,7 +275,7 @@ function PhotoPicker({
       >
         <Camera size={22} color={added ? palette.good : palette.ink} aria-hidden />
         <Text className="font-figtree-bold text-[14px] text-ink">
-          {added ? t.replacePhoto : t.photoTakeOrUpload}
+          {failed ? t.photoRetake : added ? t.replacePhoto : t.photoTakeOrUpload}
         </Text>
         {added ? (
           <Text className="font-figtree-semibold text-[13px] text-good-text">{t.photoAdded}</Text>
@@ -271,6 +283,16 @@ function PhotoPicker({
           <Text className="font-figtree text-[12px] text-ink-2">{hint}</Text>
         )}
       </Pressable>
+      {state && "checking" in state ? (
+        <Text role="status" className="font-figtree text-[13px] text-ink-2">
+          {t.photoChecking}
+        </Text>
+      ) : null}
+      {failed ? (
+        <Text role="alert" className="font-figtree text-[13px] text-bad-text">
+          {t[checkMessages[failed]]}
+        </Text>
+      ) : null}
       {problem ? <Text className="font-figtree text-[13px] text-bad-text">{problem}</Text> : null}
     </View>
   );
@@ -282,12 +304,14 @@ export function IdentityStep({
   problems,
   onSaveId,
   onPickPhoto,
+  photoStates = {},
   busy,
   idMessage,
   idProblem,
 }: StepProps & {
   onSaveId: (idNumber: string) => void;
   onPickPhoto: (kind: "face" | "id") => void;
+  photoStates?: Partial<Record<"face" | "id", PhotoState>>;
   busy: boolean;
   idMessage: string | null;
   idProblem: FieldProblem | null;
@@ -333,6 +357,7 @@ export function IdentityStep({
           added={Boolean(draft.facePhoto)}
           busy={busy}
           onPick={() => onPickPhoto("face")}
+          state={photoStates.face}
           problem={say(t, problems, "facePhoto")}
         />
         <PhotoPicker
@@ -341,6 +366,7 @@ export function IdentityStep({
           added={Boolean(draft.idPhoto)}
           busy={busy}
           onPick={() => onPickPhoto("id")}
+          state={photoStates.id}
           problem={say(t, problems, "idPhoto")}
         />
       </View>

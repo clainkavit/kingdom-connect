@@ -112,6 +112,8 @@ export type RegistrationDraft = {
   identitySaved?: boolean;
   facePhoto?: boolean;
   idPhoto?: boolean;
+  /** Whether the photo checks (R33) ran on each uploaded photo. The server stores only whether both passed. */
+  photoChecks?: { face?: "passed" | "skipped"; id?: "passed" | "skipped" };
   acceptTerms?: boolean;
   acceptPrivacy?: boolean;
   /** Set when the account has no phone yet (made with Google), so About you asks for one. */

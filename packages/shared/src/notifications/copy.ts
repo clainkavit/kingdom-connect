@@ -469,6 +469,21 @@ export const notificationCopy = {
         "Tathmini ya kazi yako ya {title} sasa iko kwenye wasifu wako. Unaweza kujibu mara moja.",
     },
   },
+  O15: {
+    category: "opportunities",
+    inApp: true,
+    email: "yes",
+    push: true,
+    opens: "/opportunities",
+    en: {
+      title: "You were chosen for {title}",
+      message: "Kingdom Connect picked your response from everyone who applied.",
+    },
+    sw: {
+      title: "Umechaguliwa kwa {title}",
+      message: "Kingdom Connect imechagua jibu lako kati ya wote walioomba.",
+    },
+  },
   I1: {
     category: "ideas",
     inApp: true,

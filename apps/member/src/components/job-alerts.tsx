@@ -5,6 +5,7 @@ import { sameFilters, type JobAlert, type JobAlertsApi } from "../lib/job-alerts
 import { useLanguage } from "../lib/language";
 import type { OpportunityFilters } from "../lib/opportunity-browse";
 import { useLoad } from "./events";
+import { useCachedLoad } from "../lib/cache";
 import { Message, Switch } from "./form";
 import { useAct } from "./look";
 import { typeLabel } from "./opportunity-form";
@@ -40,7 +41,11 @@ function PostAlertSwitch({ api, filters }: { api: JobAlertsApi; filters: Opportu
   const { t } = useLanguage();
   const act = useAct();
   const [attempt, setAttempt] = useState(0);
-  const alerts = useLoad(() => api.list().catch(() => [] as JobAlert[]), attempt);
+  const alerts = useCachedLoad(
+    ["job-alerts"],
+    () => api.list().catch(() => [] as JobAlert[]),
+    attempt,
+  );
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   if (alerts.state !== "ready") return null;

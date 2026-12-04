@@ -46,6 +46,7 @@ import {
   type PostKind,
   type TenderDetails,
 } from "../lib/opportunity-browse";
+import { useCachedLoad } from "../lib/cache";
 import { useLoad } from "./events";
 import { Button, ChoiceList, Message } from "./form";
 import {
@@ -730,10 +731,28 @@ export function OpportunitiesList({
   const palette = usePalette();
   const saved = useSavedPosts(api);
   const act = useAct();
-  const poster = useLoad(() => canPost?.().catch(() => false) ?? Promise.resolve(false), 0);
-  const sectorsLoad = useLoad(() => api.sectors(language).catch(() => []), 0);
-  const fieldsLoad = useLoad(() => api.fieldsOfStudy(language).catch(() => []), 0);
-  const regionsLoad = useLoad(() => api.regions(language).catch(() => []), 0);
+  const poster = useCachedLoad(["can-post"], () =>
+    canPost ? canPost().catch(() => false) : Promise.resolve(false),
+  );
+  const session = { forSession: true };
+  const sectorsLoad = useCachedLoad(
+    ["sectors", language],
+    () => api.sectors(language).catch(() => []),
+    0,
+    session,
+  );
+  const fieldsLoad = useCachedLoad(
+    ["fields-of-study", language],
+    () => api.fieldsOfStudy(language).catch(() => []),
+    0,
+    session,
+  );
+  const regionsLoad = useCachedLoad(
+    ["regions", language],
+    () => api.regions(language).catch(() => []),
+    0,
+    session,
+  );
   const sorted = (loaded: typeof sectorsLoad) =>
     loaded.state === "ready"
       ? [...loaded.value].sort((a, b) => a.label.localeCompare(b.label))
@@ -748,14 +767,18 @@ export function OpportunitiesList({
   const [typed, setTyped] = useState("");
   const phone = usePhone();
   const [run, setRun] = useState(0);
-  const skillCount = useLoad(() => api.mySkillCount().catch(() => 0), 0);
+  const skillCount = useCachedLoad(["my-skill-count"], () => api.mySkillCount().catch(() => 0));
   const [chosen, setChosen] = useState<"best" | "newest" | null>(null);
   const ready = skillCount.state !== "loading";
   const hasSkills = skillCount.state === "ready" && skillCount.value > 0;
   const best = (chosen ?? (hasSkills ? "best" : "newest")) === "best";
-  const first = useLoad(
-    () => (ready ? api.list(filters, 0, best) : new Promise<OpportunityCard[]>(() => undefined)),
-    run * 4 + (ready ? 2 : 0) + (best ? 1 : 0),
+  const first = useCachedLoad(
+    ["opportunities", filters, best],
+    () => api.list(filters, 0, best),
+    run,
+    {
+      enabled: ready,
+    },
   );
   const [more, setMore] = useState<OpportunityCard[]>([]);
   const [page, setPage] = useState(1);

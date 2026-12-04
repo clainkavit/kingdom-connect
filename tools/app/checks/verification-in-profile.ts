@@ -1,12 +1,12 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import type { Page } from "@playwright/test";
 import { expect } from "../check";
 import { enterCode } from "../../../e2e/helpers";
 import { defineCheck } from "../check";
+import { repoRoot } from "../paths";
 
-const PNG = Buffer.from(
-  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
-  "base64",
-);
+const PHOTO = readFileSync(join(repoRoot, "apps/member/assets/brand/joined-hands.jpg"));
 
 async function choose(page: Page, label: string, option: string) {
   await page.getByRole("button", { name: `${label}: Choose` }).click();
@@ -20,7 +20,7 @@ async function upload(page: Page, which: number) {
     .getByRole("button", { name: /Choose photo|Replace photo/ })
     .nth(which)
     .click();
-  await (await chooser).setFiles({ name: "photo.png", mimeType: "image/png", buffer: PNG });
+  await (await chooser).setFiles({ name: "photo.jpg", mimeType: "image/jpeg", buffer: PHOTO });
 }
 
 export default defineCheck(async ({ guest, as, step, emailCode, note }) => {
@@ -37,6 +37,7 @@ export default defineCheck(async ({ guest, as, step, emailCode, note }) => {
     ["Email", email],
     ["Phone", "0712 345 678"],
     ["Password", "kingdom-test-1"],
+    ["Type the password again", "kingdom-test-1"],
   ] as const;
   await expect(async () => {
     for (const [label, value] of fields) await page.getByLabel(label, { exact: true }).fill(value);
@@ -90,6 +91,8 @@ export default defineCheck(async ({ guest, as, step, emailCode, note }) => {
   await page.getByRole("button", { name: "Save and continue" }).click();
 
   await expect(page.getByText("Step 4 of 5")).toBeVisible();
+  // Blocks the photo checks (R33) so any photo uploads; A03 then shows that they did not run.
+  await page.route("**/photo-checks/**", (route) => route.abort());
   await page.getByRole("radio", { name: "NIDA" }).click();
   await page
     .getByLabel("ID number", { exact: true })
@@ -118,6 +121,7 @@ export default defineCheck(async ({ guest, as, step, emailCode, note }) => {
   await step(admin, "admin verification queue", { full: true });
   await admin.getByRole("link", { name: `@${username} ·` }).click();
   await expect(admin.getByRole("button", { name: "Approve" })).toBeVisible();
+  await expect(admin.getByText("Photo checks did not run", { exact: true })).toBeVisible();
   await step(admin, "admin application", { full: true });
   await admin.getByRole("button", { name: "Approve" }).click();
   await expect(admin.getByText("Approved. The applicant has been told.")).toBeVisible();

@@ -3,7 +3,9 @@ import {
   type NotificationCategory,
   type NotificationKind,
 } from "@kingdom-connect/shared";
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useEffect, useRef } from "react";
+import { memberCache } from "./cache";
 import { supabase } from "./supabase";
 
 export type StoredNotification = {
@@ -46,32 +48,26 @@ export async function unreadThreadCount(): Promise<number> {
   return (data as number | null) ?? 0;
 }
 
-const readListeners = new Set<() => void>();
+/** A shell count kept in the cache: refreshed every minute and on each screen change, never blanked. */
+function useCount(key: string, load: () => Promise<number>, pathname: string): number {
+  const query = useQuery({ queryKey: [key], queryFn: load, refetchInterval: 60_000 }, memberCache);
+  const lastPath = useRef(pathname);
+  useEffect(() => {
+    if (pathname === lastPath.current) return;
+    lastPath.current = pathname;
+    void query.refetch({ cancelRefetch: false });
+  }, [pathname]);
+  return query.data ?? 0;
+}
 
 /** Tells the Messages count that a thread was just read, so it does not wait for its next refresh. */
 export function threadRead(): void {
-  readListeners.forEach((listener) => listener());
+  void memberCache.refetchQueries({ queryKey: ["unread-messages"] });
 }
 
 /** Unread messages, refreshed every minute, on each screen change and whenever a thread is read. */
 export function useUnreadMessages(pathname: string): number {
-  const [count, setCount] = useState(0);
-  useEffect(() => {
-    let live = true;
-    const load = () =>
-      unreadThreadCount().then((next) => {
-        if (live) setCount(next);
-      });
-    load();
-    const timer = setInterval(load, 60_000);
-    readListeners.add(load);
-    return () => {
-      live = false;
-      clearInterval(timer);
-      readListeners.delete(load);
-    };
-  }, [pathname]);
-  return count;
+  return useCount("unread-messages", unreadThreadCount, pathname);
 }
 
 export async function markRead(id: string): Promise<void> {
@@ -101,19 +97,5 @@ export async function setEmailSwitch(category: NotificationCategory, email: bool
 }
 
 export function useUnreadCount(pathname: string): number {
-  const [count, setCount] = useState(0);
-  useEffect(() => {
-    let live = true;
-    const load = () =>
-      unreadCount().then((next) => {
-        if (live) setCount(next);
-      });
-    load();
-    const timer = setInterval(load, 60_000);
-    return () => {
-      live = false;
-      clearInterval(timer);
-    };
-  }, [pathname]);
-  return count;
+  return useCount("unread-notifications", unreadCount, pathname);
 }

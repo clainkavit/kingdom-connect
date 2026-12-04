@@ -15,6 +15,7 @@ import {
 import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import { useLanguage } from "../lib/language";
+import type { CheckProblem } from "../lib/photo-checks/rules";
 import type { Option, SavedDraft } from "../lib/registration";
 import { Button, Message } from "./form";
 import { usePhoneHeader } from "./phone-header";
@@ -22,7 +23,21 @@ import { usePhone } from "./sheet";
 import { VerifyOverview, verifyStepTitles } from "./verify-overview";
 import { CategoryStep, DetailsStep, IdentityStep, PersonalStep, ReviewStep } from "./wizard-steps";
 
-export type PhotoResult = "uploaded" | "cancelled" | PhotoProblem | "unreadable" | "network";
+export type CheckFailure = `check_${CheckProblem}`;
+
+export type PhotoResult =
+  | "uploaded"
+  | "uploaded_unchecked"
+  | "cancelled"
+  | PhotoProblem
+  | CheckFailure
+  | "unreadable"
+  | "network";
+
+const isCheckFailure = (result: PhotoResult): result is CheckFailure => result.startsWith("check_");
+
+/** What the ID and photos step shows under one photo while it is checked, or after a check refused it. */
+export type PhotoState = { checking: true } | { failed: CheckFailure };
 
 export type WizardApi = {
   saveDraft: (step: number, draft: RegistrationDraft) => Promise<void>;
@@ -31,7 +46,9 @@ export type WizardApi = {
     idNumber: string;
     idExpiresOn?: string;
   }) => Promise<SaveIdentityResult>;
-  pickAndUploadPhoto: (kind: "face" | "id") => Promise<PhotoResult>;
+  pickAndUploadPhoto: (kind: "face" | "id", onChecking?: () => void) => Promise<PhotoResult>;
+  /** Starts loading the photo checks when the ID and photos step opens (R33). */
+  preparePhotoChecks?: () => void;
   submit: () => Promise<SubmitResult>;
   regions: () => Promise<Option[]>;
   districts: (regionId: string) => Promise<Option[]>;
@@ -61,6 +78,7 @@ export function RegistrationWizard({
   const [busy, setBusy] = useState(false);
   const [idMessage, setIdMessage] = useState<string | null>(null);
   const [idProblem, setIdProblem] = useState<FieldProblem | null>(null);
+  const [photoStates, setPhotoStates] = useState<Partial<Record<"face" | "id", PhotoState>>>({});
   const [regions, setRegions] = useState<Option[]>([]);
   const [districts, setDistricts] = useState<Option[]>([]);
   const [sectors, setSectors] = useState<Option[]>([]);
@@ -73,6 +91,10 @@ export function RegistrationWizard({
   useEffect(() => {
     if (draft.regionId) api.districts(draft.regionId).then(setDistricts);
   }, [api, draft.regionId]);
+
+  useEffect(() => {
+    if (step === 4 && !overview) api.preparePhotoChecks?.();
+  }, [api, step, overview]);
 
   const update = (change: Partial<RegistrationDraft>) => setDraft({ ...draft, ...change });
 
@@ -117,7 +139,10 @@ export function RegistrationWizard({
     else setIdMessage(t.network);
   };
 
-  const photoMessages: Record<Exclude<PhotoResult, "uploaded" | "cancelled">, string> = {
+  const photoMessages: Record<
+    Exclude<PhotoResult, "uploaded" | "uploaded_unchecked" | "cancelled" | CheckFailure>,
+    string
+  > = {
     photo_type: t.photoWrongType,
     photo_size: t.photoTooBig,
     unreadable: t.photoUnreadable,
@@ -127,14 +152,27 @@ export function RegistrationWizard({
   const pickPhoto = async (kind: "face" | "id") => {
     setBusy(true);
     setMessage(null);
+    const showPhoto = (state: PhotoState | null) =>
+      setPhotoStates((states) => ({ ...states, [kind]: state ?? undefined }));
+    showPhoto(null);
     try {
-      const result = await api.pickAndUploadPhoto(kind);
-      if (result === "uploaded") {
-        const next = { ...draft, [kind === "face" ? "facePhoto" : "idPhoto"]: true };
+      const result = await api.pickAndUploadPhoto(kind, () => showPhoto({ checking: true }));
+      showPhoto(null);
+      if (result === "uploaded" || result === "uploaded_unchecked") {
+        const next: RegistrationDraft = {
+          ...draft,
+          [kind === "face" ? "facePhoto" : "idPhoto"]: true,
+          photoChecks: {
+            ...draft.photoChecks,
+            [kind]: result === "uploaded" ? "passed" : "skipped",
+          },
+        };
         setDraft(next);
         await api.saveDraft(step, next);
-      } else if (result !== "cancelled") setMessage(photoMessages[result]);
+      } else if (isCheckFailure(result)) showPhoto({ failed: result });
+      else if (result !== "cancelled") setMessage(photoMessages[result]);
     } catch {
+      showPhoto(null);
       setMessage(t.network);
     } finally {
       setBusy(false);
@@ -240,6 +278,7 @@ export function RegistrationWizard({
             busy={busy}
             onSaveId={saveId}
             onPickPhoto={pickPhoto}
+            photoStates={photoStates}
             idMessage={idMessage}
             idProblem={idProblem}
           />

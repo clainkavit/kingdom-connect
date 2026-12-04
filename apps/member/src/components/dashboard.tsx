@@ -1,5 +1,5 @@
 import { formatDate, formatDateTime, POSTER_LEVEL, type TextKey } from "@kingdom-connect/shared";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import BookOpen from "lucide-react-native/icons/book-open";
 import Briefcase from "lucide-react-native/icons/briefcase";
 import Calendar from "lucide-react-native/icons/calendar";
@@ -15,13 +15,13 @@ import Store from "lucide-react-native/icons/store";
 import UserPlus from "lucide-react-native/icons/user-plus";
 import { Image, Platform, Text, View } from "react-native";
 import memberPhoto from "../../assets/brand/joined-hands.jpg";
+import { useCachedLoad } from "../lib/cache";
 import type { ConnectionsApi, ReceivedRequest, SentRequest } from "../lib/connections";
 import type { DashboardApi, MyRegistration, Welcome } from "../lib/dashboard";
 import { useLanguage } from "../lib/language";
 import type { MyActivity } from "../lib/my-activity";
 import type { ScanApi, ScanMatch } from "../lib/scan";
 import { PersonRow, ReceivedRequestRow } from "./connections";
-import { useLoad } from "./events";
 import { Message } from "./form";
 import { LinkButton } from "./link-button";
 import { Section } from "./profile";
@@ -281,7 +281,9 @@ function MatchRow({ match }: { match: ScanMatch }) {
 function HomeMatches({ scan, business }: { scan: ScanApi; business: boolean }) {
   const { t } = useLanguage();
   const phone = usePhone();
-  const loaded = useLoad(() => scan.matches().catch(() => [] as ScanMatch[]), 0);
+  const loaded = useCachedLoad(["home", "matches"], () =>
+    scan.matches().catch(() => [] as ScanMatch[]),
+  );
   if (loaded.state !== "ready") return null;
   const jobs = loaded.value.filter((m) => m.type === "job").slice(0, 3);
   const tenders = loaded.value.filter((m) => m.type === "tender").slice(0, 3);
@@ -379,32 +381,28 @@ export function DashboardScreen({
 }) {
   const { t } = useLanguage();
   const phone = usePhone();
-  const mine = useLoad(() => activity?.().catch(() => null) ?? Promise.resolve(null), 0);
+  const mine = useCachedLoad(["home", "activity"], () =>
+    activity ? activity().catch(() => null) : Promise.resolve(null),
+  );
 
-  const [loaded, setLoaded] = useState<DashboardData | null>(null);
-  const [failed, setFailed] = useState(false);
   const [actionFailed, setActionFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
-  useEffect(() => {
-    let live = true;
-    Promise.all([
-      api.welcome(),
-      connections.received(),
-      connections.sent(),
-      api.registrations(),
-    ]).then(
-      ([welcome, received, sent, registrations]) => {
-        if (!live) return;
-        if (welcome) setLoaded({ welcome, received, sent, registrations });
-        else setFailed(true);
-      },
-      () => live && setFailed(true),
-    );
-    return () => {
-      live = false;
-    };
-  }, [api, connections, attempt]);
+  const home = useCachedLoad(
+    ["home"],
+    async (): Promise<DashboardData> => {
+      const [welcome, received, sent, registrations] = await Promise.all([
+        api.welcome(),
+        connections.received(),
+        connections.sent(),
+        api.registrations(),
+      ]);
+      if (!welcome) throw new Error("no welcome");
+      return { welcome, received, sent, registrations };
+    },
+    attempt,
+  );
+  const loaded = home.state === "ready" ? home.value : null;
 
   const answer = async (requestId: string, accept: boolean) => {
     setActionFailed(false);
@@ -412,16 +410,8 @@ export function DashboardScreen({
     else setActionFailed(true);
   };
 
-  if (failed)
-    return (
-      <ErrorState
-        message={t.dashboardLoadFailed}
-        onRetry={() => {
-          setFailed(false);
-          setAttempt((a) => a + 1);
-        }}
-      />
-    );
+  if (home.state === "failed")
+    return <ErrorState message={t.dashboardLoadFailed} onRetry={() => setAttempt((a) => a + 1)} />;
   if (!loaded)
     return (
       <View role="status" aria-label={t.loading} aria-busy className="gap-5">

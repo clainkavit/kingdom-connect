@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { adminStatsApi } from "@/lib/admin-dashboard";
 import { publicListingsApi } from "@/lib/public-listings";
+import { staffMessagesApi } from "@/lib/staff-messages";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/lib/language";
 import { LanguageSwitch } from "./language-switch";
@@ -39,6 +40,10 @@ function useNavCounts(): NavCounts {
     publicListingsApi
       .waitingCount()
       .then((waiting) => live && setCounts((c) => ({ ...c, "/public-listings": waiting })))
+      .catch(() => undefined);
+    staffMessagesApi
+      .unreadCount()
+      .then((waiting) => live && setCounts((c) => ({ ...c, "/messages": waiting })))
       .catch(() => undefined);
     return () => {
       live = false;

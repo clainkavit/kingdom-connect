@@ -195,6 +195,11 @@ To: member whose work references became visible or gained a new rating. Channels
 - **EN** Title: New work reference. Message: A rating from your work on {title} is now on your profile. You can reply once.
 - **SW** Title: Rejeo jipya la kazi. Message: Tathmini ya kazi yako ya {title} sasa iko kwenye wasifu wako. Unaweza kujibu mara moja.
 
+### O15 Chosen for an admin post
+To: member whose response to an admin post staff marked Hired (O29, decided 3 Dec 2026 in #412). No work record or rating follows, because ratings are between members. Channels: in-app, email, push.
+- **EN** Title: You were chosen for {title}. Message: Kingdom Connect picked your response from everyone who applied.
+- **SW** Title: Umechaguliwa kwa {title}. Message: Kingdom Connect imechagua jibu lako kati ya wote walioomba.
+
 ## 5. Ideas
 
 ### I1 Interest in my idea (named)

@@ -2870,4 +2870,9 @@ export const en = {
   plNeedTick: "Tick that Tanzanians can apply, after checking the official notice.",
   plNeedLink: "Enter the link to the official notice. It starts with https://.",
   plNeedTitle: "Enter a title of 5 to 120 characters.",
+  idleWarnTitle: "You will be signed out in 1 minute",
+  idleWarnBody: "Nothing has happened for a while. Stay signed in to carry on.",
+  idleStay: "Stay signed in",
+  idleSignedOutMember: "You were signed out because nothing happened for 24 hours.",
+  idleSignedOutStaff: "You were signed out because nothing happened for 30 minutes.",
 };

@@ -1,9 +1,11 @@
-import { isLooking } from "@kingdom-connect/shared";
+import { isLooking, sessionIdOf } from "@kingdom-connect/shared";
 import { Slot, usePathname } from "expo-router";
+import { IdleTimeout } from "../../src/components/idle-timeout";
 import { LegalGate } from "../../src/components/legal-gate";
 import { LookGate, LookProvider } from "../../src/components/look";
 import { MemberShell } from "../../src/components/shell";
 import { Guard, useAuth } from "../../src/lib/auth";
+import { idleStorage, signOutForInactivity } from "../../src/lib/idle";
 import { useUnreadCount, useUnreadMessages } from "../../src/lib/notifications";
 import { accessToken as currentToken } from "../../src/lib/registration";
 import { registrationClient, supabase } from "../../src/lib/supabase";
@@ -15,10 +17,23 @@ const renewSignIn = () => supabase.auth.refreshSession();
 export default function AppLayout() {
   return (
     <Guard route={["app", "status"]}>
-      <LegalGate>
-        <SignedIn />
-      </LegalGate>
+      <MemberIdleTimeout>
+        <LegalGate>
+          <SignedIn />
+        </LegalGate>
+      </MemberIdleTimeout>
     </Guard>
+  );
+}
+
+const idleDeps = { ...idleStorage, signOut: signOutForInactivity };
+
+function MemberIdleTimeout({ children }: { children: React.ReactNode }) {
+  const { accessToken } = useAuth();
+  return (
+    <IdleTimeout account="member" session={sessionIdOf(accessToken ?? "")} deps={idleDeps}>
+      {children}
+    </IdleTimeout>
   );
 }
 

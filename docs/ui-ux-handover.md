@@ -27,13 +27,14 @@ Updated 4 December 2026. Start here when resuming member UI and UX work in a new
 | Growth | Updated | The hub uses a responsive grid for Events, Training, Ideas, and Milestone plans. Phones surface active plans and joined training ahead of the schedule. Schedule rows keep their status readable at narrow widths. |
 | Account and Settings | Updated | Account links, language controls, and sign-out have separate rows. The Settings menu and privacy controls have back navigation. Alerts and My Data use the same page width and shared brand. |
 | Member web theme | Applied to the root layout | Member web routes inherit the December palette and typography through the app layout. Icons that use the shared palette follow the active web theme. |
+| My reports | Updated | The report history groups references, dates, and labeled outcomes. The heading and link back to Account stay visible while loading or retrying. |
 
 The branch was `dulla/opportunities-ui` when this handover was written. The working tree also had an existing change in `apps/member/src/lib/auth.tsx`. Inspect current changes and stage only the work intended for a commit.
 
 ## Where to resume
 
 1. Revisit the desktop navigation and top bar in a separate design pass. The user reviewed the current direction and asked for improvements.
-2. Review screen-specific layouts for secondary destinations such as training and event details and notifications.
+2. Review screen-specific layouts for secondary destinations, starting with News. Training and event details and notifications also remain open.
 3. Verify email-code entry and the verification wizard in the authenticated app when a test session is available.
 
 Run the web app with `pnpm member:web`. For account previews, start at `/welcome`, `/login`, `/sign-up`, `/phone-sign-in`, `/forgot-password`, or `/recover`. The email-code route requires a session awaiting confirmation. Consult [the UI and UX workflow](../context/memory/ui-ux-workflow.md) and [the screen inventory](screens.md) for further context.
@@ -57,3 +58,4 @@ At the end of each completed UI or UX task, update **Current state** and **Where
 | 3 December 2026 | Refresh Messages | Updated the inbox, conversation, composer, and filtered empty states. All 10 message component tests passed. Chrome checked the desktop and phone layouts, the search empty state, and sending a message using fixture data. |
 | 3 December 2026 | Refresh Growth | Updated the discovery grid, schedule, and access to active plans and training. Typecheck and all three Growth tests passed. Chrome checked four widths and exercised schedule filtering using fixtures. |
 | 4 December 2026 | Complete the member web rollout | Finished Account and Settings, applied the brand through the member web layout, and updated Terms and Privacy to use the official wordmark. Chrome checked Account, Settings, and privacy controls with fixtures and checked the public Welcome, Terms, and Privacy routes at 320, 390, 960, and 1440 px. |
+| 4 December 2026 | Refresh My reports | Redesigned the report history and outcome labels. Member typecheck and all six report tests passed. Chrome verified the list at 320, 390, 960, and 1440 px and checked the empty state with fixture data. |

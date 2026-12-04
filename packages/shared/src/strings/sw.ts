@@ -1087,6 +1087,7 @@ export const sw: Strings = {
     "Umzuie mwanachama huyu? Hamtaonana tena, na muunganisho au ombi lolote kati yenu litaisha.",
   memberBlocked: "Umemzuia mwanachama huyu.",
   myReportsTitle: "Ripoti zangu",
+  myReportsIntro: "Fuatilia ripoti ulizowasilisha na uone matokeo ya kila ukaguzi.",
   noReports: "Hujaripoti chochote",
   noReportsMessage:
     "Mtu akikuomba pesa au akifanya vibaya, mripoti kutoka kwenye wasifu wake au kwenye mazungumzo.",

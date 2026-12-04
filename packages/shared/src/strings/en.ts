@@ -1066,6 +1066,7 @@ export const en = {
     "Block this member? You won't see each other, and any connection or request between you ends.",
   memberBlocked: "You blocked this member.",
   myReportsTitle: "My reports",
+  myReportsIntro: "Track the reports you’ve submitted and see the outcome of each review.",
   noReports: "You haven't reported anything",
   noReportsMessage:
     "If someone asks you for money or behaves badly, report them from their profile or the conversation.",

@@ -388,15 +388,8 @@ function ShellFrame({
   const { width } = useWindowDimensions();
   const pathname = usePathname();
   const wide = width >= WIDE;
-  const brandedPage =
-    pathname === "/" ||
-    pathname === "/people" ||
-    pathname === "/growth" ||
-    pathname.startsWith("/messages") ||
-    pathname.startsWith("/profile") ||
-    pathname.startsWith("/opportunities");
   return (
-    <View className={`flex-1 bg-bg ${brandedPage ? "kc-brand-web" : ""}`}>
+    <View className="flex-1 bg-bg">
       {wide ? (
         <TopBar pathname={pathname} unread={unread} unreadMessages={unreadMessages} width={width} />
       ) : (

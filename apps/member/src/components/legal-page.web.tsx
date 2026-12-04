@@ -7,12 +7,11 @@ import {
 } from "@kingdom-connect/shared";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Image } from "react-native";
-import logo from "../../assets/brand/logo.jpg";
 import { useLanguage } from "../lib/language";
 import type { PublicLegalText } from "../lib/legal";
 import { useLoad } from "./events";
 import { legalTitleKeys } from "./legal";
+import { PublicBrand } from "./public-brand.web";
 import "./landing.css";
 import "./legal-page.css";
 
@@ -29,13 +28,9 @@ export function LegalPage({ kind, read }: { kind: LegalKind; read: Reader }) {
   const text = loaded.state === "ready" ? loaded.value.text : null;
 
   return (
-    <div className="kc-welcome kc-legal">
+    <div className="kc-welcome kc-legal kc-brand-web">
       <header className="kc-welcome-header">
-        <Image
-          source={logo}
-          accessibilityLabel={platformName || undefined}
-          style={{ width: 52, height: 48, borderRadius: 12 }}
-        />
+        <PublicBrand label={platformName || "Kingdom Connect"} />
         <div className="kc-welcome-languages" role="group" aria-label={t.legalLanguage}>
           {(
             [

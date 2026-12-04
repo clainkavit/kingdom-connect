@@ -1,6 +1,6 @@
 # Kingdom Connect UI and UX handover
 
-Updated 3 December 2026. Start here when resuming member UI and UX work in a new chat, with another assistant, or with another engineer. Check `git status --short` and `git log -5 --oneline` before editing because this handover distinguishes committed work from work in progress.
+Updated 4 December 2026. Start here when resuming member UI and UX work in a new chat, with another assistant, or with another engineer. Check `git status --short` and `git log -5 --oneline` before editing because this handover distinguishes committed work from work in progress.
 
 ## Design direction
 
@@ -17,7 +17,7 @@ Updated 3 December 2026. Start here when resuming member UI and UX work in a new
 | Public Welcome and account entry | Committed in `29e4341` | The **See what’s possible** web layout uses the official wordmark with lavender and gold accents. Signup, login, email-code entry, phone sign-in, forgot password, and recovery share the web layout. Dense desktop forms scroll independently. Narrow screens use page scrolling. Live email and SMS delivery were outside the checks. |
 | Opportunities | Updated | Browse groups search, categories, and filters in one panel. Phones use a scrollable category row. Results are separated from the desktop tools, and listing details keep the action rail available while reading. The Home link can open the Tenders category. |
 | December documents | Reviewed | Read the README, PRD, SRS, user manual, brand guidelines, and UI/UX Design. The mobile screen concepts informed the direction. Desktop mockups for the updated brand are still open. |
-| Official logo assets | Imported locally | Added the five variants in both original formats and verified all ten copies by SHA-256. The Welcome and shared web account headers use the horizontal and reversed wordmarks. The signed-in shell, legal pages, native screens, launcher icon, and favicon still need a branding pass. |
+| Official logo assets | Applied on member web | The Welcome, account entry, Terms, and Privacy headers use the horizontal and reversed wordmarks. Signed-in navigation uses the crown. Native screens, the launcher icon, and favicon still need a branding pass. |
 | Web entry colors and fonts | Applied locally | Welcome and account screens use the December light and dark palette, Sora for headings, and Inter for forms and body text. The startup loading screen uses Royal Purple with a static violet halo. The [self-hosted fonts and licenses](../apps/member/public/brand-fonts) serve the startup and account screens. |
 | Identity verification | First layout pass committed in `29e4341` | The overview puts progress above the checklist, highlights the current step, and gives its Continue button more room on phones. Step forms have a segmented progress indicator and a separate action row. Review status inherits the shared web brand. |
 | Member navigation | Updated | The signed-in header uses the official crown, the current destination has an underline on desktop, and active phone tabs use a lavender icon background. Wide desktop displays icon and label inline, and narrower desktop keeps both visible with compact search. Phones can switch languages from the top bar. |
@@ -25,12 +25,15 @@ Updated 3 December 2026. Start here when resuming member UI and UX work in a new
 | People and profiles | Updated | The directory groups its search and filters, gives Professionals and Businesses a shared tab treatment, and separates profile links from connection actions. Desktop profiles put the avatar and actions in a light, responsive header. Phones use the shared detail header without a second colored band. |
 | Messages | Updated | Desktop gives the inbox and conversation separate scrolling areas and keeps the composer visible. The conversation follows new messages while the reader is near the end. Phone inbox and conversation layouts use the shared visual language, and filtered lists explain when nothing matches. |
 | Growth | Updated | The hub uses a responsive grid for Events, Training, Ideas, and Milestone plans. Phones surface active plans and joined training ahead of the schedule. Schedule rows keep their status readable at narrow widths. |
+| Account and Settings | Updated | Account links, language controls, and sign-out have separate rows. The Settings menu and privacy controls have back navigation. Alerts and My Data use the same page width and shared brand. |
+| Member web theme | Applied to the root layout | Member web routes inherit the December palette and typography through the app layout. Icons that use the shared palette follow the active web theme. |
 
 The branch was `dulla/opportunities-ui` when this handover was written. The working tree also had an existing change in `apps/member/src/lib/auth.tsx`. Inspect current changes and stage only the work intended for a commit.
 
 ## Where to resume
 
-1. Continue through account settings, then review secondary destinations such as training and event details, notifications, and legal pages.
+1. Revisit the desktop navigation and top bar in a separate design pass. The user reviewed the current direction and asked for improvements.
+2. Review screen-specific layouts for secondary destinations such as training and event details and notifications.
 3. Verify email-code entry and the verification wizard in the authenticated app when a test session is available.
 
 Run the web app with `pnpm member:web`. For account previews, start at `/welcome`, `/login`, `/sign-up`, `/phone-sign-in`, `/forgot-password`, or `/recover`. The email-code route requires a session awaiting confirmation. Consult [the UI and UX workflow](../context/memory/ui-ux-workflow.md) and [the screen inventory](screens.md) for further context.
@@ -53,3 +56,4 @@ At the end of each completed UI or UX task, update **Current state** and **Where
 | 3 December 2026 | Refresh People and profiles | Updated the directory tabs, search, cards, and profile information hierarchy. Chrome validated the directory and profile with fixtures at 320, 390, 960, and 1440 px, including switching People tabs and showing masked contact details. |
 | 3 December 2026 | Refresh Messages | Updated the inbox, conversation, composer, and filtered empty states. All 10 message component tests passed. Chrome checked the desktop and phone layouts, the search empty state, and sending a message using fixture data. |
 | 3 December 2026 | Refresh Growth | Updated the discovery grid, schedule, and access to active plans and training. Typecheck and all three Growth tests passed. Chrome checked four widths and exercised schedule filtering using fixtures. |
+| 4 December 2026 | Complete the member web rollout | Finished Account and Settings, applied the brand through the member web layout, and updated Terms and Privacy to use the official wordmark. Chrome checked Account, Settings, and privacy controls with fixtures and checked the public Welcome, Terms, and Privacy routes at 320, 390, 960, and 1440 px. |

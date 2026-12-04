@@ -1,3 +1,5 @@
+import type { NavItem } from "@kingdom-connect/shared";
+import ChevronRight from "lucide-react-native/icons/chevron-right";
 import { useEffect, useState } from "react";
 import type { ContactApi } from "../lib/contact";
 import { ContactDetails } from "./contact-details";
@@ -8,7 +10,8 @@ import type { PrivacyApi, PrivacySettings, PrivacySwitch } from "../lib/privacy"
 import { BlockedList } from "./connections";
 import { Message, Switch } from "./form";
 import { LinkButton } from "./link-button";
-import { ScreenTitle } from "./screens";
+import { PageHeader } from "./screens";
+import { NavIcon } from "./nav-icon";
 import { ErrorState, LoadingRows } from "./states";
 
 function Card({ title, children }: { title?: string; children: React.ReactNode }) {
@@ -24,53 +27,36 @@ function Card({ title, children }: { title?: string; children: React.ReactNode }
   );
 }
 
-/** S44: the settings built so far. */
+const settingsItems: readonly NavItem[] = [
+  { key: "privacyTitle", href: "/settings/privacy", icon: "shield" },
+  { key: "businessTitle", href: "/business", icon: "briefcase" },
+  { key: "alertsTitle", href: "/settings/alerts", icon: "megaphone" },
+  { key: "dataTitle", href: "/settings/data", icon: "file-text" },
+];
+
+/** S44: settings destinations, grouped by what the member wants to manage. */
 export function SettingsMenu() {
   const { t } = useLanguage();
   return (
-    <View className="gap-4">
-      <ScreenTitle>{t.navSettings}</ScreenTitle>
+    <View className="kc-brand-web kc-account w-full max-w-[800px] gap-4 self-center">
+      <PageHeader back={{ label: t.myAccount, href: "/account" }} title={t.navSettings} />
       <View className="rounded-card border border-line bg-surface">
-        <LinkButton
-          href="/settings/privacy"
-          label={t.privacyTitle}
-          className="min-h-[52px] flex-row items-center justify-between px-4"
-        >
-          <Text className="font-figtree text-[15px] text-ink">{t.privacyTitle}</Text>
-          <Text aria-hidden className="font-figtree text-[15px] text-ink-2">
-            ›
-          </Text>
-        </LinkButton>
-        <LinkButton
-          href="/business"
-          label={t.businessTitle}
-          className="min-h-[52px] flex-row items-center justify-between border-t border-line px-4"
-        >
-          <Text className="font-figtree text-[15px] text-ink">{t.businessTitle}</Text>
-          <Text aria-hidden className="font-figtree text-[15px] text-ink-2">
-            ›
-          </Text>
-        </LinkButton>
-        <LinkButton
-          href="/settings/alerts"
-          label={t.alertsTitle}
-          className="min-h-[52px] flex-row items-center justify-between border-t border-line px-4"
-        >
-          <Text className="font-figtree text-[15px] text-ink">{t.alertsTitle}</Text>
-          <Text aria-hidden className="font-figtree text-[15px] text-ink-2">
-            ›
-          </Text>
-        </LinkButton>
-        <LinkButton
-          href="/settings/data"
-          label={t.dataTitle}
-          className="min-h-[52px] flex-row items-center justify-between border-t border-line px-4"
-        >
-          <Text className="font-figtree text-[15px] text-ink">{t.dataTitle}</Text>
-          <Text aria-hidden className="font-figtree text-[15px] text-ink-2">
-            ›
-          </Text>
-        </LinkButton>
+        {settingsItems.map((item, i) => (
+          <LinkButton
+            key={item.href}
+            href={item.href}
+            label={t[item.key] as string}
+            className={`kc-account-row min-h-[64px] flex-row items-center gap-3 px-4 ${i > 0 ? "border-t border-line" : ""}`}
+          >
+            <View className="kc-account-icon h-10 w-10 items-center justify-center rounded-xl bg-blue-soft">
+              <NavIcon name={item.icon} size={19} color="#4a2c82" />
+            </View>
+            <Text className="min-w-0 flex-1 font-figtree-semibold text-[15px] text-ink">
+              {t[item.key] as string}
+            </Text>
+            <ChevronRight size={17} aria-hidden />
+          </LinkButton>
+        ))}
       </View>
     </View>
   );
@@ -139,9 +125,12 @@ export function PrivacyScreen({
   );
 
   return (
-    <View className="gap-4">
-      <ScreenTitle>{t.privacyTitle}</ScreenTitle>
-      <Text className="font-figtree text-[15px] leading-[22px] text-ink">{t.privacyIntro}</Text>
+    <View className="kc-brand-web kc-account w-full max-w-[800px] gap-4 self-center">
+      <PageHeader
+        back={{ label: t.navSettings, href: "/settings" }}
+        title={t.privacyTitle}
+        subtitle={t.privacyIntro}
+      />
       <Message text={saveFailed ? t.privacySaveFailed : null} />
       <Card>{switchFor("hidden", t.hideFromDirectory, t.hideFromDirectoryHint)}</Card>
       <Card title={t.sharingTitle}>

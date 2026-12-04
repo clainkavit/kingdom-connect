@@ -6,6 +6,7 @@ import "../src/components/opportunities.css";
 import "../src/components/people.css";
 import "../src/components/messages.css";
 import "../src/components/growth.css";
+import "../src/components/account.css";
 import { useFonts } from "expo-font";
 import { Slot } from "expo-router";
 import { Platform } from "react-native";
@@ -32,7 +33,7 @@ export default function RootLayout() {
   if (!fontsLoaded && Platform.OS !== "web") return null;
   return (
     <SafeAreaProvider>
-      <SafeAreaView className="flex-1 bg-bg">
+      <SafeAreaView className={`flex-1 bg-bg ${Platform.OS === "web" ? "kc-brand-web" : ""}`}>
         <StatusBar style="auto" />
         <AuthProvider>
           <LanguageProvider>

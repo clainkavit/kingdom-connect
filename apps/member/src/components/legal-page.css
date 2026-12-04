@@ -2,6 +2,14 @@
   padding-inline: 0.75rem;
 }
 
+.kc-legal .kc-welcome-languages button[aria-pressed="true"] {
+  color: var(--kc-blue-ink);
+}
+
+.kc-legal .kc-welcome-header {
+  flex-wrap: wrap;
+}
+
 .kc-legal-main {
   max-width: 44rem;
   padding-block: clamp(1.5rem, 5vh, 4rem);
@@ -33,6 +41,7 @@
 
 .kc-legal-document h2 {
   color: var(--kc-navy);
+  font-family: var(--kc-display-font);
   font-size: 1.25rem;
   font-weight: 650;
   line-height: 1.3;

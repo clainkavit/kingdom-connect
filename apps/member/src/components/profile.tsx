@@ -304,12 +304,12 @@ export function ProfileView({
 
   if (split)
     return (
-      <View className="gap-4">
+      <View className="kc-brand-web kc-people kc-profile gap-4">
         {profile.own ? null : (
           <LinkButton
             href="/people"
             label={t.backToPeople}
-            className="min-h-[36px] flex-row items-center gap-1.5 self-start"
+            className="min-h-[48px] flex-row items-center gap-1.5 self-start"
           >
             <ChevronLeft size={16} color={palette.navy} aria-hidden />
             <Text className="font-figtree-semibold text-[15px] text-navy underline">
@@ -317,25 +317,25 @@ export function ProfileView({
             </Text>
           </LinkButton>
         )}
-        <View className="flex-row flex-wrap items-center gap-6 rounded-card bg-navy px-7 py-7">
-          <View className="rounded-full border-4 border-white">
+        <View className="kc-profile-hero flex-row flex-wrap items-center gap-5 rounded-card border border-line bg-surface p-6">
+          <View className="rounded-full border-4 border-surface">
             <Avatar name={profile.fullName} url={profile.photoUrl} size={108} />
           </View>
           <View className="min-w-[240px] flex-1 gap-1.5">
             <Text
               role="heading"
               aria-level={1}
-              className="font-figtree-extrabold text-[32px] leading-[37px] text-white"
+              className="font-figtree-extrabold text-[32px] leading-[37px] text-blue"
             >
               {profile.fullName}
             </Text>
             {profile.headline ? (
-              <Text className="font-figtree text-[16px] text-navy-ink">{profile.headline}</Text>
+              <Text className="font-figtree text-[16px] text-ink">{profile.headline}</Text>
             ) : null}
             {profile.location ? (
               <View className="flex-row items-center gap-1.5">
-                <MapPin size={14} color={palette.navyInk} aria-hidden />
-                <Text className="font-figtree text-[14px] text-navy-ink">{profile.location}</Text>
+                <MapPin size={14} color={palette.ink2} aria-hidden />
+                <Text className="font-figtree text-[14px] text-ink-2">{profile.location}</Text>
               </View>
             ) : null}
             <View className="flex-row flex-wrap gap-2 pt-1">
@@ -360,37 +360,39 @@ export function ProfileView({
           )}
         </View>
         {profile.own && profile.hidden ? <Message tone="info" text={t.hiddenProfileNote} /> : null}
-        <View className="flex-row flex-wrap items-start gap-4">
-          <View className="min-w-0 flex-1 basis-[560px] gap-4">
+        <View className="kc-profile-columns flex-row items-start gap-4">
+          <View className="min-w-0 flex-[1.7] gap-4">
             {profile.own ? <NextSteps profile={profile} /> : null}
             {about}
             {skills}
             {ideasSection}
             {references}
           </View>
-          <View className="w-[448px] max-w-full gap-4">
-            {profile.own ? null : (side ?? actions)}
-            {contact}
-          </View>
+          {contact || (!profile.own && (side || actions)) ? (
+            <View className="min-w-0 flex-1 gap-4">
+              {profile.own ? null : (side ?? actions)}
+              {contact}
+            </View>
+          ) : null}
         </View>
       </View>
     );
 
   if (!profile.own)
     return (
-      <View className="gap-4">
+      <View className="kc-brand-web kc-people kc-profile gap-4">
         <InPhoneBand
           back={{ label: t.backToPeople, href: "/people", short: t.navPeople }}
           title={profile.fullName}
           {...(profile.headline ? { subtitle: profile.headline } : {})}
           {...(profile.location ? { detail: profile.location } : {})}
           leading={
-            <View className="rounded-full border-2 border-white">
+            <View className="rounded-full border-2 border-surface">
               <Avatar name={profile.fullName} url={profile.photoUrl} size={64} />
             </View>
           }
         />
-        <View className="-mx-5 -mt-4 flex-row flex-wrap gap-2 bg-navy px-5 pb-4">
+        <View className="flex-row flex-wrap gap-2">
           <View className="flex-row items-center gap-1 rounded-full bg-good-soft px-2.5 py-1">
             <ShieldCheck size={12} color={palette.good} aria-hidden />
             <Text className="font-figtree-bold text-[12px] text-good-text">
@@ -408,10 +410,10 @@ export function ProfileView({
     );
 
   return (
-    <View className="gap-4">
-      <View className="flex-row flex-wrap items-center gap-4">
+    <View className="kc-brand-web kc-people kc-profile gap-4">
+      <View className="kc-profile-hero flex-row flex-wrap items-center gap-3 rounded-card border border-line bg-surface p-4">
         <Avatar name={profile.fullName} url={profile.photoUrl} />
-        <View className="min-w-[200px] flex-1 gap-1">
+        <View className="min-w-[130px] flex-1 gap-1">
           <Text
             role="heading"
             aria-level={1}

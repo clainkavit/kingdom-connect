@@ -233,8 +233,8 @@ export function ConnectPanel({
 
   if (split) {
     const first = name.split(/\s+/)[0] ?? name;
-    const pill = "min-h-[48px] flex-row items-center justify-center gap-2 rounded-full px-5";
-    const outline = `${pill} border border-white/40`;
+    const pill = "min-h-[48px] flex-row items-center justify-center gap-2 rounded-xl px-5";
+    const outline = `${pill} border border-line bg-surface`;
     const primary = (label: string, onPress: () => void, Icon?: typeof UserPlus) => (
       <Pressable
         role="button"
@@ -270,8 +270,8 @@ export function ConnectPanel({
           label={t.reportAction}
           className={outline}
         >
-          <Flag size={16} color="#ffffff" aria-hidden />
-          <Text className="font-figtree-semibold text-[15px] text-white">{t.reportAction}</Text>
+          <Flag size={16} color={palette.ink2} aria-hidden />
+          <Text className="font-figtree-semibold text-[15px] text-ink-2">{t.reportAction}</Text>
         </LinkButton>
         <Pressable
           role="button"
@@ -279,7 +279,7 @@ export function ConnectPanel({
           onPress={() => setConfirming("block")}
           className={outline}
         >
-          <Text className="font-figtree-semibold text-[15px] text-white">{t.blockMember}</Text>
+          <Text className="font-figtree-semibold text-[15px] text-ink-2">{t.blockMember}</Text>
         </Pressable>
       </View>
     );

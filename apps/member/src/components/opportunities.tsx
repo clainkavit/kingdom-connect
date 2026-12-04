@@ -19,6 +19,7 @@ import GraduationCap from "lucide-react-native/icons/graduation-cap";
 import Check from "lucide-react-native/icons/check";
 import ChevronLeft from "lucide-react-native/icons/chevron-left";
 import ChevronRight from "lucide-react-native/icons/chevron-right";
+import X from "lucide-react-native/icons/x";
 import CircleDollarSign from "lucide-react-native/icons/circle-dollar-sign";
 import Clock from "lucide-react-native/icons/clock";
 import Copy from "lucide-react-native/icons/copy";
@@ -45,9 +46,9 @@ import {
   type PostKind,
   type TenderDetails,
 } from "../lib/opportunity-browse";
-import { useLoad } from "./events";
 import { useCachedLoad } from "../lib/cache";
-import { Button, ChoiceList, Chips, Message } from "./form";
+import { useLoad } from "./events";
+import { Button, ChoiceList, Message } from "./form";
 import {
   ClearAll,
   FilterBar,
@@ -186,7 +187,7 @@ export function SaveButton({
       aria-label={saved ? t.oppUnsaveThis(title) : t.oppSaveThis(title)}
       aria-pressed={saved}
       onPress={onPress}
-      className={`min-h-[44px] min-w-[44px] flex-row items-center justify-center gap-1.5 rounded-full ${withWords ? "border border-line bg-surface px-3" : ""}`}
+      className={`min-h-[48px] min-w-[48px] flex-row items-center justify-center gap-1.5 rounded-xl ${withWords ? "border border-line bg-surface px-3" : ""}`}
     >
       <Bookmark
         size={20}
@@ -341,11 +342,13 @@ function OpportunityTile({
   saved,
   onToggleSave,
   now,
+  withType,
 }: {
   post: OpportunityCard;
   saved: boolean;
   onToggleSave: () => void;
   now: Date;
+  withType: boolean;
 }) {
   const { t, language } = useLanguage();
   const palette = usePalette();
@@ -360,32 +363,19 @@ function OpportunityTile({
       : t.oppClosesShort(formatShortDate(new Date(`${post.closingAt}T12:00:00+03:00`), language));
   const mine = post.skillsMine ?? [];
   return (
-    <View className="flex-row gap-4 rounded-card border border-line bg-surface px-5 py-[18px]">
+    <View className="kc-opportunity-row flex-row items-start gap-2 px-3 py-4 sm:gap-4 sm:px-5">
       <LinkButton
         href={`/opportunities/${post.id}`}
         label={post.title}
-        className="min-w-0 flex-1 flex-row gap-4"
+        className="min-w-0 flex-1 flex-row gap-3 rounded-xl sm:gap-4"
       >
-        <View className="h-11 w-11 items-center justify-center rounded-[12px] bg-blue-soft">
+        <View className="h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-blue-soft sm:h-11 sm:w-11">
           <Icon size={20} color={palette.navy} aria-hidden />
         </View>
         <View className="min-w-0 flex-1 gap-1.5">
-          <View className="flex-row flex-wrap items-center gap-2">
-            <Text className="rounded-full bg-blue-soft px-2.5 py-1 font-figtree-bold text-[12px] text-navy">
-              {t[typeLabel[post.type]] as string}
-            </Text>
-            {post.featured ? (
-              <Text className="rounded-full bg-warn-soft px-2.5 py-1 font-figtree-bold text-[12px] text-warn-text">
-                {t.oppFeatured}
-              </Text>
-            ) : null}
-            {post.isMine ? (
-              <Text className="rounded-full bg-blue-soft px-2.5 py-1 font-figtree-bold text-[12px] text-navy">
-                {t.oppYours}
-              </Text>
-            ) : null}
-            <Text className="font-figtree-bold text-[16px] text-ink">{post.title}</Text>
-          </View>
+          <Text className="kc-opportunity-title font-figtree-bold text-[17px] leading-[23px] text-ink">
+            {post.title}
+          </Text>
           <View className="flex-row flex-wrap items-center gap-2">
             <Text className="font-figtree text-[13px] text-ink">{posterLine(t, post)}</Text>
             {post.posterVerified ? <BusinessBadge /> : null}
@@ -411,6 +401,7 @@ function OpportunityTile({
               </Text>
             </View>
           </View>
+          <Badges post={post} withType={withType} />
           {post.reasons?.length ? (
             post.reasons.map((r) => (
               <View key={r.code} className="flex-row items-center gap-1.5">
@@ -435,9 +426,8 @@ function OpportunityTile({
             </View>
           ) : null}
         </View>
-        <ChevronRight size={18} color={palette.ink} aria-hidden />
       </LinkButton>
-      <View className="h-11 w-11 items-center justify-center rounded-full border border-line-2">
+      <View className="h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-bg">
         <SaveButton saved={saved} title={post.title} onPress={onToggleSave} />
       </View>
     </View>
@@ -465,15 +455,6 @@ function SheetFilters({
   const set = (change: Partial<OpportunityFilters>) => onChange({ ...filters, ...change });
   return (
     <View className="gap-3">
-      <Chips
-        label={t.fieldType}
-        options={[
-          { value: "all", label: t.oppAll },
-          ...KINDS.map((k) => ({ value: k, label: t[typeLabel[k]] as string })),
-        ]}
-        value={filters.kind ?? "all"}
-        onChange={(k) => onChange(withKind(filters, k))}
-      />
       {filters.kind === "scholarship" ? (
         <>
           <ChoiceList
@@ -681,8 +662,7 @@ function FilterRow({
   );
 }
 
-/** The type of post as a row of pills, as on the canvas (U03): All, Jobs, Partnerships and the rest. */
-function TypePills({
+function OpportunityCategories({
   filters,
   apply,
 }: {
@@ -690,17 +670,36 @@ function TypePills({
   apply: (next: OpportunityFilters) => void;
 }) {
   const { t } = useLanguage();
+  const categories = [
+    { value: "all", label: t.oppAll },
+    ...KINDS.map((kind) => ({ value: kind, label: t[pluralLabel[kind]] as string })),
+  ];
   return (
-    <Chips
-      hideLabel
-      label={t.fieldType}
-      options={[
-        { value: "all", label: t.oppAll },
-        ...KINDS.map((k) => ({ value: k as string, label: t[pluralLabel[k]] as string })),
-      ]}
-      value={filters.kind ?? "all"}
-      onChange={(k) => apply(withKind(filters, k))}
-    />
+    <View
+      role="radiogroup"
+      aria-label={t.fieldType}
+      className="kc-opportunity-categories flex-row flex-wrap gap-x-1 gap-y-0.5"
+    >
+      {categories.map(({ value, label }) => {
+        const selected = value === (filters.kind ?? "all");
+        return (
+          <Pressable
+            key={value}
+            role="radio"
+            aria-label={label}
+            aria-checked={selected}
+            onPress={() => apply(withKind(filters, value))}
+            className={`min-h-[48px] justify-center border-b-[3px] px-2.5 active:opacity-70 ${selected ? "border-blue" : "border-transparent"}`}
+          >
+            <Text
+              className={`text-sm ${selected ? "font-figtree-bold text-navy" : "font-figtree-semibold text-ink-2"}`}
+            >
+              {label}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
   );
 }
 
@@ -718,12 +717,14 @@ export function OpportunitiesList({
   api,
   alerts,
   canPost,
+  initialKind,
   now = new Date(),
 }: {
   api: OpportunityBrowseApi;
   alerts?: JobAlertsApi;
   /** O14: whether this member may post (Level 3, posting not paused). The server checks again. */
   canPost?: () => Promise<boolean>;
+  initialKind?: PostKind;
   now?: Date;
 }) {
   const { t, language } = useLanguage();
@@ -759,7 +760,9 @@ export function OpportunitiesList({
   const regions = sorted(regionsLoad);
   const sectors = sorted(sectorsLoad);
   const fields = fieldsLoad.state === "ready" ? fieldsLoad.value : [];
-  const [filters, setFilters] = useState<OpportunityFilters>({});
+  const [filters, setFilters] = useState<OpportunityFilters>(() =>
+    initialKind ? { kind: initialKind } : {},
+  );
   const [draft, setDraft] = useState<OpportunityFilters>({});
   const [typed, setTyped] = useState("");
   const phone = usePhone();
@@ -819,14 +822,18 @@ export function OpportunitiesList({
     setBusy(false);
   };
 
-  const filterCount = [
-    filters.kind,
-    filters.region,
-    filters.sector,
-    filters.employment,
-    filters.postedWithin,
-  ].filter((v) => v !== undefined).length;
-  const filtered = filterCount > 0 || Boolean(filters.q);
+  const refinements = [
+    { label: labelOf(regions, filters.region) ?? filters.region, clear: { region: undefined } },
+    { label: labelOf(sectors, filters.sector) ?? filters.sector, clear: { sector: undefined } },
+    { label: labelOf(employmentChoices(t), filters.employment), clear: { employment: undefined } },
+    {
+      label: filters.postedWithin ? t.oppPostedWithin(filters.postedWithin) : null,
+      clear: { postedWithin: undefined },
+    },
+    { label: labelOf(levelChoices(t), filters.level), clear: { level: undefined } },
+    { label: labelOf(fields, filters.field) ?? filters.field, clear: { field: undefined } },
+  ].filter(({ label }) => Boolean(label));
+  const filtered = refinements.length > 0 || Boolean(filters.kind || filters.q);
   const noSkills = skillCount.state === "ready" && !hasSkills;
   const kinds = filters.kind ? (t[pluralLabel[filters.kind]] as string) : null;
   const regionName = labelOf(regions, filters.region);
@@ -856,8 +863,8 @@ export function OpportunitiesList({
     ) : null;
 
   const tabs = (
-    <View className="flex-row items-end gap-5 border-b border-line">
-      <View role="tablist" aria-label={t.oppSortBy} className="flex-row gap-5">
+    <View className="self-start border-b border-line">
+      <View role="tablist" aria-label={t.oppSortBy} className="flex-row gap-1">
         {(["best", "newest"] as const).map((tab) => {
           const on = (tab === "best") === best;
           return (
@@ -869,10 +876,10 @@ export function OpportunitiesList({
                 setChosen(tab);
                 reset();
               }}
-              className={`min-h-[44px] justify-center border-b-[3px] px-0.5 ${on ? "border-navy" : "border-transparent"}`}
+              className={`min-h-[44px] justify-center border-b-[3px] px-3 active:opacity-70 ${on ? "border-navy" : "border-transparent"}`}
             >
               <Text
-                className={`text-[15px] ${on ? "font-figtree-bold text-ink" : "font-figtree-medium text-ink-2"}`}
+                className={`text-[15px] ${on ? "font-figtree-bold text-navy" : "font-figtree-medium text-ink-2"}`}
               >
                 {tab === "best" ? t.oppBestMatches : t.oppNewest}
               </Text>
@@ -909,15 +916,17 @@ export function OpportunitiesList({
     ) : (
       <>
         {
-          <View className="gap-3">
-            {posts.map((post) => (
-              <OpportunityTile
-                key={post.id}
-                post={post}
-                saved={saved.isSaved(post.id)}
-                onToggleSave={() => act("save", () => saved.toggle(post.id))}
-                now={now}
-              />
+          <View className="overflow-hidden rounded-[18px] border border-line bg-surface">
+            {posts.map((post, index) => (
+              <View key={post.id} className={index > 0 ? "border-t border-line" : ""}>
+                <OpportunityTile
+                  post={post}
+                  saved={saved.isSaved(post.id)}
+                  onToggleSave={() => act("save", () => saved.toggle(post.id))}
+                  now={now}
+                  withType={withType}
+                />
+              </View>
             ))}
           </View>
         }
@@ -937,133 +946,63 @@ export function OpportunitiesList({
     </Text>
   );
 
-  if (phone)
-    return (
-      <View className="gap-3">
-        <View className="flex-row items-start justify-between gap-2">
-          <View className="min-w-0 flex-1 gap-1">
-            <Text
-              role="heading"
-              aria-level={1}
-              className="font-figtree-extrabold text-[24px] leading-[28px] text-navy"
-            >
-              {t.navOpportunities}
-            </Text>
-            <Text className="font-figtree text-[13px] text-ink-2">{t.oppSubtitleShort}</Text>
-          </View>
-          {postButton}
-        </View>
-        <View className="flex-row flex-wrap gap-2">
-          <LinkButton
-            href="/opportunities/saved"
-            label={t.savedCount(saved.count)}
-            className="min-h-[44px] flex-row items-center gap-1.5 rounded-full border border-line-2 bg-surface px-4"
-          >
-            <Bookmark size={16} color={palette.navy} aria-hidden />
-            <Text className="font-figtree-semibold text-[14px] text-navy">
-              {t.savedCount(saved.count)}
-            </Text>
-          </LinkButton>
-          <LinkButton
-            href="/opportunities/responses"
-            label={t.respMineTitle}
-            className="min-h-[44px] items-center justify-center rounded-full border border-line-2 bg-surface px-4"
-          >
-            <Text className="font-figtree-semibold text-[14px] text-navy">{t.respMineTitle}</Text>
-          </LinkButton>
-          <LinkButton
-            href="/opportunities/mine"
-            label={t.myPostsTitle}
-            className="min-h-[44px] items-center justify-center rounded-full border border-line-2 bg-surface px-4"
-          >
-            <Text className="font-figtree-semibold text-[14px] text-navy">{t.myPostsTitle}</Text>
-          </LinkButton>
-        </View>
-        <View className="flex-row items-center gap-2">
-          {searchBox}
-          <FilterSheet
-            count={filterCount}
-            onApply={() => apply(draft)}
-            onClear={() => {
-              setDraft({});
-              apply({});
-            }}
-          >
-            <SheetFilters
-              filters={draft}
-              onChange={setDraft}
-              regions={regions}
-              sectors={sectors}
-              fields={fields}
-            />
-          </FilterSheet>
-        </View>
-        <LinkButton
-          href="/opportunities/scan"
-          label={t.scanTitle}
-          className="min-h-[52px] flex-row items-center justify-center gap-2 rounded-[18px] bg-navy px-4"
-        >
-          <ScanSearch size={18} color={palette.navyInk} aria-hidden />
-          <Text className="font-figtree-bold text-[15px] text-white">{t.scanTitle}</Text>
-        </LinkButton>
-        {tabs}
-        {noSkills ? (
-          <View className="flex-row flex-wrap items-center justify-between gap-2 rounded-card bg-blue-soft px-4 py-3">
-            <Text className="flex-1 font-figtree text-sm text-ink">{t.oppAddSkillsForMatches}</Text>
-            <AddSkillsLink />
-          </View>
-        ) : null}
-        {listLine}
-        {list}
-        {alerts ? (
-          <View className="rounded-card border border-line bg-surface px-5 py-3">
-            <AlertSwitch api={alerts} filters={filters} />
-          </View>
-        ) : null}
-      </View>
-    );
+  const utility =
+    "min-h-[48px] flex-row items-center justify-center gap-2 rounded-xl px-3 active:bg-blue-soft";
 
-  const pill =
-    "min-h-[48px] flex-row items-center justify-center gap-2 rounded-full border border-line-2 bg-surface px-5";
+  const toolRow = "min-h-[48px] flex-row items-center gap-3 px-4 py-2 active:bg-surface-2";
+
   return (
-    <View className="gap-5">
-      <View className="flex-row flex-wrap items-start justify-between gap-4">
-        <View className="min-w-0 flex-1 basis-[420px] gap-1.5">
+    <View className="kc-brand-web kc-opportunities gap-4 sm:gap-5">
+      <View className="kc-opportunity-intro flex-row flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-card border border-line bg-surface p-4 sm:p-6">
+        <View className="kc-opportunity-intro-copy min-w-[150px] flex-1 gap-1">
           <Text
             role="heading"
             aria-level={1}
-            className="font-figtree-extrabold text-[32px] leading-[37px] text-navy"
+            className="font-figtree-extrabold text-[29px] leading-[34px] tracking-[-0.6px] text-ink sm:text-[38px] sm:leading-[44px]"
           >
             {t.navOpportunities}
           </Text>
-          <Text className="font-figtree text-[15px] leading-[22px] text-ink-2">
-            {t.oppSubtitle}
+          <Text className="font-figtree text-sm text-ink-2">
+            {phone ? t.oppSubtitleShort : t.oppSubtitle}
           </Text>
         </View>
-        <View className="flex-row flex-wrap items-center gap-3">
+        <View className="flex-row flex-wrap items-center gap-2">
           <LinkButton
             href="/opportunities/saved"
             label={t.savedCount(saved.count)}
-            className={pill}
+            className={`${utility} border border-line-2 bg-surface`}
           >
-            <Bookmark size={18} color={palette.navy} aria-hidden />
-            <Text className="font-figtree-semibold text-[14px] text-navy">
+            <Bookmark size={17} color={palette.navy} aria-hidden />
+            <Text className="font-figtree-semibold text-sm text-navy">
               {t.savedCount(saved.count)}
             </Text>
-          </LinkButton>
-          <LinkButton href="/opportunities/responses" label={t.respMineTitle} className={pill}>
-            <Text className="font-figtree-semibold text-[14px] text-navy">{t.respMineTitle}</Text>
-          </LinkButton>
-          <LinkButton href="/opportunities/mine" label={t.myPostsTitle} className={pill}>
-            <Text className="font-figtree-semibold text-[14px] text-navy">{t.myPostsTitle}</Text>
           </LinkButton>
           {postButton}
         </View>
       </View>
-      <View className="flex-row">{searchBox}</View>
-      <TypePills filters={filters} apply={apply} />
-      <View className="flex-row flex-wrap items-start gap-4">
-        <View className="min-w-0 flex-1 basis-[600px] gap-3">
+
+      <View className="kc-opportunity-controls gap-3 rounded-xl border border-line bg-surface p-3 sm:p-4">
+        <View className="flex-row items-center gap-2">
+          {searchBox}
+          {phone ? (
+            <FilterSheet
+              count={refinements.length}
+              onApply={() => apply(draft)}
+              onClear={() => apply({ kind: filters.kind })}
+              onOpen={() => setDraft(filters)}
+            >
+              <SheetFilters
+                filters={draft}
+                onChange={setDraft}
+                regions={regions}
+                sectors={sectors}
+                fields={fields}
+              />
+            </FilterSheet>
+          ) : null}
+        </View>
+        <OpportunityCategories filters={filters} apply={apply} />
+        {phone ? null : (
           <FilterRow
             filters={filters}
             apply={apply}
@@ -1072,80 +1011,82 @@ export function OpportunitiesList({
             fields={fields}
             boxed
           />
-          {alerts ? (
-            <View className="rounded-card border border-line bg-surface px-5 py-3">
-              <AlertSwitch api={alerts} filters={filters} />
-            </View>
-          ) : null}
-          <View className="flex-row flex-wrap items-end justify-between gap-3">
+        )}
+        {refinements.length ? (
+          <View className="flex-row flex-wrap gap-2">
+            {refinements.map(({ label, clear }) => (
+              <Pressable
+                key={Object.keys(clear)[0]}
+                role="button"
+                aria-label={t.oppRemoveFilter(label ?? "")}
+                onPress={() => apply({ ...filters, ...clear })}
+                className="min-h-[44px] flex-row items-center gap-2 rounded-full bg-blue-soft px-3"
+              >
+                <Text className="font-figtree-semibold text-sm text-navy">{label}</Text>
+                <X size={15} color={palette.navy} aria-hidden />
+              </Pressable>
+            ))}
+          </View>
+        ) : null}
+      </View>
+
+      <View className="kc-opportunity-columns gap-5">
+        <View className="min-w-0 flex-1 gap-3">
+          <View className="flex-row flex-wrap items-center justify-between gap-x-3 gap-y-1">
             {listLine}
             {tabs}
           </View>
-          {phone ? null : list}
-        </View>
-        <View className="w-[448px] max-w-full gap-4">
-          <View className="gap-3 rounded-card bg-navy px-5 py-5">
-            <View className="flex-row items-center gap-2">
-              <ScanSearch size={20} color={palette.navyInk} aria-hidden />
-              <Text
-                role="heading"
-                aria-level={2}
-                className="font-figtree-bold text-[18px] text-white"
-              >
-                {t.scanTitle}
-              </Text>
-            </View>
-            <Text className="font-figtree text-[14px] leading-[21px] text-white">
-              {t.oppScanCardText}
-            </Text>
-            <LinkButton
-              href="/opportunities/scan"
-              label={t.oppScanNow}
-              className="min-h-[48px] items-center justify-center self-start rounded-full bg-blue-soft px-5"
-            >
-              <Text className="font-figtree-semibold text-[15px] text-navy">{t.oppScanNow}</Text>
-            </LinkButton>
-            {noSkills ? (
-              <View className="flex-row flex-wrap items-center gap-x-2">
-                <Text className="font-figtree text-[12px] text-navy-ink">
-                  {t.oppAddSkillsForMatches}
-                </Text>
-                <LinkButton
-                  href="/profile/edit"
-                  label={t.oppAddSkills}
-                  className="min-h-[32px] justify-center"
-                >
-                  <Text className="font-figtree-bold text-[12px] text-white underline">
-                    {t.oppAddSkills}
-                  </Text>
-                </LinkButton>
-              </View>
-            ) : null}
-          </View>
           {filters.kind === "tender" ? (
-            <View className="gap-2.5 rounded-card bg-warn-soft px-5 py-[18px]">
-              <View className="flex-row items-center gap-2">
-                <Lock size={16} color={palette.warnText} aria-hidden />
-                <Text
-                  role="heading"
-                  aria-level={2}
-                  className="font-figtree-bold text-[16px] text-warn-text"
-                >
-                  {t.oppTendersNeedBusiness}
-                </Text>
-              </View>
-              <Text className="font-figtree text-[14px] leading-[21px] text-ink">
-                {t.oppTendersNeedBusinessText}
+            <View className="flex-row flex-wrap items-center justify-between gap-x-3 rounded-card bg-warn-soft px-4 py-2">
+              <Text className="font-figtree-semibold text-sm text-warn-text">
+                {t.oppTendersNeedBusiness}
               </Text>
-              <LinkButton
-                href="/business"
-                label={t.verifyBusinessLink}
-                className="min-h-[40px] items-center justify-center rounded-full bg-navy px-5"
-              >
-                <Text className="font-figtree-semibold text-[14px] text-white">
-                  {t.verifyBusinessLink}
-                </Text>
+              <LinkButton href="/business" label={t.verifyBusinessLink} className={utility}>
+                <Text className="font-figtree-bold text-sm text-navy">{t.verifyBusinessLink}</Text>
               </LinkButton>
+            </View>
+          ) : null}
+          {list}
+          {noSkills ? (
+            <View className="flex-row flex-wrap items-center justify-between gap-x-2 rounded-card bg-blue-soft px-4 py-2">
+              <Text className="font-figtree text-sm text-ink">{t.oppAddSkillsForMatches}</Text>
+              <AddSkillsLink />
+            </View>
+          ) : null}
+        </View>
+        <View className="kc-opportunity-tools min-w-0 gap-3">
+          <View className="overflow-hidden rounded-[18px] border border-line bg-surface">
+            <LinkButton href="/opportunities/scan" label={t.scanTitle} className={toolRow}>
+              <View className="h-8 w-8 items-center justify-center rounded-lg bg-blue-soft">
+                <ScanSearch size={17} color={palette.navy} aria-hidden />
+              </View>
+              <Text className="flex-1 font-figtree-bold text-sm text-navy">{t.scanTitle}</Text>
+              <ChevronRight size={16} color={palette.ink2} aria-hidden />
+            </LinkButton>
+            <LinkButton
+              href="/opportunities/responses"
+              label={t.respMineTitle}
+              className={`${toolRow} border-t border-line`}
+            >
+              <Text className="flex-1 font-figtree-semibold text-sm text-ink">
+                {t.respMineTitle}
+              </Text>
+              <ChevronRight size={16} color={palette.ink2} aria-hidden />
+            </LinkButton>
+            <LinkButton
+              href="/opportunities/mine"
+              label={t.myPostsTitle}
+              className={`${toolRow} border-t border-line`}
+            >
+              <Text className="flex-1 font-figtree-semibold text-sm text-ink">
+                {t.myPostsTitle}
+              </Text>
+              <ChevronRight size={16} color={palette.ink2} aria-hidden />
+            </LinkButton>
+          </View>
+          {alerts && filters.kind !== "scholarship" ? (
+            <View className="rounded-[18px] border border-line bg-surface px-4 py-3">
+              <AlertSwitch api={alerts} filters={filters} />
             </View>
           ) : null}
         </View>
@@ -1359,18 +1300,18 @@ export function OpportunityDetailScreen({
   if (!phone) {
     const place = placeLine(t, post, language);
     return (
-      <View className="gap-4">
+      <View className="kc-brand-web kc-opportunities kc-opportunity-detail gap-4">
         <LinkButton
           href="/opportunities"
           label={t.oppBackLink}
-          className="min-h-[36px] flex-row items-center gap-1.5 self-start"
+          className="min-h-[48px] flex-row items-center gap-1.5 self-start"
         >
           <ChevronLeft size={16} color={palette.navy} aria-hidden />
           <Text className="font-figtree-semibold text-[15px] text-navy underline">
             {t.oppBackLink}
           </Text>
         </LinkButton>
-        <View className="flex-row items-start gap-4">
+        <View className="kc-opportunity-detail-columns flex-row items-start gap-5">
           <View className="min-w-0 flex-1 gap-4">
             <View className="gap-3 rounded-card border border-line bg-surface px-6 py-6">
               <View className="flex-row flex-wrap items-center gap-2">
@@ -1416,7 +1357,7 @@ export function OpportunityDetailScreen({
                 </View>
               </View>
               {post.readOnly ? <Message tone="info" text={t.oppReadOnly} /> : null}
-              <Text className="font-figtree text-[16px] leading-[26px] text-ink">
+              <Text className="kc-opportunity-description border-t border-line pt-4 font-figtree text-[16px] leading-[26px] text-ink">
                 {post.description}
               </Text>
               {role ? <Text className="font-figtree text-[14px] text-ink-2">{role}</Text> : null}
@@ -1453,7 +1394,7 @@ export function OpportunityDetailScreen({
             </View>
             {tender ? <TenderSection api={api} tender={tender} closingAt={post.closingAt} /> : null}
           </View>
-          <View className="w-[536px] max-w-full gap-4">
+          <View className="kc-opportunity-apply-panel min-w-0 gap-3 rounded-card border border-line bg-surface p-4">
             {action}
             {post.isMine ? (
               <LinkButton
@@ -1487,7 +1428,7 @@ export function OpportunityDetailScreen({
   }
 
   return (
-    <View className="gap-4">
+    <View className="kc-brand-web kc-opportunities kc-opportunity-detail gap-4">
       <InPhoneBand
         back={{ label: t.oppBack, href: "/opportunities" }}
         title={post.title}
@@ -1573,10 +1514,7 @@ export function OpportunityDetailScreen({
       )}
       <Text className="font-figtree text-[13px] leading-5 text-ink-2">{feeLine}</Text>
       {action && !tender ? (
-        <View
-          style={stickToBottom}
-          className="-mx-5 -mb-4 border-t border-line bg-surface px-5 pb-4 pt-3"
-        >
+        <View style={stickToBottom} className="rounded-xl border border-line bg-surface p-3">
           {action}
         </View>
       ) : null}
@@ -1604,7 +1542,7 @@ export function SavedOpportunities({
   const shown = loaded.state === "ready" ? loaded.value.filter((s) => !removed.has(s.id)) : [];
 
   return (
-    <View className="w-full max-w-[1200px] gap-5 self-center">
+    <View className="kc-brand-web kc-opportunities w-full max-w-[1200px] gap-5 self-center">
       <PageHeader
         back={{ label: t.navOpportunities, href: "/opportunities" }}
         title={t.savedTitle}

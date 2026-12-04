@@ -1,0 +1,81 @@
+.kc-brand-web.kc-home [role="heading"] {
+  font-family: var(--kc-display-font);
+}
+
+.kc-home .kc-home-title {
+  font-size: clamp(1.75rem, 4vw, 3.5rem);
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+
+.kc-home-spotlight {
+  background:
+    radial-gradient(ellipse at 15% 5%, var(--kc-blue-soft), transparent 70%), var(--kc-surface);
+}
+
+.kc-home .kc-home-greeting {
+  padding: clamp(1.125rem, 3vw, 2.75rem);
+}
+
+.kc-home .kc-home-quick-actions {
+  align-items: stretch;
+}
+
+@media (max-width: 43.75rem) {
+  .kc-home .kc-home-quick-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  }
+
+  .kc-home-quick-actions .kc-home-action {
+    padding: 0.625rem 0.75rem;
+  }
+
+  .kc-home-quick-actions .kc-home-action svg {
+    flex-shrink: 0;
+  }
+
+  .kc-home-quick-actions .kc-home-verify-shortcut {
+    grid-column: 1 / -1;
+  }
+}
+
+.kc-home :is(a, button, [role="button"]):focus-visible {
+  outline: 2px solid var(--kc-focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .kc-home-action:hover {
+    border-color: var(--kc-blue);
+  }
+
+  .kc-home :is(.kc-home-action, .kc-home-verification a).bg-blue:hover {
+    background: var(--kc-royal-strong);
+  }
+
+  .kc-home-action.bg-surface:hover {
+    background: var(--kc-blue-soft);
+  }
+}
+
+@media (min-width: 55rem) {
+  .kc-home .kc-home-spotlight {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  }
+
+  .kc-home .kc-home-spotlight-picture {
+    position: relative;
+    display: block;
+    min-height: 13rem;
+    background: var(--kc-blue-soft);
+    clip-path: polygon(15% 0, 100% 0, 100% 100%, 0 100%);
+  }
+
+  .kc-home-spotlight-picture > * {
+    position: absolute;
+    inset: 0;
+  }
+}

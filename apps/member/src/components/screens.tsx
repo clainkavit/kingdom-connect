@@ -3,7 +3,9 @@ import { Fragment } from "react";
 import { Text, View } from "react-native";
 import { useLanguage } from "../lib/language";
 import ChevronLeft from "lucide-react-native/icons/chevron-left";
+import ChevronRight from "lucide-react-native/icons/chevron-right";
 import { LinkButton } from "./link-button";
+import { NavIcon } from "./nav-icon";
 import { usePalette } from "./palette";
 import { usePhone } from "./sheet";
 import { usePhoneHeader } from "./phone-header";
@@ -120,16 +122,15 @@ export function AccountList({ profileNote }: { profileNote?: React.ReactNode } =
           <LinkButton
             href={item.href}
             label={t[item.key]}
-            className={`min-h-[52px] flex-row items-center justify-between px-4 ${i < accountItems.length - 1 ? "border-b border-line" : ""}`}
+            className={`kc-account-row min-h-[64px] flex-row items-center gap-3 px-4 ${i < accountItems.length - 1 ? "border-b border-line" : ""}`}
           >
-            <Text
-              className={`text-[15px] ${item.href === "/reports" ? "font-figtree-semibold text-bad-text" : "font-figtree text-ink"}`}
-            >
+            <View className="kc-account-icon h-10 w-10 items-center justify-center rounded-xl bg-blue-soft">
+              <NavIcon name={item.icon} size={19} color="#4a2c82" />
+            </View>
+            <Text className="min-w-0 flex-1 font-figtree-semibold text-[15px] text-ink">
               {t[item.key]}
             </Text>
-            <Text aria-hidden className="font-figtree text-[15px] text-ink-2">
-              ›
-            </Text>
+            <ChevronRight size={17} aria-hidden />
           </LinkButton>
           {item.href === "/profile" ? profileNote : null}
         </Fragment>

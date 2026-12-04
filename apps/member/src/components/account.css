@@ -1,0 +1,47 @@
+.kc-brand-web.kc-account [role="heading"] {
+  font-family: var(--kc-display-font);
+  overflow-wrap: anywhere;
+}
+
+.kc-account-intro {
+  background:
+    radial-gradient(ellipse at 12% 0%, var(--kc-blue-soft), transparent 75%), var(--kc-surface);
+}
+
+.kc-account-intro [role="heading"] {
+  margin-block: 0;
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  line-height: 1.15;
+}
+
+.kc-account-row > svg,
+.kc-account-icon svg {
+  stroke: var(--kc-blue);
+}
+
+.kc-account-logout svg {
+  stroke: var(--kc-bad-text);
+}
+
+.kc-account [role="switch"] + [role="switch"] {
+  border-top: 1px solid var(--kc-line);
+}
+
+.kc-reports .kc-report-row + .kc-report-row {
+  border-top: 1px solid var(--kc-line);
+}
+
+.kc-reports .kc-report-row {
+  overflow-wrap: anywhere;
+}
+
+.kc-account :is(a, input, button, [role="button"], [role="switch"]):focus-visible {
+  outline: 2px solid var(--kc-focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .kc-account-row:hover {
+    background: var(--kc-bg);
+  }
+}

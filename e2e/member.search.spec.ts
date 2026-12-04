@@ -23,7 +23,8 @@ test("a Member searches from the top bar and finds a person and an opportunity (
 
   const reader = await createMember(`e2e_search_reader_${stamp}`);
   await signInAs(page, `e2e_search_reader_${stamp}`, reader.email);
-  const box = page.getByLabel("Search Kingdom Connect");
+  await page.getByRole("button", { name: "Search Kingdom Connect", exact: true }).click();
+  const box = page.getByRole("textbox", { name: "Search Kingdom Connect" });
   await box.fill(word);
   await box.press("Enter");
 

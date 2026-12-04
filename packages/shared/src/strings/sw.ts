@@ -1177,6 +1177,8 @@ export const sw: Strings = {
     "Hatukuweza kupakia miunganisho yako. Angalia mtandao wako, kisha ujaribu tena.",
   actionFailed: "Haikufanikiwa. Angalia mtandao wako, kisha ujaribu tena.",
   noMessagesTitle: "Bado hakuna jumbe",
+  messagesNoMatches: "Hakuna mazungumzo yanayolingana na utafutaji wako",
+  messagesNoUnread: "Hakuna mazungumzo ambayo hujasoma",
   noMessagesMessage:
     "Mtumie ujumbe mtu uliyeunganishwa naye kutoka kwenye wasifu wake au kwenye Miunganisho.",
   messagesLoadFailed: "Hatukuweza kupakia jumbe zako. Angalia mtandao wako, kisha ujaribu tena.",
@@ -1227,6 +1229,7 @@ export const sw: Strings = {
     "Umzuie mwanachama huyu? Hamtaonana tena, na muunganisho au ombi lolote kati yenu litaisha.",
   memberBlocked: "Umemzuia mwanachama huyu.",
   myReportsTitle: "Ripoti zangu",
+  myReportsIntro: "Fuatilia ripoti ulizowasilisha na uone matokeo ya kila ukaguzi.",
   noReports: "Hujaripoti chochote",
   noReportsMessage:
     "Mtu akikuomba pesa au akifanya vibaya, mripoti kutoka kwenye wasifu wake au kwenye mazungumzo.",
@@ -1514,6 +1517,7 @@ export const sw: Strings = {
   quickActions: "Vitendo vya haraka",
   actionShareIdea: "Shiriki wazo",
   actionScan: "Tafuta fursa",
+  actionBrowseOpportunities: "Vinjari fursa",
   actionPostTraining: "Chapisha mafunzo",
   actionPostOpportunity: "Chapisha fursa",
   upgradeToPost: "Thibitisha biashara yako ili kuchapisha fursa",
@@ -1836,6 +1840,7 @@ export const sw: Strings = {
   oppPluralScholarship: "Ufadhili wa masomo",
   oppRolling: "Wakati wowote: omba sasa",
   oppStudyLabel: "Ngazi na fani",
+  oppRemoveFilter: (label: string) => `Ondoa kichujio: ${label}`,
   oppListLine: (kinds: string | null, region: string | null, best: boolean) =>
     `${kinds ?? "Fursa"}${region ? ` mkoani ${region}` : ""}, ${best ? "zinazokufaa zaidi kwanza" : "mpya kwanza"}`,
   oppPosted: "Ilitangazwa",
@@ -2420,7 +2425,11 @@ export const sw: Strings = {
   anyRegion: "Mkoa wowote",
   anyTime: "Wakati wowote",
   oppSubtitleShort: "Kazi, ushirikiano, zabuni na zaidi",
-  homeWelcome: (name: string) => `Karibu, ${name}`,
+  homeGreeting: (name: string, hour: number) => {
+    const greeting =
+      hour < 12 ? "Habari za asubuhi" : hour < 18 ? "Habari za mchana" : "Habari za jioni";
+    return name ? `${greeting}, ${name}` : greeting;
+  },
   homePosterBadge: "Mtangazaji wa fursa",
   homeYourProfile: "Wasifu wako",
   homeComplete: "umekamilika",
@@ -2704,6 +2713,15 @@ export const sw: Strings = {
     'Unaangalia kimya. Wamiliki wanaona "Imetazamwa na wawekezaji N", si jina lako. Hakuna mwingine anayeweza kuona kuwa wewe ni mwekezaji.',
   workConfirmPageTitle: "Thibitisha kazi",
   workConfirmFrom: (name: string) => `Kutoka kwa ${name}`,
+  landingPitchTitle: "Gundua fursa zilizo mbele yako.",
+  landingPitchBody:
+    "Pata kazi, zabuni na ufadhili wa masomo. Kutana na wanachama waliothibitishwa kote Tanzania.",
+  landingExamples: "Mifano ya fursa",
+  landingExampleJob: "Afisa Fedha",
+  landingExampleTender: "Usambazaji wa Vifaa vya Ofisi",
+  landingExampleScholarship: "Ufadhili wa Shahada ya Kwanza ya Uhasibu",
+  landingScholarshipLabel: "Ufadhili wa masomo",
+  landingClosingLine: "Kutana na watu. Pata kazi. Jenga ujuzi.",
   landingTitle: "Pata watu, fursa na mawazo ya kukua pamoja",
   landingBody: "Jukwaa la wanachama pekee kwa Tanzania. Kila mwanachama amethibitishwa.",
   legalLanguage: "Lugha ya maandishi",

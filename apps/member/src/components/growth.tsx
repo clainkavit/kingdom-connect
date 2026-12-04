@@ -101,7 +101,7 @@ function UpcomingRow({ item, last }: { item: Upcoming; last: boolean }) {
     <LinkButton
       href={href}
       label={item.title}
-      className={`flex-row items-center gap-4 px-[18px] py-4 ${last ? "" : "border-b border-line"}`}
+      className={`kc-growth-event flex-row items-center gap-3 px-3 py-4 sm:gap-4 sm:px-[18px] ${last ? "" : "border-b border-line"}`}
     >
       <DateTile at={item.startsAt} kind={item.kind} />
       <View className="min-w-0 flex-1 gap-0.5">
@@ -115,23 +115,25 @@ function UpcomingRow({ item, last }: { item: Upcoming; last: boolean }) {
           {[when, item.where].filter(Boolean).join(" · ")}
         </Text>
       </View>
-      {item.going ? (
-        <Text className="rounded-full bg-good-soft px-2.5 py-1 font-figtree-bold text-[12px] text-good-text">
-          {t.growthGoing}
-        </Text>
-      ) : item.waitlist !== null ? (
-        <Text className="rounded-full bg-warn-soft px-2.5 py-1 font-figtree-bold text-[12px] text-warn-text">
-          {t.growthWaitlist(item.waitlist)}
-        </Text>
-      ) : item.seatsLeft !== null && item.seatsLeft <= 10 ? (
-        <Text className="rounded-full bg-warn-soft px-2.5 py-1 font-figtree-bold text-[12px] text-warn-text">
-          {item.seatsLeft === 0 ? t.growthFull : t.growthSeatsLeft(item.seatsLeft)}
-        </Text>
-      ) : (
-        <View className="min-h-[36px] justify-center rounded-full border border-navy px-4">
-          <Text className="font-figtree-semibold text-[13px] text-navy">{t.growthRegister}</Text>
-        </View>
-      )}
+      <View className="kc-growth-event-status min-w-0 items-start">
+        {item.going ? (
+          <Text className="rounded-full bg-good-soft px-2.5 py-1 font-figtree-bold text-[12px] text-good-text">
+            {t.growthGoing}
+          </Text>
+        ) : item.waitlist !== null ? (
+          <Text className="rounded-full bg-warn-soft px-2.5 py-1 font-figtree-bold text-[12px] text-warn-text">
+            {t.growthWaitlist(item.waitlist)}
+          </Text>
+        ) : item.seatsLeft !== null && item.seatsLeft <= 10 ? (
+          <Text className="rounded-full bg-warn-soft px-2.5 py-1 font-figtree-bold text-[12px] text-warn-text">
+            {item.seatsLeft === 0 ? t.growthFull : t.growthSeatsLeft(item.seatsLeft)}
+          </Text>
+        ) : (
+          <View className="min-h-[36px] justify-center rounded-full border border-navy px-4">
+            <Text className="font-figtree-semibold text-[13px] text-navy">{t.growthRegister}</Text>
+          </View>
+        )}
+      </View>
     </LinkButton>
   );
 }
@@ -265,72 +267,76 @@ export function GrowthScreen({
       ? feed.value.training.find((x) => x.myStatus === "registered")
       : undefined;
 
-  const side = (
-    <View className={phone ? "gap-4" : "w-[280px] gap-4"}>
-      {plan ? (
-        <SideCard title={t.growthYourPlan}>
-          <Text className="font-figtree text-[13px] text-ink-2">
-            {t.growthPlanWith(plan.itemTitle, plan.otherName)}
-          </Text>
-          <View className="flex-row items-center justify-between">
+  const continuing =
+    plan || joined ? (
+      <View className="gap-4">
+        {plan ? (
+          <SideCard title={t.growthYourPlan}>
             <Text className="font-figtree text-[13px] text-ink-2">
-              {t.growthStepsDone(plan.confirmed, plan.milestones)}
+              {t.growthPlanWith(plan.itemTitle, plan.otherName)}
             </Text>
-          </View>
-          <Progress value={plan.milestones ? plan.confirmed / plan.milestones : 0} tone="navy" />
-          <LinkButton
-            href={`/plans/${plan.id}`}
-            label={t.growthOpenPlan}
-            className="-my-1.5 min-h-[44px] justify-center self-start"
-          >
-            <Text className="font-figtree-semibold text-[14px] text-navy underline">
-              {t.growthOpenPlan}
-            </Text>
-          </LinkButton>
-        </SideCard>
-      ) : null}
-      {joined ? (
-        <SideCard title={t.growthTrainingJoined}>
-          <Text className="font-figtree-bold text-[15px] text-ink">{joined.title}</Text>
-          <Text className="font-figtree text-[13px] text-ink-2">{joined.provider}</Text>
-          <LinkButton
-            href={`/training/${joined.id}`}
-            label={t.growthCourseMaterials}
-            className="-my-1.5 min-h-[44px] justify-center self-start"
-          >
-            <Text className="font-figtree-semibold text-[14px] text-navy underline">
-              {t.growthCourseMaterials}
-            </Text>
-          </LinkButton>
-        </SideCard>
-      ) : null}
-      <View className="gap-2 rounded-card border border-line bg-surface-2 px-5 py-5">
-        <Text role="heading" aria-level={2} className="font-figtree-bold text-[16px] text-ink">
-          {t.growthHaveIdea}
-        </Text>
-        <Text className="font-figtree text-[14px] leading-[21px] text-ink-2">
-          {t.growthHaveIdeaText}
-        </Text>
-        <LinkButton
-          href="/ideas/new"
-          label={t.ideasShare}
-          className="-my-1.5 min-h-[44px] justify-center self-start"
-        >
-          <Text className="font-figtree-semibold text-[14px] text-navy underline">
-            {t.ideasShare}
-          </Text>
-        </LinkButton>
+            <View className="flex-row items-center justify-between">
+              <Text className="font-figtree text-[13px] text-ink-2">
+                {t.growthStepsDone(plan.confirmed, plan.milestones)}
+              </Text>
+            </View>
+            <Progress value={plan.milestones ? plan.confirmed / plan.milestones : 0} tone="navy" />
+            <LinkButton
+              href={`/plans/${plan.id}`}
+              label={t.growthOpenPlan}
+              className="-my-1.5 min-h-[44px] justify-center self-start"
+            >
+              <Text className="font-figtree-semibold text-[14px] text-navy underline">
+                {t.growthOpenPlan}
+              </Text>
+            </LinkButton>
+          </SideCard>
+        ) : null}
+        {joined ? (
+          <SideCard title={t.growthTrainingJoined}>
+            <Text className="font-figtree-bold text-[15px] text-ink">{joined.title}</Text>
+            <Text className="font-figtree text-[13px] text-ink-2">{joined.provider}</Text>
+            <LinkButton
+              href={`/training/${joined.id}`}
+              label={t.growthCourseMaterials}
+              className="-my-1.5 min-h-[44px] justify-center self-start"
+            >
+              <Text className="font-figtree-semibold text-[14px] text-navy underline">
+                {t.growthCourseMaterials}
+              </Text>
+            </LinkButton>
+          </SideCard>
+        ) : null}
       </View>
+    ) : null;
+
+  const idea = (
+    <View className="gap-2 rounded-card border border-line bg-blue-soft px-5 py-5">
+      <Text role="heading" aria-level={2} className="font-figtree-bold text-[16px] text-blue">
+        {t.growthHaveIdea}
+      </Text>
+      <Text className="font-figtree text-[14px] leading-[21px] text-ink-2">
+        {t.growthHaveIdeaText}
+      </Text>
+      <LinkButton
+        href="/ideas/new"
+        label={t.ideasShare}
+        className="-my-1.5 min-h-[44px] justify-center self-start"
+      >
+        <Text className="font-figtree-semibold text-[14px] text-navy underline">
+          {t.ideasShare}
+        </Text>
+      </LinkButton>
     </View>
   );
 
   return (
-    <View className="w-full max-w-[1280px] gap-5 self-center">
-      <View className="gap-1">
+    <View className="kc-brand-web kc-growth w-full max-w-[1280px] gap-5 self-center">
+      <View className="kc-growth-intro gap-2 rounded-card border border-line bg-surface p-4 sm:p-6">
         <Text
           role="heading"
           aria-level={1}
-          className={`font-figtree-extrabold text-ink ${phone ? "text-[24px] leading-[29px]" : "text-[30px] leading-[36px]"}`}
+          className={`font-figtree-extrabold text-blue ${phone ? "text-[27px] leading-[32px]" : "text-[34px] leading-[41px]"}`}
         >
           {t.navGrowth}
         </Text>
@@ -338,7 +344,11 @@ export function GrowthScreen({
           <Text className="font-figtree text-[15px] text-ink-2">{t.growthIntro}</Text>
         )}
       </View>
-      <View role="navigation" aria-label={t.growthSections} className="flex-row flex-wrap gap-3">
+      <View
+        role="navigation"
+        aria-label={t.growthSections}
+        className="kc-growth-destinations flex-row flex-wrap gap-3"
+      >
         {sections.map((s) => {
           const Icon = s.icon;
           return (
@@ -346,7 +356,7 @@ export function GrowthScreen({
               key={s.href}
               href={s.href}
               label={t[s.key]}
-              className={`rounded-[14px] border border-line bg-surface ${phone ? "w-[48%] flex-grow gap-2.5 px-4 py-4" : "min-w-[220px] flex-1 flex-row items-center gap-3.5 px-[18px] py-4"}`}
+              className={`kc-growth-destination min-w-0 rounded-xl border border-line bg-surface ${phone ? "w-[48%] flex-grow gap-2.5 p-3" : "flex-1 flex-row items-center gap-3 p-4"}`}
             >
               <View
                 className={`h-[42px] w-[42px] items-center justify-center rounded-[12px] ${s.tone}`}
@@ -363,7 +373,8 @@ export function GrowthScreen({
           );
         })}
       </View>
-      <View className={phone ? "gap-4" : "flex-row items-start gap-6"}>
+      {phone ? continuing : null}
+      <View className={phone ? "gap-4" : "flex-row items-start gap-5"}>
         <View className="min-w-0 flex-1 gap-3">
           <View className="flex-row flex-wrap items-center justify-between gap-3">
             <Text
@@ -392,7 +403,13 @@ export function GrowthScreen({
           ) : (
             groups.map((g) => (
               <View key={g.title} className="gap-2">
-                <Text className="font-figtree-bold text-[14px] text-ink">{g.title}</Text>
+                <Text
+                  role="heading"
+                  aria-level={3}
+                  className="font-figtree-bold text-[14px] text-blue"
+                >
+                  {g.title}
+                </Text>
                 <View className="overflow-hidden rounded-card border border-line bg-surface">
                   {g.items.map((item, i) => (
                     <UpcomingRow key={item.key} item={item} last={i === g.items.length - 1} />
@@ -411,7 +428,10 @@ export function GrowthScreen({
             </Text>
           </LinkButton>
         </View>
-        {side}
+        <View className={phone ? "gap-4" : "kc-growth-side gap-4"}>
+          {phone ? null : continuing}
+          {idea}
+        </View>
       </View>
     </View>
   );

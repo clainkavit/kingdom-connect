@@ -12,7 +12,9 @@ test("the dashboard welcomes the Member and answers a request inline, with no co
   await requestConnection(asker.id, member.id, "We met at the youth meeting");
 
   await signInAs(page, `e2e_dash_${stamp}`, member.email);
-  await expect(page.getByText("Welcome, Dashboard")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /^Good (?:morning|afternoon|evening), Dashboard$/ }),
+  ).toBeVisible();
   await expect(page.getByText("We met at the youth meeting")).toBeVisible();
   await page.getByRole("button", { name: "Accept" }).click();
   await expect(page.getByText("No requests waiting")).toBeVisible();

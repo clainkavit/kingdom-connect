@@ -1,12 +1,106 @@
-#member-desktop-bar :is(a, button, [role="button"]):focus-visible {
-  outline: 2px solid var(--kc-blue);
+.kc-member-chrome :is(a, button, [role="button"], [role="menuitem"]):focus-visible {
+  outline: 2px solid var(--kc-focus);
   outline-offset: 2px;
+}
+
+.kc-member-chrome [role="button"],
+.kc-member-chrome a[aria-label] {
+  min-height: 48px;
+}
+
+.kc-member-chrome .kc-member-wordmark,
+.kc-member-phone-header [role="heading"] {
+  font-family: var(--kc-display-font);
+}
+
+.kc-member-chrome .kc-desktop-header-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr);
+  align-items: center;
+  align-content: center;
+  padding-block: 12px;
+}
+
+.kc-desktop-destinations .kc-member-nav-link[aria-current="page"] {
+  box-shadow:
+    inset 0 0 0 1px var(--kc-line),
+    0 1px 2px rgb(27 21 48 / 9%);
+}
+
+.kc-header-account-tools {
+  border-inline-start: 1px solid var(--kc-line);
+}
+
+.kc-header-search-trigger {
+  width: 48px;
+}
+
+.kc-header-search-trigger .kc-header-search-caption {
+  display: none;
+}
+
+@media (min-width: 76rem) {
+  .kc-desktop-destinations .kc-member-nav-link {
+    padding-inline: 1rem;
+  }
+
+  .kc-header-search-trigger {
+    width: auto;
+  }
+
+  .kc-header-search-trigger .kc-header-search-caption {
+    display: block;
+  }
+}
+
+.kc-desktop-utilities {
+  justify-self: end;
+}
+
+.kc-member-dock {
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
+}
+
+.kc-member-chrome.kc-member-tabs {
+  box-shadow: 0 3px 12px rgb(27 21 48 / 9%);
+}
+
+.kc-member-tabs .kc-member-tab[href="/opportunities"] {
+  flex-grow: 1.3;
+}
+
+.kc-member-tabs .kc-member-tab-label {
+  white-space: nowrap;
+}
+
+.kc-member-nav-link:active,
+.kc-member-tab:active {
+  background: var(--kc-blue-soft);
+}
+
+@media (hover: hover) {
+  .kc-member-nav-link:not([aria-current="page"]):hover,
+  .kc-header-search-trigger:hover,
+  .kc-member-tab:hover {
+    background: var(--kc-blue-soft);
+  }
+}
+
+@media (max-width: 359px) {
+  .kc-member-tabs .kc-member-tab-label {
+    font-size: 10px;
+    letter-spacing: -0.01em;
+  }
 }
 
 #member-header-search:focus {
   outline: none;
 }
 
-#member-header-search-field:focus-within {
-  border-color: var(--kc-field);
+#member-header-search-panel {
+  box-shadow: 0 8px 24px rgb(27 21 48 / 14%);
+}
+
+#member-header-search-panel:focus-within {
+  border-color: var(--kc-focus);
 }

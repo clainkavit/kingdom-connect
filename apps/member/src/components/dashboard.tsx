@@ -13,7 +13,8 @@ import ScanSearch from "lucide-react-native/icons/scan-search";
 import ShieldCheck from "lucide-react-native/icons/shield-check";
 import Store from "lucide-react-native/icons/store";
 import UserPlus from "lucide-react-native/icons/user-plus";
-import { Text, View } from "react-native";
+import { Image, Platform, Text, View } from "react-native";
+import memberPhoto from "../../assets/brand/joined-hands.jpg";
 import { useCachedLoad } from "../lib/cache";
 import type { ConnectionsApi, ReceivedRequest, SentRequest } from "../lib/connections";
 import type { DashboardApi, MyRegistration, Welcome } from "../lib/dashboard";
@@ -25,18 +26,16 @@ import { Message } from "./form";
 import { LinkButton } from "./link-button";
 import { Section } from "./profile";
 import { reasonText } from "../lib/scan";
-import { EmptyState, ErrorState, LoadingRows } from "./states";
+import { EmptyState, ErrorState, LoadingRows, SkeletonBlock } from "./states";
 import type { DashboardWidgetsApi } from "../lib/dashboard-widgets";
 import type { MemberNewsApi } from "../lib/news";
 import type { PeopleYouMayKnowApi } from "../lib/people-you-may-know";
 import { FeaturedList, LatestItems, NewsPreview } from "./dashboard-widgets";
-import { HomeCardLayout } from "./home-card-layout";
 import { closingDay } from "./opportunities";
 import { typeLabel } from "./opportunity-form";
 import { PosterHome } from "./poster-home";
 import { usePalette } from "./palette";
 import { PeopleYouMayKnow } from "./people-you-may-know";
-import { usePhoneHeader } from "./phone-header";
 import { usePhone } from "./sheet";
 
 type QuickAction = {
@@ -54,6 +53,13 @@ const quickActions: QuickAction[] = [
     minLevel: POSTER_LEVEL,
     posts: true,
     icon: Plus,
+  },
+  {
+    key: "actionBrowseOpportunities",
+    href: "/opportunities",
+    minLevel: 1,
+    posts: false,
+    icon: Briefcase,
   },
   { key: "actionShareIdea", href: "/ideas/new", minLevel: 1, posts: true, icon: Lightbulb },
   { key: "actionScan", href: "/opportunities/scan", minLevel: 1, posts: false, icon: ScanSearch },
@@ -125,7 +131,7 @@ function HomeHeader({ welcome, today }: { welcome: Welcome; today: Date }) {
     .filter((p) => p !== null)
     .map((p) => p[language])
     .join(", ");
-  const first = welcome.fullName.split(/\s+/)[0] ?? welcome.fullName;
+  const first = welcome.fullName.trim().split(/\s+/)[0] ?? "";
   const badges = (
     <View className="flex-row flex-wrap gap-2">
       <Chip tone="good" text={t.homeVerifiedMember} />
@@ -137,48 +143,43 @@ function HomeHeader({ welcome, today }: { welcome: Welcome; today: Date }) {
       {welcome.level >= POSTER_LEVEL ? <Chip tone="gold" text={t.homePosterBadge} /> : null}
     </View>
   );
-  const inBand = usePhoneHeader(
-    {
-      home: true,
-      title: t.homeWelcome(first),
-      detail: [formatDate(today, language), place].filter(Boolean).join(" · "),
-      below: badges,
-    },
-    phone,
-  );
   return (
-    <>
-      {inBand ? (
-        welcome.postingPaused ? (
-          <Text className="font-figtree text-sm text-ink-2">{t.postingPausedNote}</Text>
-        ) : null
-      ) : (
-        <View className="min-w-0 gap-1.5">
-          <View className="flex-row flex-wrap items-center gap-x-3">
-            <Text className="font-figtree text-[13px] text-ink-2">
-              {formatDate(today, language)}
-            </Text>
-            {place ? (
-              <View className="flex-row items-center gap-1">
-                <MapPin size={13} color={palette.ink2} aria-hidden />
-                <Text className="font-figtree text-[13px] text-ink-2">{place}</Text>
-              </View>
-            ) : null}
-          </View>
-          <Text
-            role="heading"
-            aria-level={1}
-            className="font-figtree-extrabold text-[32px] leading-[37px] text-navy"
-          >
-            {t.homeWelcome(first)}
+    <View className="kc-home-spotlight min-w-0 overflow-hidden rounded-card border border-line bg-surface">
+      <View className="kc-home-greeting min-w-0 items-start gap-3 p-5">
+        <View className="flex-row flex-wrap items-center gap-x-3 gap-y-1">
+          <Text className="font-figtree-medium text-[13px] text-ink-2">
+            {formatDate(today, language)}
           </Text>
-          {badges}
-          {welcome.postingPaused ? (
-            <Text className="font-figtree text-sm text-ink-2">{t.postingPausedNote}</Text>
+          {place ? (
+            <View className="flex-row items-center gap-1">
+              <MapPin size={14} color={palette.ink2} aria-hidden />
+              <Text className="font-figtree-medium text-[13px] text-ink-2">{place}</Text>
+            </View>
           ) : null}
         </View>
+        <Text
+          role="heading"
+          aria-level={1}
+          className="kc-home-title font-figtree-extrabold text-[28px] text-navy"
+        >
+          {t.homeGreeting(first, today.getHours())}
+        </Text>
+        {badges}
+        {welcome.postingPaused ? (
+          <Text className="font-figtree text-sm text-ink-2">{t.postingPausedNote}</Text>
+        ) : null}
+        <HomeActions welcome={welcome} primary />
+      </View>
+      {phone ? null : (
+        <View aria-hidden className="kc-home-spotlight-picture hidden">
+          <Image
+            source={memberPhoto}
+            resizeMode="cover"
+            style={{ width: "100%", height: "100%" }}
+          />
+        </View>
       )}
-    </>
+    </View>
   );
 }
 
@@ -190,10 +191,14 @@ function HomeActions({ welcome, primary }: { welcome: Welcome; primary: boolean 
   );
   const primaryAction =
     actions.find((a) => a.key === "actionPostOpportunity") ??
-    actions.find((a) => a.key === "actionScan");
+    actions.find((a) => a.key === "actionBrowseOpportunities");
   const visibleActions = actions.filter((a) => (a === primaryAction) === primary);
   return (
-    <View className={primary ? "items-start" : "flex-row flex-wrap items-center gap-2.5"}>
+    <View
+      className={
+        primary ? "items-start" : "kc-home-quick-actions flex-row flex-wrap items-center gap-2.5"
+      }
+    >
       {visibleActions.map((a) => {
         const Icon = a.icon;
         return (
@@ -201,11 +206,17 @@ function HomeActions({ welcome, primary }: { welcome: Welcome; primary: boolean 
             key={a.href}
             href={a.href}
             label={t[a.key] as string}
-            className={`min-h-[44px] flex-row items-center gap-2 rounded-full px-4 ${primary ? "bg-navy" : "border border-line bg-surface"}`}
+            className={`kc-home-action min-h-[48px] max-w-full flex-row items-center gap-2 rounded-xl px-4 ${primary ? "bg-blue text-blue-ink" : "border border-line bg-surface text-blue"}`}
           >
-            <Icon size={18} color={primary ? palette.navyInk : palette.navy} aria-hidden />
+            <Icon
+              size={18}
+              color={
+                Platform.OS === "web" ? "currentColor" : primary ? palette.blueInk : palette.blue
+              }
+              aria-hidden
+            />
             <Text
-              className={`font-figtree-semibold text-[14px] ${primary ? "text-white" : "text-navy"}`}
+              className={`min-w-0 shrink font-figtree-semibold text-[14px] ${primary ? "text-blue-ink" : "text-navy"}`}
             >
               {t[a.key] as string}
             </Text>
@@ -216,10 +227,10 @@ function HomeActions({ welcome, primary }: { welcome: Welcome; primary: boolean 
         <LinkButton
           href="/business"
           label={t.verifyBusinessLink}
-          className="min-h-[44px] flex-row items-center gap-2 rounded-full px-3"
+          className="kc-home-verify-shortcut min-h-[48px] max-w-full flex-row items-center gap-2 rounded-xl px-3"
         >
           <Lock size={16} color={palette.warnText} aria-hidden />
-          <Text className="font-figtree-semibold text-[14px] text-warn-text">
+          <Text className="min-w-0 shrink font-figtree-semibold text-[14px] text-warn-text">
             {t.upgradeToPost}
           </Text>
         </LinkButton>
@@ -298,7 +309,7 @@ function HomeMatches({ scan, business }: { scan: ScanApi; business: boolean }) {
         <View className="min-w-0 flex-1">
           <Section
             title={t.tendersForBusinessTitle}
-            action={{ label: t.homeAllTenders, href: "/opportunities" }}
+            action={{ label: t.homeAllTenders, href: "/opportunities?kind=tender" }}
           >
             {phone || tenders.length > 0 ? (
               <Text className="font-figtree text-[13px] text-ink-2">{t.tendersForBusinessWhy}</Text>
@@ -401,7 +412,30 @@ export function DashboardScreen({
 
   if (home.state === "failed")
     return <ErrorState message={t.dashboardLoadFailed} onRetry={() => setAttempt((a) => a + 1)} />;
-  if (!loaded) return <LoadingRows />;
+  if (!loaded)
+    return (
+      <View role="status" aria-label={t.loading} aria-busy className="gap-5">
+        <View
+          aria-hidden
+          className="kc-home-spotlight gap-4 rounded-card border border-line bg-surface p-5 sm:p-10"
+        >
+          <SkeletonBlock className="h-3 w-1/3 max-w-[12rem]" />
+          <SkeletonBlock className="h-9 w-4/5 max-w-[23rem] sm:h-14" />
+          <SkeletonBlock className="h-5 w-28" />
+          <SkeletonBlock className="h-12 w-44 rounded-xl" />
+        </View>
+        <View aria-hidden className={phone ? "" : "flex-row items-start gap-5"}>
+          <View className="min-w-0 flex-[1.65]">
+            <LoadingRows />
+          </View>
+          {phone ? null : (
+            <View className="min-w-0 flex-1">
+              <LoadingRows rows={2} />
+            </View>
+          )}
+        </View>
+      </View>
+    );
 
   const { welcome } = loaded;
   const requests = (
@@ -511,9 +545,8 @@ export function DashboardScreen({
   const updates = news ? <NewsPreview api={news} /> : null;
   const posterHome = poster && welcome.level >= POSTER_LEVEL ? <PosterHome api={poster} /> : null;
   return (
-    <View className="gap-4">
+    <View className="kc-brand-web kc-home gap-5">
       <HomeHeader welcome={welcome} today={today} />
-      <HomeActions welcome={welcome} primary />
       <HomeActions welcome={welcome} primary={false} />
       {phone ? (
         <>
@@ -528,16 +561,20 @@ export function DashboardScreen({
         </>
       ) : (
         <>
-          <HomeCardLayout>
-            {latest}
-            {suggestions}
-            {requests}
-            {updates}
-            {featured}
-            {matches}
-            {activityCard}
-          </HomeCardLayout>
-          {posterHome}
+          <View className="flex-row items-start gap-5">
+            <View className="min-w-0 flex-[1.65] gap-5">
+              {latest}
+              {matches}
+              {suggestions}
+              {posterHome}
+            </View>
+            <View className="min-w-0 flex-1 gap-5">
+              {requests}
+              {activityCard}
+              {featured}
+              {updates}
+            </View>
+          </View>
         </>
       )}
     </View>

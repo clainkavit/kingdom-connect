@@ -1,0 +1,61 @@
+.kc-brand-web.kc-growth [role="heading"] {
+  font-family: var(--kc-display-font);
+}
+
+.kc-growth-intro {
+  background:
+    radial-gradient(ellipse at 18% 0%, var(--kc-blue-soft), transparent 75%), var(--kc-surface);
+}
+
+.kc-growth-intro [aria-level="1"] {
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+
+.kc-growth .kc-growth-destinations {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.kc-growth .kc-growth-destination {
+  width: 100%;
+}
+
+.kc-growth .kc-growth-side {
+  width: clamp(15rem, 27%, 21rem);
+  flex-shrink: 0;
+}
+
+.kc-growth :is(a, button, [role="radio"]):focus-visible {
+  outline: 2px solid var(--kc-focus);
+  outline-offset: 2px;
+}
+
+@media (min-width: 69rem) {
+  .kc-growth .kc-growth-destinations {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 34rem) {
+  .kc-growth .kc-growth-event {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-items: start;
+  }
+
+  .kc-growth-event .kc-growth-event-status {
+    grid-column: 2;
+  }
+}
+
+@media (hover: hover) {
+  .kc-growth-destination:hover {
+    background: var(--kc-blue-soft);
+  }
+
+  .kc-growth-event:hover {
+    background: var(--kc-bg);
+  }
+}

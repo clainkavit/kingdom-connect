@@ -16,7 +16,6 @@ import Lock from "lucide-react-native/icons/lock";
 import ShieldCheck from "lucide-react-native/icons/shield-check";
 import { Button } from "./form";
 import { LinkButton } from "./link-button";
-import { usePhoneHeader } from "./phone-header";
 import { Sheet, usePhone } from "./sheet";
 import { LoadingRows, LockedState } from "./states";
 
@@ -153,33 +152,38 @@ function VerifyBanner({
   const total = VERIFY_STEPS.length;
   return (
     <View
-      className={`gap-4 rounded-card bg-navy px-6 py-6 ${phone ? "" : "flex-row items-center"}`}
+      className={`kc-home-verification gap-4 rounded-card border border-line bg-blue-soft p-5 ${phone ? "" : "flex-row items-center"}`}
     >
-      {phone ? null : (
-        <View className="h-12 w-12 items-center justify-center rounded-[14px] bg-navy-2">
-          <ShieldCheck size={22} color={palette.gold} aria-hidden />
-        </View>
-      )}
+      <View className="h-12 w-12 items-center justify-center rounded-xl bg-surface">
+        <ShieldCheck size={22} color={palette.blue} aria-hidden />
+      </View>
       <View className="min-w-0 flex-1 gap-1.5">
         <Text
           role="heading"
           aria-level={2}
-          className="font-figtree-extrabold text-[20px] text-white"
+          className="font-figtree-extrabold text-[20px] text-blue"
         >
           {title}
         </Text>
         {status === "rejected" ? null : (
-          <Text className="font-figtree text-sm leading-5 text-navy-ink">{body}</Text>
+          <Text className="font-figtree text-sm leading-5 text-ink-2">{body}</Text>
         )}
         {!sent && done !== null ? (
           <View className="mt-1 flex-row flex-wrap items-center gap-3">
-            <View className="h-2 min-w-[72px] max-w-[220px] flex-1 overflow-hidden rounded-full bg-navy-2">
+            <View
+              role="progressbar"
+              aria-label={t.lookProgress(done, total)}
+              aria-valuemin={0}
+              aria-valuemax={total}
+              aria-valuenow={done}
+              className="h-2 min-w-[72px] max-w-[220px] flex-1 overflow-hidden rounded-full bg-surface"
+            >
               <View
-                className="h-full rounded-full bg-gold"
+                className="h-full rounded-full bg-blue"
                 style={{ width: `${(done / total) * 100}%` }}
               />
             </View>
-            <Text className="font-figtree-bold text-[13px] text-gold">
+            <Text className="font-figtree-bold text-[13px] text-blue">
               {t.lookProgress(done, total)}
             </Text>
           </View>
@@ -188,9 +192,9 @@ function VerifyBanner({
       <LinkButton
         href={VERIFY_HREF}
         label={action}
-        className={`min-h-[48px] items-center justify-center rounded-full bg-gold px-6 py-3 ${phone ? "self-stretch" : "self-start"}`}
+        className={`min-h-[48px] items-center justify-center rounded-xl bg-blue px-6 py-3 ${phone ? "self-stretch" : "shrink-0"}`}
       >
-        <Text className="font-figtree-bold text-[15px] text-gold-ink">{action}</Text>
+        <Text className="font-figtree-bold text-[15px] text-blue-ink">{action}</Text>
       </LinkButton>
     </View>
   );
@@ -280,36 +284,29 @@ export function LookHome({
       live = false;
     };
   }, [status, progress, widgets]);
-  const inBand = usePhoneHeader({ home: true, title: t.lookWelcome, subtitle: t.lookIntro }, phone);
   const opportunities = (latest ?? []).filter((i) => i.kind === "opportunity").slice(0, 3);
   const others = (latest ?? []).filter((i) => i.kind !== "opportunity").slice(0, 3);
 
   return (
-    <View className="w-full max-w-[1200px] gap-5 self-center">
-      {inBand ? (
-        <View className="self-start rounded-full bg-warn-soft px-3 py-1">
-          <Text className="font-figtree-bold text-xs text-warn-text">{t.lookNotVerified}</Text>
-        </View>
-      ) : (
-        <View className="gap-2">
-          <View className="flex-row flex-wrap items-center gap-3">
-            <Text
-              role="heading"
-              aria-level={1}
-              className={`font-figtree-extrabold text-navy ${phone ? "text-[24px]" : "text-[32px]"}`}
-            >
-              {t.lookWelcome}
-            </Text>
-            <View className="rounded-full bg-warn-soft px-3 py-1">
-              <Text className="font-figtree-bold text-xs text-warn-text">{t.lookNotVerified}</Text>
-            </View>
+    <View className="kc-brand-web kc-home w-full gap-5 self-center">
+      <View className="gap-2">
+        <View className="flex-row flex-wrap items-center gap-3">
+          <Text
+            role="heading"
+            aria-level={1}
+            className="kc-home-title font-figtree-extrabold text-[28px] text-navy"
+          >
+            {t.lookWelcome}
+          </Text>
+          <View className="rounded-full bg-warn-soft px-3 py-1">
+            <Text className="font-figtree-bold text-xs text-warn-text">{t.lookNotVerified}</Text>
           </View>
-          <Text className="font-figtree text-[15px] leading-[22px] text-ink-2">{t.lookIntro}</Text>
         </View>
-      )}
+        <Text className="font-figtree text-[15px] leading-[22px] text-ink-2">{t.lookIntro}</Text>
+      </View>
       <VerifyBanner status={kind} done={done} />
       <View className={phone ? "gap-5" : "flex-row items-start gap-5"}>
-        <View className="min-w-0 flex-1">
+        <View className="min-w-0 flex-[1.65]">
           {latest === null ? <LoadingRows rows={3} /> : <LookOpportunities items={opportunities} />}
         </View>
         <View className="min-w-0 flex-1 gap-4">

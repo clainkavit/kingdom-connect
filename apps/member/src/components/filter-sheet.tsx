@@ -12,11 +12,13 @@ export { PHONE_MAX, usePhone } from "./sheet";
  */
 export function FilterSheet({
   count,
+  onOpen,
   onApply,
   onClear,
   children,
 }: {
   count: number;
+  onOpen?: () => void;
   onApply: () => void;
   onClear: () => void;
   children: React.ReactNode;
@@ -30,7 +32,10 @@ export function FilterSheet({
         role="button"
         aria-label={label}
         aria-expanded={open}
-        onPress={() => setOpen(true)}
+        onPress={() => {
+          onOpen?.();
+          setOpen(true);
+        }}
         className={`min-h-[44px] flex-row items-center justify-center self-start rounded-full px-4 ${count > 0 ? "bg-navy" : "border border-line bg-surface"}`}
       >
         <Text className={`font-figtree-bold text-sm ${count > 0 ? "text-white" : "text-ink"}`}>

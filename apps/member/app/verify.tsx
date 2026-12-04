@@ -10,6 +10,7 @@ export default function VerifyScreen() {
   return (
     <Guard route="verify">
       <EntryCard
+        appearance="code"
         title={t.codeTitle}
         subtitle={t.codeSent}
         back={{ label: t.backToLogIn, onPress: signOut }}

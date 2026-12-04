@@ -1,0 +1,107 @@
+.kc-brand-web {
+  --kc-display-font: Sora, system-ui, sans-serif;
+  --kc-body-font: Inter, system-ui, sans-serif;
+  --kc-blue: #4a2c82;
+  --kc-royal-strong: #3b2269;
+  --kc-blue-ink: #ffffff;
+  --kc-blue-soft: #eee8f8;
+  --kc-navy: var(--kc-blue);
+  --kc-navy-2: var(--kc-royal-strong);
+  --kc-navy-ink: var(--kc-blue-ink);
+  --kc-navy-mute: var(--kc-blue-ink);
+  --kc-navy-2: var(--kc-royal-strong);
+  --kc-navy-ink: var(--kc-blue-ink);
+  --kc-navy-mute: var(--kc-blue-ink);
+  --kc-gold: #d99a1e;
+  --kc-gold-ink: #1b1530;
+  --kc-gold-deep: #8a6410;
+  --kc-bg: #f7f5fb;
+  --kc-surface: #ffffff;
+  --kc-surface-2: var(--kc-surface);
+  --kc-ink: #1b1530;
+  --kc-ink-2: #5d5770;
+  --kc-ink-3: var(--kc-ink-2);
+  --kc-line: #e3dfec;
+  --kc-line-2: var(--kc-line);
+  --kc-field: #8f88a3;
+  --kc-good: #1f7a52;
+  --kc-good-soft: #e3f5ec;
+  --kc-good-text: var(--kc-good);
+  --kc-warn: #9a5b00;
+  --kc-warn-soft: #fbf1dc;
+  --kc-warn-text: var(--kc-warn);
+  --kc-bad: #b3261e;
+  --kc-bad-soft: #fbe7e7;
+  --kc-bad-text: var(--kc-bad);
+  --kc-info-text: var(--kc-blue);
+  --kc-focus: var(--kc-blue);
+}
+
+:root[data-theme="dark"] .kc-brand-web {
+  --kc-blue: #a98bea;
+  --kc-royal-strong: #c4aef2;
+  --kc-blue-ink: #14101f;
+  --kc-blue-soft: #2c2147;
+  --kc-gold: #f2b632;
+  --kc-gold-ink: #14101f;
+  --kc-gold-deep: var(--kc-gold);
+  --kc-bg: #1e1830;
+  --kc-surface: #14101f;
+  --kc-ink: #f4f1fa;
+  --kc-ink-2: #b3acc6;
+  --kc-line: #352c4d;
+  --kc-field: #6e6589;
+  --kc-good: #4cc38a;
+  --kc-good-soft: #123326;
+  --kc-warn: #f0a945;
+  --kc-warn-soft: #3a2d12;
+  --kc-bad: #f0796b;
+  --kc-bad-soft: #3a1a1d;
+  --kc-focus: var(--kc-gold);
+}
+
+.kc-brand-web [role="heading"].font-figtree-extrabold {
+  font-family: var(--kc-display-font);
+}
+
+.kc-brand-web
+  :is(
+    .font-figtree,
+    .font-figtree-medium,
+    .font-figtree-semibold,
+    .font-figtree-bold,
+    .font-figtree-extrabold
+  ) {
+  font-family: var(--kc-body-font);
+}
+
+.kc-brand-web .font-figtree-medium {
+  font-weight: 500;
+}
+
+.kc-brand-web .font-figtree-semibold {
+  font-weight: 600;
+}
+
+.kc-brand-web :is(.font-figtree-bold, .font-figtree-extrabold) {
+  font-weight: 700;
+}
+
+.kc-brand-web .bg-navy .text-white {
+  color: var(--kc-blue-ink);
+}
+
+.kc-verification [role="heading"].font-figtree-extrabold {
+  font-family: var(--kc-display-font);
+  font-weight: 700;
+}
+
+.kc-verification .kc-verify-panel,
+.kc-verification .kc-verify-panel :is(input, textarea, .bg-blue[role="button"]) {
+  border-radius: 12px;
+}
+
+.kc-verification :is([role="button"], a, input, textarea):focus-visible {
+  outline: 2px solid var(--kc-focus);
+  outline-offset: 2px;
+}

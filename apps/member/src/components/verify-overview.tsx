@@ -52,11 +52,9 @@ export function VerifyOverview({
   const left = VERIFY_STEPS.length - done;
   return (
     <View className="gap-4">
-      {phone ? null : (
-        <Text className="font-figtree text-[15px] leading-[23px] text-ink-2">{t.verifyIntro}</Text>
-      )}
-      <View className="gap-2 rounded-card border border-line bg-surface px-6 py-5">
-        <View className="flex-row items-center justify-between gap-3">
+      <Text className="font-figtree text-[15px] leading-[23px] text-ink-2">{t.verifyIntro}</Text>
+      <View className="kc-verify-panel gap-3 rounded-card bg-blue-soft px-4 py-4 sm:px-5">
+        <View className="flex-row flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <Text
             role="heading"
             aria-level={2}
@@ -64,7 +62,7 @@ export function VerifyOverview({
           >
             {t.verifyStepsDone(done, VERIFY_STEPS.length)}
           </Text>
-          <Text className="rounded-full bg-surface-2 px-2.5 py-1 font-figtree-bold text-[12px] text-ink">
+          <Text className="font-figtree-medium text-[13px] text-ink-2">
             {t.verifyMinutesLeft(Math.max(2, left * MINUTES_PER_STEP))}
           </Text>
         </View>
@@ -73,13 +71,15 @@ export function VerifyOverview({
           aria-valuemin={0}
           aria-valuemax={VERIFY_STEPS.length}
           aria-valuenow={done}
-          className="my-2 h-2 overflow-hidden rounded-full bg-surface-2"
+          className="h-2 overflow-hidden rounded-full bg-surface"
         >
           <View
             className="h-full rounded-full bg-navy"
             style={{ width: `${(done / VERIFY_STEPS.length) * 100}%` }}
           />
         </View>
+      </View>
+      <View className="kc-verify-panel overflow-hidden rounded-card border border-line bg-surface">
         {VERIFY_STEPS.map((step, i) => {
           const here = step === current;
           const finished = isDone(step, draft) && !here;
@@ -89,7 +89,7 @@ export function VerifyOverview({
               role="button"
               aria-label={`${t.verifyContinue}: ${title}`}
               onPress={() => onOpen(step)}
-              className={`min-h-[44px] items-center justify-center rounded-full bg-navy px-5 ${phone ? "self-start" : ""}`}
+              className={`min-h-[48px] items-center justify-center rounded-[12px] bg-navy px-5 ${phone ? "self-stretch" : "shrink-0"}`}
             >
               <Text className="font-figtree-bold text-[15px] text-white">{t.verifyContinue}</Text>
             </Pressable>
@@ -97,7 +97,7 @@ export function VerifyOverview({
           return (
             <View
               key={step}
-              className={`gap-3 py-4 ${i < VERIFY_STEPS.length - 1 ? "border-b border-line" : ""}`}
+              className={`gap-3 px-4 py-3 sm:px-5 ${here ? "border-l-4 border-blue bg-bg" : ""} ${i < VERIFY_STEPS.length - 1 ? "border-b border-line" : ""}`}
             >
               <View className="flex-row items-center gap-3.5">
                 {finished ? (
@@ -119,7 +119,7 @@ export function VerifyOverview({
                   role="button"
                   aria-label={title}
                   onPress={() => onOpen(step)}
-                  className="min-w-0 flex-1 gap-0.5"
+                  className="min-h-[48px] min-w-0 flex-1 justify-center gap-0.5"
                 >
                   <Text className="font-figtree-bold text-[16px] text-ink">{title}</Text>
                   <Text className="font-figtree text-[13px] leading-[19px] text-ink-2">
@@ -159,8 +159,8 @@ export function VerifySideCard({
     { label: t.navSettings, href: "/settings" },
   ];
   return (
-    <View className="w-[280px] gap-3 rounded-card border border-line bg-surface px-5 pb-3 pt-5">
-      <View className="h-16 w-16 items-center justify-center rounded-full bg-warn-soft">
+    <View className="kc-verify-panel w-[280px] gap-3 rounded-card border border-line bg-surface px-5 pb-3 pt-5">
+      <View className="h-16 w-16 items-center justify-center rounded-full bg-blue-soft">
         {shown ? (
           <Text className="font-figtree-extrabold text-[22px] text-navy">{initialsOf(shown)}</Text>
         ) : (
@@ -177,10 +177,10 @@ export function VerifySideCard({
             key={link.href}
             href={link.href}
             label={link.label}
-            className="min-h-[54px] flex-row items-center justify-between border-t border-line"
+            className={`min-h-[54px] flex-row items-center justify-between gap-2 rounded-[12px] px-3 ${link.on ? "bg-blue-soft" : ""}`}
           >
             <Text
-              className={`text-[15px] text-ink ${link.on ? "font-figtree-bold" : "font-figtree"}`}
+              className={`min-w-0 flex-1 text-[15px] ${link.on ? "font-figtree-bold text-blue" : "font-figtree text-ink"}`}
             >
               {link.label}
             </Text>

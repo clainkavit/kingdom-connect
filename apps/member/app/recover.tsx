@@ -25,6 +25,8 @@ export default function RecoverScreen() {
   const router = useRouter();
   return (
     <EntryCard
+      appearance="recovery"
+      scrollForm
       title={t.recoveryTitle}
       back={{ label: t.backToLogIn, onPress: () => router.replace("/login") }}
     >

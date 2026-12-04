@@ -14,6 +14,13 @@ import { OpportunitiesList, OpportunityDetailScreen, SavedOpportunities } from "
 
 const clipboard = vi.hoisted(() => ({ setStringAsync: vi.fn().mockResolvedValue(true) }));
 vi.mock("expo-clipboard", () => clipboard);
+vi.mock("@react-native-async-storage/async-storage", () => ({
+  default: {
+    getItem: async () => null,
+    setItem: async () => undefined,
+    removeItem: async () => undefined,
+  },
+}));
 
 const en = stringsFor("en");
 const NOW = new Date("2026-11-10T09:00:00+03:00");
@@ -106,6 +113,15 @@ const press = (name: string | RegExp) =>
   act(async () => fireEvent.click(screen.getByRole("button", { name })));
 
 describe("OpportunitiesList (S16)", () => {
+  it("applies the category from the entry route on the first request", async () => {
+    const api = fakeApi();
+    await show(<OpportunitiesList api={api} initialKind="tender" />);
+    expect(api.list).toHaveBeenCalledWith({ kind: "tender" }, 0, false);
+    expect(screen.getByRole("radio", { name: "Tenders" }).getAttribute("aria-checked")).toBe(
+      "true",
+    );
+  });
+
   it("lists posts as canvas cards: type, title, poster, place, closing date and matching skills", async () => {
     await show(
       <OpportunitiesList
@@ -578,11 +594,11 @@ describe("Saving opportunities (O10)", () => {
 });
 
 describe("Opportunities layout (13 Nov 2026 redesign)", () => {
-  it("on a computer, follows the canvas: title and subtitle, top pills and Scan card, with no no-fee line", async () => {
+  it("on a computer, shows browse controls and links to opportunity tools", async () => {
     await show(<OpportunitiesList api={fakeApi()} />);
     expect(screen.getByRole("heading", { name: en.navOpportunities })).toBeTruthy();
     expect(screen.getByText(en.oppSubtitle)).toBeTruthy();
-    expect(screen.getByRole("heading", { name: en.scanTitle })).toBeTruthy();
+    expect(screen.getByRole("link", { name: en.scanTitle })).toBeTruthy();
     expect(screen.queryByText(en.oppNoFeeNote)).toBeNull();
     expect(screen.getByRole("link", { name: en.respMineTitle })).toBeTruthy();
     expect(screen.getByRole("link", { name: en.myPostsTitle })).toBeTruthy();
@@ -593,6 +609,10 @@ describe("Opportunities layout (13 Nov 2026 redesign)", () => {
     const api = fakeApi();
     await show(<OpportunitiesList api={api} />);
     expect(screen.queryByRole("button", { name: en.clearAll })).toBeNull();
+    await press("Sector: Any");
+    await act(async () => fireEvent.click(screen.getByRole("option", { name: "Agriculture" })));
+    await press(en.oppRemoveFilter("Agriculture"));
+    expect(api.list).toHaveBeenLastCalledWith({ sector: undefined }, 0, false);
     await press("Sector: Any");
     await act(async () => fireEvent.click(screen.getByRole("option", { name: "Agriculture" })));
     await press(en.clearAll);
@@ -606,7 +626,7 @@ describe("Opportunities layout (13 Nov 2026 redesign)", () => {
     expect(screen.queryByRole("switch", { name: en.oppRemoteOnly })).toBeNull();
   });
 
-  it("on a phone, follows the canvas: pills, the Scan button and cards with the skills that fit", async () => {
+  it("on a phone, exposes categories, Scan and skills matches", async () => {
     setWidth(PHONE);
     await show(
       <OpportunitiesList
@@ -616,6 +636,7 @@ describe("Opportunities layout (13 Nov 2026 redesign)", () => {
         now={NOW}
       />,
     );
+    expect(screen.getByRole("radio", { name: "Jobs" })).toBeTruthy();
     expect(screen.getByText("You have 2 of 3 skills")).toBeTruthy();
     expect(screen.getByRole("link", { name: en.scanTitle })).toBeTruthy();
     expect(screen.getByRole("link", { name: en.respMineTitle })).toBeTruthy();
@@ -685,9 +706,9 @@ describe("Post an opportunity button (O14)", () => {
     expect(screen.queryByRole("link", { name: en.actionPostOpportunity })).toBeNull();
   });
 
-  it("offers Scan for opportunities in the side column (canvas, U03)", async () => {
+  it("links to the opportunity scan (U03)", async () => {
     await show(<OpportunitiesList api={fakeApi()} />);
-    expect(screen.getByRole("link", { name: "Scan now" }).getAttribute("href")).toBe(
+    expect(screen.getByRole("link", { name: en.scanTitle }).getAttribute("href")).toBe(
       "/opportunities/scan",
     );
   });

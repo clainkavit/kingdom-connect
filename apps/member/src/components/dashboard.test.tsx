@@ -61,10 +61,10 @@ describe("DashboardScreen (S08)", () => {
       <DashboardScreen
         api={slow}
         connections={fakeConnections()}
-        today={new Date("2026-11-04T09:00:00+03:00")}
+        today={new Date(2026, 10, 4, 9)}
       />,
     );
-    expect(screen.getByText("Welcome, Dash")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Good morning, Dash" })).toBeTruthy();
     expect(slow.welcome).toHaveBeenCalledTimes(1);
   });
 

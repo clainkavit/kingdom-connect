@@ -40,6 +40,8 @@ Run the web app with `pnpm member:web`. For account previews, start at `/welcome
 
 ## Keep this handover current
 
+Prepare and verify changes locally. The branch owner handles pushes and opens pull requests.
+
 At the end of each completed UI or UX task, update **Current state** and **Where to resume**. Add a short dated record below for changes that affect the next session. Include the affected screens, what was implemented, what was verified, what still needs review, and the commit or PR if one exists. Record decisions and blockers near the work they affect. Leave credentials and personal data out of the handover.
 
 ### Task log

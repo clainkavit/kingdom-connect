@@ -13,6 +13,11 @@
     radial-gradient(ellipse at 10% -15%, var(--kc-blue-soft), transparent 72%), var(--kc-surface);
 }
 
+.kc-opportunity-controls {
+  position: relative;
+  z-index: 1;
+}
+
 .kc-opportunity-controls input {
   font-size: 1rem;
 }

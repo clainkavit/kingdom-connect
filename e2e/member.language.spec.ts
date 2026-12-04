@@ -4,12 +4,12 @@ import { createMember, logIn, memberLoginLabel, nextCode } from "./helpers";
 test("a visitor switches to Kiswahili and it stays after a reload (F07)", async ({ page }) => {
   await page.goto("/login");
   await page.getByRole("button", { name: "Kiswahili" }).click();
-  await expect(page.getByRole("heading", { name: "Ingia kwenye Kingdom Connect" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ingia", exact: true })).toBeVisible();
   await expect(page.getByLabel(memberLoginLabel.sw, { exact: true })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "sw");
 
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Ingia kwenye Kingdom Connect" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ingia", exact: true })).toBeVisible();
 });
 
 test("a Member's language is saved to their account and comes back on a new device (F07)", async ({
@@ -38,12 +38,20 @@ test("a Member's language is saved to their account and comes back on a new devi
   ).toBeVisible();
   await first.page.getByRole("button", { name: "Change language" }).click();
   await first.page.getByRole("menuitem", { name: "Kiswahili" }).click();
-  await expect(first.page.getByRole("heading", { name: /^(Nyumbani|Karibu, .+)$/ })).toBeVisible();
+  await expect(
+    first.page.getByRole("heading", {
+      name: /^(?:Nyumbani|Habari za (?:asubuhi|mchana|jioni)(?:, .+)?)$/,
+    }),
+  ).toBeVisible();
   await expect(first.page.getByRole("navigation", { name: "Menyu ya mwanachama" })).toBeVisible();
   await first.context.close();
 
   const second = await signIn();
-  await expect(second.page.getByRole("heading", { name: /^(Nyumbani|Karibu, .+)$/ })).toBeVisible();
+  await expect(
+    second.page.getByRole("heading", {
+      name: /^(?:Nyumbani|Habari za (?:asubuhi|mchana|jioni)(?:, .+)?)$/,
+    }),
+  ).toBeVisible();
   await second.context.close();
 });
 
@@ -59,7 +67,11 @@ test("a language picked before signing in is saved to the account (F07)", async 
   await logIn(page, "Jina la mtumiaji", username);
   await page.getByLabel("Msimbo wa barua pepe").fill(await nextCode(email, sentAfter));
   await page.getByRole("button", { name: "Thibitisha" }).click();
-  await expect(page.getByRole("heading", { name: /^(Nyumbani|Karibu, .+)$/ })).toBeVisible();
+  await expect(
+    page.getByRole("heading", {
+      name: /^(?:Nyumbani|Habari za (?:asubuhi|mchana|jioni)(?:, .+)?)$/,
+    }),
+  ).toBeVisible();
   await first.close();
 
   const second = await browser.newContext();
@@ -69,6 +81,10 @@ test("a language picked before signing in is saved to the account (F07)", async 
   await logIn(next, "Username", username);
   await next.getByLabel("Email code").fill(await nextCode(email, sentAfter));
   await next.getByRole("button", { name: "Verify" }).click();
-  await expect(next.getByRole("heading", { name: /^(Nyumbani|Karibu, .+)$/ })).toBeVisible();
+  await expect(
+    next.getByRole("heading", {
+      name: /^(?:Nyumbani|Habari za (?:asubuhi|mchana|jioni)(?:, .+)?)$/,
+    }),
+  ).toBeVisible();
   await second.close();
 });

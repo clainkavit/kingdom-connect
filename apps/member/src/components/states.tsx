@@ -4,8 +4,8 @@ import { LinkButton } from "./link-button";
 
 type Action = { label: string; href: string };
 
-function Bar({ className }: { className: string }) {
-  return <View className={`rounded-md bg-surface-2 ${className}`} />;
+export function SkeletonBlock({ className }: { className: string }) {
+  return <View aria-hidden className={`kc-skeleton-block rounded-md bg-blue-soft ${className}`} />;
 }
 
 export function LoadingRows({ rows = 3 }: { rows?: number }) {
@@ -13,11 +13,18 @@ export function LoadingRows({ rows = 3 }: { rows?: number }) {
   return (
     <View role="status" aria-label={t.loading} aria-busy className="gap-3">
       {Array.from({ length: rows }, (_, i) => (
-        <View key={i} testID="skeleton-row" className="flex-row items-center gap-3">
-          <View className="h-10 w-10 rounded-full bg-surface-2" />
-          <View className="flex-1 gap-2">
-            <Bar className="h-3.5 w-2/5" />
-            <Bar className="h-3 w-3/4" />
+        <View
+          key={i}
+          testID="skeleton-row"
+          aria-hidden
+          className="flex-row items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3"
+        >
+          <SkeletonBlock className="h-10 w-10 rounded-xl" />
+          <View className="min-w-0 flex-1 gap-2">
+            <SkeletonBlock
+              className={i % 2 === 0 ? "h-3.5 w-3/5 max-w-[22rem]" : "h-3.5 w-1/2 max-w-[18rem]"}
+            />
+            <SkeletonBlock className="h-3 w-2/5 max-w-[12rem]" />
           </View>
         </View>
       ))}

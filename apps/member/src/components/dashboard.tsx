@@ -26,7 +26,7 @@ import { Message } from "./form";
 import { LinkButton } from "./link-button";
 import { Section } from "./profile";
 import { reasonText } from "../lib/scan";
-import { EmptyState, ErrorState, LoadingRows } from "./states";
+import { EmptyState, ErrorState, LoadingRows, SkeletonBlock } from "./states";
 import type { DashboardWidgetsApi } from "../lib/dashboard-widgets";
 import type { MemberNewsApi } from "../lib/news";
 import type { PeopleYouMayKnowApi } from "../lib/people-you-may-know";
@@ -131,7 +131,7 @@ function HomeHeader({ welcome, today }: { welcome: Welcome; today: Date }) {
     .filter((p) => p !== null)
     .map((p) => p[language])
     .join(", ");
-  const first = welcome.fullName.split(/\s+/)[0] ?? welcome.fullName;
+  const first = welcome.fullName.trim().split(/\s+/)[0] ?? "";
   const badges = (
     <View className="flex-row flex-wrap gap-2">
       <Chip tone="good" text={t.homeVerifiedMember} />
@@ -162,7 +162,7 @@ function HomeHeader({ welcome, today }: { welcome: Welcome; today: Date }) {
           aria-level={1}
           className="kc-home-title font-figtree-extrabold text-[28px] text-navy"
         >
-          {t.homeWelcome(first)}
+          {t.homeGreeting(first, today.getHours())}
         </Text>
         {badges}
         {welcome.postingPaused ? (
@@ -227,7 +227,7 @@ function HomeActions({ welcome, primary }: { welcome: Welcome; primary: boolean 
         <LinkButton
           href="/business"
           label={t.verifyBusinessLink}
-          className="min-h-[48px] max-w-full flex-row items-center gap-2 rounded-xl px-3"
+          className="kc-home-verify-shortcut min-h-[48px] max-w-full flex-row items-center gap-2 rounded-xl px-3"
         >
           <Lock size={16} color={palette.warnText} aria-hidden />
           <Text className="min-w-0 shrink font-figtree-semibold text-[14px] text-warn-text">
@@ -422,7 +422,30 @@ export function DashboardScreen({
         }}
       />
     );
-  if (!loaded) return <LoadingRows />;
+  if (!loaded)
+    return (
+      <View role="status" aria-label={t.loading} aria-busy className="gap-5">
+        <View
+          aria-hidden
+          className="kc-home-spotlight gap-4 rounded-card border border-line bg-surface p-5 sm:p-10"
+        >
+          <SkeletonBlock className="h-3 w-1/3 max-w-[12rem]" />
+          <SkeletonBlock className="h-9 w-4/5 max-w-[23rem] sm:h-14" />
+          <SkeletonBlock className="h-5 w-28" />
+          <SkeletonBlock className="h-12 w-44 rounded-xl" />
+        </View>
+        <View aria-hidden className={phone ? "" : "flex-row items-start gap-5"}>
+          <View className="min-w-0 flex-[1.65]">
+            <LoadingRows />
+          </View>
+          {phone ? null : (
+            <View className="min-w-0 flex-1">
+              <LoadingRows rows={2} />
+            </View>
+          )}
+        </View>
+      </View>
+    );
 
   const { welcome } = loaded;
   const requests = (

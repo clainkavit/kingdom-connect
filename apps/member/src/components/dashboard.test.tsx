@@ -46,11 +46,7 @@ const fakeApi = (
 async function show(api: DashboardApi, connections: ConnectionsApi) {
   await act(async () => {
     render(
-      <DashboardScreen
-        api={api}
-        connections={connections}
-        today={new Date("2026-11-04T09:00:00+03:00")}
-      />,
+      <DashboardScreen api={api} connections={connections} today={new Date(2026, 10, 4, 9)} />,
     );
   });
 }
@@ -58,7 +54,7 @@ async function show(api: DashboardApi, connections: ConnectionsApi) {
 describe("DashboardScreen (S08)", () => {
   it("welcomes the member with the date and their location", async () => {
     await show(fakeApi(), fakeConnections());
-    expect(screen.getByText("Welcome, Dash")).toBeTruthy();
+    expect(screen.getByText("Good morning, Dash")).toBeTruthy();
     expect(screen.getByText("4 November 2026")).toBeTruthy();
     expect(screen.getByText("Ilemela, Mwanza")).toBeTruthy();
   });
@@ -212,7 +208,7 @@ describe("Home layout (13 Nov 2026 redesign)", () => {
         <DashboardScreen
           api={fakeApi()}
           connections={fakeConnections()}
-          today={new Date("2026-11-04T09:00:00+03:00")}
+          today={new Date(2026, 10, 4, 19)}
         />,
       );
     });
@@ -220,8 +216,7 @@ describe("Home layout (13 Nov 2026 redesign)", () => {
 
   it("opens with the canvas welcome, the member's badges and what they can do (canvas, U01)", async () => {
     await showWith(COMPUTER);
-    expect(screen.getByRole("heading", { name: "Welcome, Dash" })).toBeTruthy();
-    expect(screen.getByText("Welcome, Dash")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Good evening, Dash" })).toBeTruthy();
     expect(screen.getByText("Verified member")).toBeTruthy();
     expect(screen.queryByRole("heading", { name: "Your profile" })).toBeNull();
     for (const name of ["Share an idea", "Post training"])

@@ -24,7 +24,7 @@ import { ReportLink } from "./report-link";
 import { Avatar } from "./profile";
 import { ScreenTitle } from "./screens";
 import { usePhone } from "./sheet";
-import { EmptyState, ErrorState, LoadingRows } from "./states";
+import { EmptyState, ErrorState, LoadingRows, SkeletonBlock } from "./states";
 
 /** Opens (or starts) the thread with a connection. */
 export function MessageButton({ memberId, api }: { memberId: string; api: MessagesApi }) {
@@ -174,7 +174,35 @@ export function MessagesTwoPane({
   const [q, setQ] = useState("");
   const [show, setShow] = useState<"all" | "unread">("all");
   if (failed) return <ErrorState message={t.messagesLoadFailed} onRetry={retry} />;
-  if (!threads) return <LoadingRows />;
+  if (!threads)
+    return (
+      <View className="kc-brand-web kc-messages w-full max-w-[1280px] gap-4 self-center">
+        <Text
+          role="heading"
+          aria-level={1}
+          className="font-figtree-extrabold text-[30px] leading-[36px] text-blue"
+        >
+          {t.navMessages}
+        </Text>
+        <View
+          role="status"
+          aria-label={t.loading}
+          aria-busy
+          className="kc-messages-workspace flex-row overflow-hidden rounded-card border border-line bg-surface"
+        >
+          <View aria-hidden className="kc-messages-list w-[320px] gap-3 border-r border-line p-3">
+            <SkeletonBlock className="h-12 rounded-xl" />
+            <LoadingRows />
+          </View>
+          <View aria-hidden className="min-w-0 flex-1 gap-4 bg-bg p-5">
+            <SkeletonBlock className="h-8 w-2/5 max-w-[16rem]" />
+            <SkeletonBlock className="h-10 w-2/5 max-w-[15rem] rounded-xl" />
+            <SkeletonBlock className="h-10 w-1/2 max-w-[18rem] self-end rounded-xl" />
+            <SkeletonBlock className="mt-auto h-12 w-full rounded-xl" />
+          </View>
+        </View>
+      </View>
+    );
   const selected = threadId ?? threads[0]?.threadId ?? null;
   const words = q.trim().toLowerCase();
   const shown = threads.filter(

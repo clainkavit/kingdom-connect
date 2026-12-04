@@ -2282,7 +2282,11 @@ export const sw: Strings = {
   anyRegion: "Mkoa wowote",
   anyTime: "Wakati wowote",
   oppSubtitleShort: "Kazi, ushirikiano, zabuni na zaidi",
-  homeWelcome: (name: string) => `Karibu, ${name}`,
+  homeGreeting: (name: string, hour: number) => {
+    const greeting =
+      hour < 12 ? "Habari za asubuhi" : hour < 18 ? "Habari za mchana" : "Habari za jioni";
+    return name ? `${greeting}, ${name}` : greeting;
+  },
   homePosterBadge: "Mtangazaji wa fursa",
   homeYourProfile: "Wasifu wako",
   homeComplete: "umekamilika",

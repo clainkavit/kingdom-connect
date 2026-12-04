@@ -35,10 +35,6 @@
   overflow-wrap: anywhere;
 }
 
-.kc-reports [data-testid="skeleton-row"] .bg-surface-2 {
-  background-color: var(--kc-bg);
-}
-
 .kc-account :is(a, input, button, [role="button"], [role="switch"]):focus-visible {
   outline: 2px solid var(--kc-focus);
   outline-offset: 2px;

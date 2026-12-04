@@ -77,16 +77,36 @@ describe("MemberShell top bar search (R22)", () => {
     width(1280);
     router.pushed.length = 0;
     inLanguage("en", <MemberShell>content</MemberShell>);
-    const box = screen.getByLabelText("Search Test Platform");
+    fireEvent.click(screen.getByRole("button", { name: "Search Test Platform" }));
+    const box = screen.getByRole("textbox", { name: "Search Test Platform" });
     fireEvent.change(box, { target: { value: " book keeper " } });
     fireEvent.keyDown(box, { key: "Enter", code: "Enter", keyCode: 13 });
     expect(router.pushed).toEqual(["/search?q=book%20keeper"]);
   });
 
-  it("is not on the phone, which keeps its tabs", () => {
+  it("keeps search open inside the panel and dismisses it when pressing the page", () => {
+    width(1280);
+    inLanguage(
+      "en",
+      <MemberShell>
+        <RN.Text>Page content</RN.Text>
+      </MemberShell>,
+    );
+    const trigger = screen.getByRole("button", { name: "Search Test Platform" });
+    fireEvent.click(trigger);
+    const field = screen.getByRole("textbox", { name: "Search Test Platform" });
+    fireEvent.pointerDown(field);
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    fireEvent.pointerDown(screen.getByText("Page content"));
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("opens search on the phone and keeps bottom navigation available", () => {
     width(390);
     inLanguage("en", <MemberShell>content</MemberShell>);
-    expect(screen.queryByLabelText("Search Test Platform")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Search Test Platform" }));
+    expect(screen.getByRole("textbox", { name: "Search Test Platform" })).toBeTruthy();
+    expect(screen.getByRole("navigation", { name: "Member tabs" })).toBeTruthy();
   });
 });
 

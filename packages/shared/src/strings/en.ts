@@ -2241,7 +2241,10 @@ export const en = {
   anyRegion: "Any region",
   anyTime: "Any time",
   oppSubtitleShort: "Jobs, partnerships, tenders and more",
-  homeWelcome: (name: string) => `Welcome, ${name}`,
+  homeGreeting: (name: string, hour: number) => {
+    const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+    return name ? `${greeting}, ${name}` : greeting;
+  },
   homePosterBadge: "Opportunity Poster",
   homeYourProfile: "Your profile",
   homeComplete: "complete",

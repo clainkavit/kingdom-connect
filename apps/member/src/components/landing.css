@@ -483,6 +483,28 @@
   background: var(--kc-surface-2);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .kc-public-intro,
+  .kc-public-examples {
+    animation: kc-public-arrive 240ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+
+  .kc-public-examples {
+    animation-delay: 50ms;
+  }
+}
+
+@keyframes kc-public-arrive {
+  from {
+    opacity: 0.75;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .kc-public-examples h2 {
   margin-bottom: 0.55rem;
   font-size: clamp(1.3rem, 2.4vw, 2rem);

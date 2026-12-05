@@ -1,6 +1,6 @@
 # Kingdom Connect UI and UX handover
 
-Updated 4 December 2026. Start here when resuming member UI and UX work in a new chat, with another assistant, or with another engineer. Check `git status --short` and `git log -5 --oneline` before editing because this handover distinguishes committed work from work in progress.
+Updated 5 December 2026. Start here when resuming member UI and UX work in a new chat, with another assistant, or with another engineer. Check `git status --short` and `git log -5 --oneline` before editing because this handover distinguishes committed work from work in progress.
 
 ## Design direction
 
@@ -21,6 +21,7 @@ Updated 4 December 2026. Start here when resuming member UI and UX work in a new
 | Web entry colors and fonts | Applied locally | Welcome and account screens use the December light and dark palette, Sora for headings, and Inter for forms and body text. The startup loading screen uses Royal Purple with a static violet halo. The [self-hosted fonts and licenses](../apps/member/public/brand-fonts) serve the startup and account screens. |
 | Identity verification | First layout pass committed in `29e4341` | The overview puts progress above the checklist, highlights the current step, and gives its Continue button more room on phones. Step forms have a segmented progress indicator and a separate action row. Review status inherits the shared web brand. |
 | Member navigation | Updated | Desktop uses a centered destination group, evenly padded header, and separate search and account controls. On phones, the main header exposes Search and an inset dock highlights the active tab. Opportunities keeps its full label on one line. Search dismisses on outside press or Escape on web. |
+| Member web motion | Phase 1 | Welcome has a brief staggered entrance. Pointer-opened header Search fades and slides, with immediate focus and dismissal. Full-page loaders have a single violet and gold background drift. The new motion follows the system reduced-motion preference. |
 | Member Home | Updated | Verified Home leads with a photo, greeting, and one primary action. Desktop gives discovery the wider column and places requests and activity beside it. Read-only Home shows verification progress and a separate row for the next action before the opportunities. |
 | People and profiles | Updated | The directory groups its search and filters, gives Professionals and Businesses a shared tab treatment, and separates profile links from connection actions. Desktop profiles put the avatar and actions in a light, responsive header. Phones use the shared detail header without a second colored band. |
 | Messages | Updated | Desktop gives the inbox and conversation separate scrolling areas and keeps the composer visible. The conversation follows new messages while the reader is near the end. Phone inbox and conversation layouts use the shared visual language, and filtered lists explain when nothing matches. |
@@ -32,6 +33,8 @@ Updated 4 December 2026. Start here when resuming member UI and UX work in a new
 The branch was `dulla/opportunities-ui` when this handover was written. The working tree also had an existing change in `apps/member/src/lib/auth.tsx`. Inspect current changes and stage only the work intended for a commit.
 
 ## Where to resume
+
+Review the first motion phase on desktop and phone before refining the mobile opportunity filter sheet and verification confirmation.
 
 1. Review screen-specific layouts for secondary destinations, starting with News. Training and event details and notifications also remain open.
 2. Verify email-code entry and the verification wizard in the authenticated app when a test session is available.
@@ -62,3 +65,4 @@ At the end of each completed UI or UX task, update **Current state** and **Where
 | 4 December 2026 | Refresh My reports | Redesigned the report history and outcome labels. Member typecheck and all six report tests passed. Chrome verified the list at 320, 390, 960, and 1440 px and checked the empty state with fixture data. |
 | 4 December 2026 | Refine navigation, Home and loading | Centered the desktop header, introduced a phone dock, and improved search dismissal. Signed-in Home greets members using local time in English and Kiswahili. Separate shortcut cards reflow on narrow web layouts. Updated shared skeletons and matched the desktop Home and inbox placeholders to their content. Member typecheck and 90 component tests passed. Chrome used fixture data to check nine widths from 320 to 1440 px, search dismissal, Home greetings and loading, and shortcut reflow. |
 | 4 December 2026 | Merge main into the UI branch | Kept the redesigned Home, Opportunities and Messages layouts and brought in cached reads, staff conversations and verification photo checks. The Vercel rewrite preserves both brand and photo-check assets. Authentication clears cached member data on account changes. |
+| 5 December 2026 | Add the first web motion pass | Added the Welcome entrance, Search panel transition and drifting startup glows. Member typecheck and 20 shell and motion tests passed. Chrome checked Welcome and Search at 390 and 1440 px with standard and reduced motion, using a shell fixture for Search. The startup markup passed checks for glow movement, reduced motion and removal after startup. |

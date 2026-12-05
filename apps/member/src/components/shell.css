@@ -98,9 +98,44 @@
 }
 
 #member-header-search-panel {
+  position: absolute;
+  z-index: 11;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(420px, calc(100vw - 32px));
+  visibility: hidden;
+  pointer-events: none;
+}
+
+#member-header-search-panel[data-open="true"] {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.kc-header-search-field {
   box-shadow: 0 8px 24px rgb(27 21 48 / 14%);
 }
 
-#member-header-search-panel:focus-within {
+.kc-header-search-field:focus-within {
   border-color: var(--kc-focus);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #member-header-search-panel {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  #member-header-search-panel[data-animate="true"] {
+    transition:
+      opacity 120ms cubic-bezier(0.23, 1, 0.32, 1),
+      transform 120ms cubic-bezier(0.23, 1, 0.32, 1),
+      visibility 120ms;
+  }
+
+  #member-header-search-panel[data-open="true"] {
+    opacity: 1;
+    transform: translateY(0);
+    transition-duration: 150ms, 150ms, 0ms;
+  }
 }

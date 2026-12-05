@@ -58,10 +58,13 @@ function TopSearch({ pathname }: { pathname: string }) {
   const { width } = useWindowDimensions();
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
+  const [animateSearch, setAnimateSearch] = useState(false);
   const trigger = useRef<ComponentRef<typeof Pressable>>(null);
+  const input = useRef<ComponentRef<typeof TextInput>>(null);
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
     if (Platform.OS !== "web" || !open) return;
+    input.current?.focus();
 
     const dismissOutside = (event: PointerEvent) => {
       const target = event.target;
@@ -73,6 +76,7 @@ function TopSearch({ pathname }: { pathname: string }) {
     const dismissOnEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       event.preventDefault();
+      setAnimateSearch(false);
       setOpen(false);
       trigger.current?.focus();
     };
@@ -93,6 +97,52 @@ function TopSearch({ pathname }: { pathname: string }) {
     close();
     router.push(`/search?q=${encodeURIComponent(q.trim())}`);
   };
+  const web = Platform.OS === "web";
+  const field = (
+    <View
+      nativeID={web ? undefined : "member-header-search-panel"}
+      style={
+        web
+          ? undefined
+          : {
+              position: "absolute",
+              right: 0,
+              top: "100%",
+              width: Math.min(420, width - 32),
+              marginTop: 10,
+              zIndex: 11,
+            }
+      }
+      className="kc-header-search-field flex-row items-center gap-3 rounded-2xl border border-line bg-surface py-1 pl-4 pr-1"
+    >
+      <Search size={19} color={palette.ink2} aria-hidden />
+      <TextInput
+        ref={input}
+        nativeID="member-header-search"
+        aria-label={t.searchEverything(platformName)}
+        placeholder={t.searchPlaceholder}
+        placeholderTextColor={palette.ink3}
+        value={q}
+        onChangeText={setQ}
+        onSubmitEditing={submit}
+        autoFocus={!web}
+        onKeyPress={({ nativeEvent }) => {
+          if (!web && nativeEvent.key === "Escape") close();
+        }}
+        returnKeyType="search"
+        className="min-w-0 flex-1 self-stretch font-figtree text-[15px] text-ink"
+      />
+      <Pressable
+        role="button"
+        aria-label={t.searchButton}
+        disabled={!q.trim()}
+        onPress={submit}
+        className="w-12 items-center justify-center rounded-xl bg-blue-soft disabled:opacity-40"
+      >
+        <ArrowRight size={19} color={palette.ink2} aria-hidden />
+      </Pressable>
+    </View>
+  );
   return (
     <>
       <Pressable
@@ -102,7 +152,14 @@ function TopSearch({ pathname }: { pathname: string }) {
         aria-label={t.searchEverything(platformName)}
         aria-expanded={open}
         aria-controls={open ? "member-header-search-panel" : undefined}
-        onPress={() => (open ? close() : setOpen(true))}
+        onPress={({ nativeEvent }) => {
+          if (open) {
+            close();
+          } else {
+            setAnimateSearch("detail" in nativeEvent && Number(nativeEvent.detail) > 0);
+            setOpen(true);
+          }
+        }}
         className={`kc-header-search-trigger h-12 flex-row items-center justify-center gap-2 rounded-full px-3 active:opacity-80 ${open ? "bg-blue-soft" : ""}`}
       >
         <Search size={19} color={palette.ink2} aria-hidden />
@@ -113,45 +170,18 @@ function TopSearch({ pathname }: { pathname: string }) {
           {t.searchButton}
         </Text>
       </Pressable>
-      {open ? (
-        <View
-          nativeID="member-header-search-panel"
-          style={{
-            position: "absolute",
-            right: 0,
-            top: "100%",
-            width: Math.min(420, width - 32),
-            marginTop: 10,
-            zIndex: 11,
-          }}
-          className="flex-row items-center gap-3 rounded-2xl border border-line bg-surface py-1 pl-4 pr-1"
+      {web ? (
+        <div
+          id="member-header-search-panel"
+          inert={!open}
+          aria-hidden={!open || undefined}
+          data-open={open}
+          data-animate={animateSearch}
         >
-          <Search size={19} color={palette.ink2} aria-hidden />
-          <TextInput
-            nativeID="member-header-search"
-            aria-label={t.searchEverything(platformName)}
-            placeholder={t.searchPlaceholder}
-            placeholderTextColor={palette.ink3}
-            value={q}
-            onChangeText={setQ}
-            onSubmitEditing={submit}
-            autoFocus
-            onKeyPress={({ nativeEvent }) => {
-              if (Platform.OS !== "web" && nativeEvent.key === "Escape") close();
-            }}
-            returnKeyType="search"
-            className="min-w-0 flex-1 self-stretch font-figtree text-[15px] text-ink"
-          />
-          <Pressable
-            role="button"
-            aria-label={t.searchButton}
-            disabled={!q.trim()}
-            onPress={submit}
-            className="w-12 items-center justify-center rounded-xl bg-blue-soft disabled:opacity-40"
-          >
-            <ArrowRight size={19} color={palette.ink2} aria-hidden />
-          </Pressable>
-        </View>
+          {field}
+        </div>
+      ) : open ? (
+        field
       ) : null}
     </>
   );

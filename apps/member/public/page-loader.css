@@ -25,6 +25,7 @@
 }
 
 .kc-boot {
+  position: relative;
   display: flex;
   flex: 1;
   min-width: 0;
@@ -54,11 +55,40 @@
 }
 
 .kc-boot-content {
+  position: relative;
   display: flex;
   max-width: 100%;
   flex-direction: column;
   align-items: flex-end;
   gap: 0.5rem;
+}
+
+.kc-boot-glow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.kc-boot-glow::before,
+.kc-boot-glow::after {
+  position: absolute;
+  width: min(34rem, 80vw);
+  aspect-ratio: 1;
+  content: "";
+  border-radius: 50%;
+}
+
+.kc-boot-glow::before {
+  top: -14%;
+  left: -7%;
+  background: radial-gradient(circle, rgb(204 174 255 / 35%), transparent 70%);
+}
+
+.kc-boot-glow::after {
+  right: -6%;
+  bottom: -19%;
+  background: radial-gradient(circle, rgb(242 182 50 / 26%), transparent 70%);
 }
 
 .kc-boot-word {
@@ -117,6 +147,14 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .kc-boot-glow::before {
+    animation: kc-boot-glow-drift 4.8s cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+
+  .kc-boot-glow::after {
+    animation: kc-boot-glow-drift 4.8s cubic-bezier(0.23, 1, 0.32, 1) reverse both;
+  }
+
   .kc-boot:not(.kc-boot-ready, .kc-boot-slow) .kc-boot-word::after {
     animation:
       kc-boot-fill 1.4s ease-out forwards,
@@ -135,6 +173,15 @@
   .kc-boot-ready .kc-boot-word::after {
     --kc-wave-angle: var(--kc-finish-angle, 0deg);
     animation: kc-boot-finish-fill 160ms ease-out forwards;
+  }
+}
+
+@keyframes kc-boot-glow-drift {
+  from {
+    transform: translate3d(-5%, -5%, 0);
+  }
+  to {
+    transform: translate3d(17%, 12%, 0);
   }
 }
 

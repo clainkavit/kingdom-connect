@@ -3,6 +3,7 @@ export function FullPageLoading() {
 
   return (
     <main className="kc-boot">
+      <div className="kc-boot-glow" aria-hidden="true" />
       <div className="kc-boot-content">
         <div className="kc-boot-word" data-word="Kingdom Connect" aria-hidden="true">
           Kingdom Connect

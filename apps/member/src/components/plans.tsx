@@ -56,7 +56,7 @@ function PlanCard({ plan }: { plan: PlanSummary }) {
     <LinkButton
       href={`/plans/${plan.id}`}
       label={`${plan.itemTitle} · ${plan.otherName}`}
-      className="gap-1 rounded-card border border-line bg-surface px-5 py-[18px]"
+      className="kc-card-link gap-1 rounded-card border border-line bg-surface px-5 py-[18px]"
     >
       <Text className="font-figtree-bold text-[16px] text-ink">{plan.itemTitle}</Text>
       <Text className="font-figtree text-[14px] text-ink">{t.planWith(plan.otherName)}</Text>

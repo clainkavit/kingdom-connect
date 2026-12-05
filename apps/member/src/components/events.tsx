@@ -116,7 +116,7 @@ export function EventsList({ api }: { api: EventsApi }) {
                 key={event.id}
                 href={`/events/${event.id}`}
                 label={event.title}
-                className="gap-1 rounded-card border border-line bg-surface px-5 py-[18px]"
+                className="kc-card-link gap-1 rounded-card border border-line bg-surface px-5 py-[18px]"
               >
                 <Text className="font-figtree-bold text-[16px] text-ink">{event.title}</Text>
                 <Text className="font-figtree text-[14px] text-ink">

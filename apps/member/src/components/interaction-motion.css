@@ -1,3 +1,7 @@
+:root {
+  --kc-interaction-ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   :where(.kc-brand-web, .kc-sheet-web)
     :where(
@@ -11,11 +15,42 @@
       .kc-public-login
     ) {
     transition:
-      scale 130ms cubic-bezier(0.23, 1, 0.32, 1),
-      opacity 130ms cubic-bezier(0.23, 1, 0.32, 1);
+      scale 130ms var(--kc-interaction-ease),
+      opacity 130ms var(--kc-interaction-ease);
 
     &:active:not(:focus-visible, :disabled, [aria-disabled="true"], [aria-busy="true"]) {
       scale: 0.985;
     }
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kc-card-link:hover {
+    border-color: var(--kc-field);
+    background-color: var(--kc-bg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  :is(
+    .kc-card-link,
+    .kc-growth-destination,
+    .kc-growth-event,
+    .kc-home-action,
+    .kc-people-card,
+    .kc-opportunity-row,
+    .kc-inbox-row,
+    .kc-account-row
+  ) {
+    transition:
+      background-color 130ms ease,
+      border-color 130ms ease,
+      opacity 130ms var(--kc-interaction-ease),
+      scale 130ms var(--kc-interaction-ease),
+      translate 160ms var(--kc-interaction-ease);
+  }
+
+  :is(.kc-card-link, .kc-growth-destination):hover:not(:active, :focus-visible) {
+    translate: 0 -2px;
   }
 }

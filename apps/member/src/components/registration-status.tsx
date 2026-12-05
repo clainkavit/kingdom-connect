@@ -1,9 +1,11 @@
 import type { ApplicationStatus } from "@kingdom-connect/shared";
+import Check from "lucide-react-native/icons/check";
 import { useState } from "react";
 import { Text, View } from "react-native";
 import { useLanguage } from "../lib/language";
 import { Button, Message } from "./form";
 import { LinkButton } from "./link-button";
+import { usePalette } from "./palette";
 
 type Shown = Extract<ApplicationStatus, { kind: "under_review" } | { kind: "rejected" }>;
 
@@ -21,11 +23,14 @@ function Line({ text, tone }: { text: string; tone: "warn" | "bad" }) {
 export function RegistrationStatus({
   status,
   onResubmit,
+  justSubmitted = false,
 }: {
   status: Shown;
   onResubmit: () => Promise<boolean>;
+  justSubmitted?: boolean;
 }) {
   const { t } = useLanguage();
+  const palette = usePalette();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const rejected = status.kind === "rejected";
@@ -56,13 +61,24 @@ export function RegistrationStatus({
         <View className="gap-4 rounded-card border border-line bg-surface px-6 py-5">
           {(
             [
-              ["bg-good", t.statusSentToStaff, null],
+              [null, t.statusSentToStaff, null],
               ["bg-gold-deep", t.statusStaffCheck, t.pendingStatus],
               ["bg-line-2", t.statusYouCanAct, t.statusWeEmail],
             ] as const
           ).map(([dot, title, note]) => (
             <View key={title} className="flex-row gap-3">
-              <View className={`mt-1.5 h-3 w-3 rounded-full ${dot}`} />
+              <View aria-hidden className="h-5 w-5 items-center justify-center self-start">
+                {dot ? (
+                  <View className={`h-3 w-3 rounded-full ${dot}`} />
+                ) : (
+                  <View
+                    nativeID={justSubmitted ? "kc-verification-receipt-enter" : undefined}
+                    className="h-5 w-5 items-center justify-center rounded-full bg-good-soft"
+                  >
+                    <Check size={13} strokeWidth={2.5} color={palette.good} aria-hidden />
+                  </View>
+                )}
+              </View>
               <View className="flex-1 gap-0.5">
                 <Text className="font-figtree-bold text-[15px] text-ink">{title}</Text>
                 {note ? (

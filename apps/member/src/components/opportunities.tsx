@@ -61,7 +61,7 @@ import { BusinessBadge } from "./directory";
 import { FilterSheet } from "./filter-sheet";
 import { stickToBottom, usePhone } from "./sheet";
 import { LinkButton } from "./link-button";
-import { InPhoneBand } from "./phone-header";
+import { DetailMeta, MobileDetailHero, MobileDetailSection } from "./mobile-detail";
 import { usePalette } from "./palette";
 import { AlertSwitch } from "./job-alerts";
 import { typeLabel } from "./opportunity-form";
@@ -1123,14 +1123,11 @@ function TenderSection({
   api,
   tender,
   closingAt,
-  head,
   extra,
 }: {
   api: OpportunityBrowseApi;
   tender: TenderDetails;
   closingAt: string;
-  /** On a phone the card opens with the chips and the poster, as on the canvas. */
-  head?: React.ReactNode;
   extra?: [string, string | null][];
 }) {
   const { t, language } = useLanguage();
@@ -1147,9 +1144,8 @@ function TenderSection({
   return (
     <View className="gap-3 rounded-card border border-line bg-surface px-5 py-[18px]">
       <Text role="heading" aria-level={2} className="font-figtree-bold text-[17px] text-ink">
-        {head ? (t[typeLabel.tender] as string) : t.oppTenderTitle}
+        {t.oppTenderTitle}
       </Text>
-      {head ?? null}
       <TenderRow label={t.oppTenderIssuer} value={tender.issuingOrg} />
       <TenderRow label={t.oppTenderReference} value={tender.referenceNo} />
       <TenderRow label={t.oppTenderScope} value={tender.scope} />
@@ -1429,73 +1425,59 @@ export function OpportunityDetailScreen({
     );
   }
 
+  const place = placeLine(t, post, language);
+  const closing = post.scholarship?.rolling ? t.oppRolling : closingDay(post.closingAt, language);
+  const facts: [string, string | null | undefined][] = [
+    [post.scholarship ? t.oppStudyLabel : t.oppRoleLabel, role],
+    [t.filterSector, named(post.sector, language)],
+    [t.fieldSkills, post.skills.join(", ")],
+    [t.plPays, post.scholarship?.pays],
+    [t.plWhoCanApply, post.scholarship?.whoCanApply],
+  ];
+
   return (
     <View className="kc-brand-web kc-opportunities kc-opportunity-detail gap-4">
-      <InPhoneBand
+      <MobileDetailHero
         back={{ label: t.oppBack, href: "/opportunities" }}
+        icon={kindIcon[post.type]}
         title={post.title}
-        subtitle={posterLine(t, post)}
-      />
-      {tender ? (
-        <>
-          {post.isMine ? null : <View className="items-start">{save}</View>}
-          {post.readOnly ? <Message tone="info" text={t.oppReadOnly} /> : null}
-          <TenderSection
-            api={api}
-            tender={tender}
-            closingAt={post.closingAt}
-            head={
-              <View className="gap-2">
-                <View className="flex-row flex-wrap gap-1.5">
-                  <Badge text={t[typeLabel[post.type]] as string} />
-                  <Badge
-                    tone="gold"
-                    text={t.oppCloses(
-                      tender.closingTime
-                        ? t.oppTenderClosesAt(
-                            closingDay(post.closingAt, language),
-                            tender.closingTime.slice(0, 5),
-                          )
-                        : closingDay(post.closingAt, language),
-                    )}
-                  />
-                  {post.featured ? <Badge tone="gold" text={t.oppFeatured} /> : null}
-                </View>
-                <Text className="font-figtree text-[14px] text-ink">{posterLine(t, post)}</Text>
-              </View>
-            }
-            extra={[
-              [t.oppPlaceLabel, placeLine(t, post, language)],
-              [t.filterSector, named(post.sector, language)],
-            ]}
-          />
-          <Text className="font-figtree text-[15px] leading-6 text-ink">{post.description}</Text>
-        </>
-      ) : (
-        <>
-          <View className="flex-row flex-wrap items-center gap-2">
+        action={post.isMine ? null : save}
+        badges={
+          <>
             <Badge text={t[typeLabel[post.type]] as string} />
             {post.featured ? <Badge tone="gold" text={t.oppFeatured} /> : null}
-            {post.isMine ? null : <View className="ml-auto">{save}</View>}
-          </View>
-          {post.readOnly ? <Message tone="info" text={t.oppReadOnly} /> : null}
+          </>
+        }
+      >
+        <Text className="font-figtree-semibold text-[15px] text-ink">{posterLine(t, post)}</Text>
+        {place ? <DetailMeta icon={MapPin} value={place} /> : null}
+        {tender ? null : (
+          <DetailMeta
+            icon={Clock}
+            value={post.scholarship?.rolling ? closing : t.oppCloses(closing)}
+          />
+        )}
+      </MobileDetailHero>
+      {post.readOnly ? <Message tone="info" text={t.oppReadOnly} /> : null}
+      {post.description ? (
+        <MobileDetailSection>
           <Text className="font-figtree text-[15px] leading-6 text-ink">{post.description}</Text>
-          <View className="gap-3 rounded-card border border-line bg-surface px-5 py-[18px]">
-            <Fact label={post.scholarship ? t.oppStudyLabel : t.oppRoleLabel} value={role} />
-            <Fact label={t.oppPlaceLabel} value={placeLine(t, post, language)} />
-            <Fact label={t.filterSector} value={named(post.sector, language)} />
-            <Fact label={t.fieldSkills} value={post.skills.join(", ") || null} />
-            <Fact label={t.plPays} value={post.scholarship?.pays ?? null} />
-            <Fact label={t.plWhoCanApply} value={post.scholarship?.whoCanApply ?? null} />
-            <Fact
-              label={t.fieldClosing}
-              value={
-                post.scholarship?.rolling ? t.oppRolling : closingDay(post.closingAt, language)
-              }
-            />
-          </View>
-        </>
-      )}
+        </MobileDetailSection>
+      ) : null}
+      {tender ? (
+        <TenderSection
+          api={api}
+          tender={tender}
+          closingAt={post.closingAt}
+          extra={[[t.filterSector, named(post.sector, language)]]}
+        />
+      ) : facts.some(([, value]) => value) ? (
+        <MobileDetailSection>
+          {facts.map(([label, value]) => (
+            <Fact key={label} label={label} value={value ?? null} />
+          ))}
+        </MobileDetailSection>
+      ) : null}
       {yourSkills}
       {tender ? action : null}
       {post.isMine ? (

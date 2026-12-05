@@ -7,6 +7,8 @@ import {
   type TrainingProblem,
 } from "@kingdom-connect/shared";
 import { useRouter } from "expo-router";
+import BookOpen from "lucide-react-native/icons/book-open";
+import Clock from "lucide-react-native/icons/clock";
 import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import { useLanguage } from "../lib/language";
@@ -16,7 +18,9 @@ import { Registrants, useLoad } from "./events";
 import { Button, Checkbox, Chips, Field, Message } from "./form";
 import { Materials } from "./materials";
 import { LinkButton } from "./link-button";
+import { DetailMeta, MobileDetailHero, MobileDetailSection } from "./mobile-detail";
 import { ScreenTitle } from "./screens";
+import { usePhone } from "./sheet";
 import { EmptyState, ErrorState, LoadingRows, LockedState } from "./states";
 import { useAct } from "./look";
 
@@ -133,6 +137,7 @@ export function TrainingDetail({
   trainingId: string;
 }) {
   const { t, language } = useLanguage();
+  const phone = usePhone();
   const [attempt, setAttempt] = useState(0);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -171,20 +176,39 @@ export function TrainingDetail({
   const full = item.registered >= item.seats;
   const published = item.status === "published";
   const started = item.startsAt !== null && new Date(item.startsAt).getTime() <= Date.now();
+  const provider = t.trainingBy(item.provider);
+  const when = whenLine(t, item, language);
+  const description = item.details ? (
+    <Text className="font-figtree text-[15px] leading-6 text-ink">{item.details}</Text>
+  ) : null;
 
   return (
     <View className="gap-4">
-      <ScreenTitle>{item.title}</ScreenTitle>
-      <View className="gap-1">
-        <Text className="font-figtree-semibold text-[15px] text-ink">
-          {t.trainingBy(item.provider)}
-        </Text>
-        <Text className="font-figtree text-[15px] text-ink">{whenLine(t, item, language)}</Text>
-        <StatusLine item={item} />
-      </View>
-      {item.details ? (
-        <Text className="font-figtree text-[15px] leading-6 text-ink">{item.details}</Text>
-      ) : null}
+      {phone ? (
+        <MobileDetailHero
+          back={{ href: "/training", label: t.trainingBack }}
+          title={item.title}
+          icon={BookOpen}
+        >
+          <Text className="font-figtree-semibold text-[15px] text-ink">{provider}</Text>
+          <DetailMeta icon={Clock} value={when} />
+          <StatusLine item={item} />
+        </MobileDetailHero>
+      ) : (
+        <>
+          <ScreenTitle>{item.title}</ScreenTitle>
+          <View className="gap-1">
+            <Text className="font-figtree-semibold text-[15px] text-ink">{provider}</Text>
+            <Text className="font-figtree text-[15px] text-ink">{when}</Text>
+            <StatusLine item={item} />
+          </View>
+        </>
+      )}
+      {phone && description ? (
+        <MobileDetailSection>{description}</MobileDetailSection>
+      ) : (
+        description
+      )}
       <Message text={problem} />
 
       {published && !started ? (

@@ -1,5 +1,6 @@
 import { formatDate, type Strings } from "@kingdom-connect/shared";
 import { useRouter } from "expo-router";
+import ListChecks from "lucide-react-native/icons/list-checks";
 import { useState } from "react";
 import { Linking, Text, View } from "react-native";
 import { useLanguage } from "../lib/language";
@@ -15,8 +16,10 @@ import { useLoad } from "./events";
 import { Button, Chips, ChoiceList, ConfirmButton, Field, Message } from "./form";
 import { AcceptTexts } from "./legal";
 import { LinkButton } from "./link-button";
+import { MobileDetailHero } from "./mobile-detail";
 import { Section } from "./profile";
 import { ScreenTitle } from "./screens";
+import { usePhone } from "./sheet";
 import { EmptyState, ErrorState, LoadingRows } from "./states";
 
 export const MAX_EXTRA_STEPS = 9;
@@ -487,6 +490,7 @@ function ActivePlan({
 /** S32 and S33: one plan. The other member reviews and accepts; either may start a lapsed one again. */
 export function PlanScreen({ api, planId }: { api: PlansApi; planId: string }) {
   const { t, language } = useLanguage();
+  const phone = usePhone();
   const router = useRouter();
   const [attempt, setAttempt] = useState(0);
   const loaded = useLoad(() => api.load(planId), attempt);
@@ -508,12 +512,28 @@ export function PlanScreen({ api, planId }: { api: PlansApi; planId: string }) {
     );
   }
 
+  const summary = (
+    <Text className="font-figtree-semibold text-[15px] text-ink">
+      {t.planWith(plan.otherName)} · {planStatusLabel(t, plan.status)}
+    </Text>
+  );
+
   return (
     <View className="gap-4">
-      <ScreenTitle>{plan.itemTitle}</ScreenTitle>
-      <Text className="font-figtree-semibold text-[15px] text-ink">
-        {t.planWith(plan.otherName)} · {planStatusLabel(t, plan.status)}
-      </Text>
+      {phone ? (
+        <MobileDetailHero
+          back={{ href: "/plans", label: t.plansTitle }}
+          title={plan.itemTitle}
+          icon={ListChecks}
+        >
+          {summary}
+        </MobileDetailHero>
+      ) : (
+        <>
+          <ScreenTitle>{plan.itemTitle}</ScreenTitle>
+          {summary}
+        </>
+      )}
       <Message text={problem} />
       {plan.status === "pending" && plan.startedByMe ? (
         <>

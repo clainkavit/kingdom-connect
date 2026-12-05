@@ -4,7 +4,15 @@ import EyeOff from "lucide-react-native/icons/eye-off";
 import Lock from "lucide-react-native/icons/lock";
 import type { FieldProblem, Strings } from "@kingdom-connect/shared";
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import {
+  ActivityIndicator,
+  Platform,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import { Reveal } from "./motion";
 import { useLanguage } from "../lib/language";
 import { usePalette } from "./palette";
@@ -235,6 +243,24 @@ export function Checkbox({
   );
 }
 
+export function HorizontalChipScroll({ children }: { children: React.ReactNode }) {
+  if (Platform.OS === "web") {
+    return <View className="kc-horizontal-chips flex-none p-0.5">{children}</View>;
+  }
+  return (
+    <ScrollView
+      horizontal
+      directionalLockEnabled
+      nestedScrollEnabled
+      showsHorizontalScrollIndicator={false}
+      className="flex-none"
+      contentContainerClassName="p-0.5"
+    >
+      {children}
+    </ScrollView>
+  );
+}
+
 export function Chips<T extends string>({
   label,
   options,
@@ -284,19 +310,7 @@ export function Chips<T extends string>({
   return (
     <View className="gap-1.5">
       {hideLabel ? null : <Label text={label} />}
-      {horizontal ? (
-        <ScrollView
-          horizontal
-          directionalLockEnabled
-          showsHorizontalScrollIndicator={false}
-          className="kc-horizontal-chips flex-none"
-          contentContainerClassName="p-0.5"
-        >
-          {choices}
-        </ScrollView>
-      ) : (
-        choices
-      )}
+      {horizontal ? <HorizontalChipScroll>{choices}</HorizontalChipScroll> : choices}
       <Problem text={problem ?? null} />
     </View>
   );

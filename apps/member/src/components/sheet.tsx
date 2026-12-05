@@ -57,21 +57,27 @@ export function Sheet({
 
   const content = (
     <>
-      <View className="flex-row items-center justify-between">
-        <Text role="heading" aria-level={2} className="font-figtree-bold text-lg text-ink">
+      <View className="kc-sheet-header flex-row items-center justify-between gap-2">
+        <Text
+          role="heading"
+          aria-level={2}
+          className="min-w-0 shrink font-figtree-bold text-lg text-ink"
+        >
           {title}
         </Text>
         <Pressable
           role="button"
           aria-label={t.closeSheet}
           onPress={onClose}
-          className="min-h-[44px] justify-center px-2"
+          className="min-h-[44px] shrink-0 justify-center px-2"
         >
           <Text className="font-figtree-semibold text-sm text-blue">{t.closeSheet}</Text>
         </Pressable>
       </View>
-      <ScrollView contentContainerClassName="gap-3 pb-2">{children}</ScrollView>
-      {footer}
+      <ScrollView className="kc-sheet-scroll min-h-0" contentContainerClassName="gap-3 pb-2">
+        {children}
+      </ScrollView>
+      {footer ? <View className="kc-sheet-footer">{footer}</View> : null}
     </>
   );
   const panel = "max-h-full shrink gap-3 rounded-t-[20px] bg-surface px-5 pb-6 pt-4";
@@ -80,7 +86,7 @@ export function Sheet({
     return (
       <Modal visible={open || leaving} transparent animationType="none" onRequestClose={onClose}>
         <div
-          className="kc-sheet-web"
+          className="kc-brand-web kc-sheet-web"
           data-open={open}
           inert={!open}
           aria-hidden={!open || undefined}

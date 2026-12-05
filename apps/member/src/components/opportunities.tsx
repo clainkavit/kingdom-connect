@@ -157,10 +157,16 @@ function roleLine(t: Strings, post: OpportunityCard, language: Language = "en"):
   return parts.length ? parts.join(", ") : null;
 }
 
-function Badge({ text, tone = "plain" }: { text: string; tone?: "plain" | "gold" }) {
+const badgeTones = {
+  plain: "bg-surface-2 text-ink-2",
+  gold: "bg-warn-soft text-warn-text",
+  match: "bg-good-soft text-good-text",
+};
+
+function Badge({ text, tone = "plain" }: { text: string; tone?: keyof typeof badgeTones }) {
   return (
     <Text
-      className={`self-start rounded-full px-2.5 py-0.5 font-figtree-bold text-[12px] ${tone === "gold" ? "bg-warn-soft text-warn-text" : "bg-surface-2 text-ink-2"}`}
+      className={`self-start rounded-full px-2.5 py-0.5 font-figtree-bold text-[12px] ${badgeTones[tone]}`}
     >
       {text}
     </Text>
@@ -314,15 +320,29 @@ function PosterMark({ name, size }: { name: string; size: number }) {
   );
 }
 
-/** The post's skills; the ones the member has are ticked. */
+/** Compact listing labels and match signals for browsing. */
 function Badges({ post, withType }: { post: OpportunityCard; withType: boolean }) {
   const { t } = useLanguage();
-  if (!withType && !post.featured && !post.isMine) return null;
+  const skillsReason = post.reasons?.find((reason) => reason.code === "skills");
+  const skillCount =
+    post.skillsMatched || skillsReason?.skills.length || post.skillsMine?.length || 0;
+  const otherReasons =
+    post.reasons?.filter(
+      (reason) =>
+        reason.code !== "skills" &&
+        !(post.remote && reason.code === "location" && reason.kind === "remote"),
+    ) ?? [];
+  if (!withType && !post.featured && !post.isMine && !skillCount && !otherReasons.length)
+    return null;
   return (
     <View className="flex-row flex-wrap gap-2">
       {withType ? <Badge text={t[typeLabel[post.type]] as string} /> : null}
       {post.featured ? <Badge tone="gold" text={t.oppFeatured} /> : null}
       {post.isMine ? <Badge text={t.oppYours} /> : null}
+      {skillCount > 0 ? <Badge tone="match" text={t.pickFitSkills(skillCount)} /> : null}
+      {otherReasons.map((reason) => (
+        <Badge key={reason.code} tone="match" text={reasonText(t, reason)} />
+      ))}
     </View>
   );
 }
@@ -361,7 +381,6 @@ function OpportunityTile({
     : soon
       ? t.oppClosesInDays(left)
       : t.oppClosesShort(formatShortDate(new Date(`${post.closingAt}T12:00:00+03:00`), language));
-  const mine = post.skillsMine ?? [];
   return (
     <View className="kc-opportunity-row flex-row items-start gap-2 px-3 py-4 sm:gap-4 sm:px-5">
       <LinkButton
@@ -402,23 +421,6 @@ function OpportunityTile({
             </View>
           </View>
           <Badges post={post} withType={withType} />
-          {post.reasons?.length ? (
-            post.reasons.map((r) => (
-              <View key={r.code} className="flex-row items-center gap-1.5">
-                <Check size={14} color={palette.good} aria-hidden />
-                <Text className="font-figtree text-[13px] text-good-text">{reasonText(t, r)}</Text>
-              </View>
-            ))
-          ) : mine.length || (post.skillsTotal && post.skillsMatched) ? (
-            <View className="flex-row items-center gap-1.5">
-              <Check size={14} color={palette.good} aria-hidden />
-              <Text className="font-figtree text-[13px] text-good-text">
-                {mine.length
-                  ? t.oppMatchesSkills(mine.join(", "))
-                  : t.oppSkillsMatch(post.skillsMatched ?? 0, post.skillsTotal ?? 0)}
-              </Text>
-            </View>
-          ) : null}
           {post.type === "tender" && !post.publicSource ? (
             <View className="flex-row items-center gap-1.5">
               <Lock size={13} color={palette.ink} aria-hidden />

@@ -136,6 +136,7 @@ export function LatestItems({
     >
       <Chips
         hideLabel
+        horizontal={phone}
         label={t.latestShow}
         options={LATEST_TABS.map((k) => ({ value: k, label: tabLabel(t, k) }))}
         value={tab}

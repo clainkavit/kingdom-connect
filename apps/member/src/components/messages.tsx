@@ -660,7 +660,7 @@ export function ThreadScreen({
               onPress={send}
               className={`kc-thread-send h-12 w-12 items-center justify-center rounded-xl bg-blue ${busy || (!body.trim() && !file) ? "opacity-50" : ""}`}
             >
-              <Send size={20} color="#ffffff" aria-hidden />
+              <Send size={20} color={palette.blueInk} aria-hidden />
             </Pressable>
           </View>
         </View>

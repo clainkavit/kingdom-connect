@@ -265,12 +265,14 @@ function MatchRow({ match }: { match: ScanMatch }) {
             .filter(Boolean)
             .join(" · ")}
         </Text>
-        {match.reasons.map((r, i) => (
-          <View key={i} className="flex-row items-center gap-1.5">
-            <Check size={13} color={palette.good} aria-hidden />
-            <Text className="font-figtree text-[13px] text-good-text">{reasonText(t, r)}</Text>
-          </View>
-        ))}
+        {match.reasons
+          .filter((reason) => reason.code !== "skills")
+          .map((r, i) => (
+            <View key={i} className="flex-row items-center gap-1.5">
+              <Check size={13} color={palette.good} aria-hidden />
+              <Text className="font-figtree text-[13px] text-good-text">{reasonText(t, r)}</Text>
+            </View>
+          ))}
       </View>
       <ChevronRight size={18} color={palette.ink} aria-hidden />
     </LinkButton>

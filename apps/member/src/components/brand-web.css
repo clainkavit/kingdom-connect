@@ -1,4 +1,4 @@
-.kc-brand-web {
+:root {
   --kc-display-font: Sora, system-ui, sans-serif;
   --kc-body-font: Inter, system-ui, sans-serif;
   --kc-blue: #4a2c82;
@@ -6,9 +6,6 @@
   --kc-blue-ink: #ffffff;
   --kc-blue-soft: #eee8f8;
   --kc-navy: var(--kc-blue);
-  --kc-navy-2: var(--kc-royal-strong);
-  --kc-navy-ink: var(--kc-blue-ink);
-  --kc-navy-mute: var(--kc-blue-ink);
   --kc-navy-2: var(--kc-royal-strong);
   --kc-navy-ink: var(--kc-blue-ink);
   --kc-navy-mute: var(--kc-blue-ink);
@@ -37,7 +34,7 @@
   --kc-focus: var(--kc-blue);
 }
 
-:root[data-theme="dark"] .kc-brand-web {
+:root[data-theme="dark"] {
   --kc-blue: #a98bea;
   --kc-royal-strong: #c4aef2;
   --kc-blue-ink: #14101f;

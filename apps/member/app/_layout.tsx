@@ -1,5 +1,6 @@
 import "../global.css";
 import "../src/components/shell.css";
+import "../src/components/sheet.css";
 import "../src/components/brand-web.css";
 import "../src/components/home.css";
 import "../src/components/opportunities.css";

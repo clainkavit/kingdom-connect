@@ -18,9 +18,47 @@
       scale 130ms var(--kc-interaction-ease),
       opacity 130ms var(--kc-interaction-ease);
 
-    &:active:not(:focus-visible, :disabled, [aria-disabled="true"], [aria-busy="true"]) {
+    &:active:not(
+        :focus-visible,
+        :disabled,
+        [aria-disabled="true"],
+        [aria-busy="true"],
+        [role="switch"]
+      ) {
       scale: 0.985;
     }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kc-feedback-enter {
+    animation: kc-feedback-in 140ms var(--kc-interaction-ease);
+  }
+
+  :is(.kc-progress-step, .kc-notification-row, .kc-notification-dot, .kc-switch-track) {
+    transition: background-color 160ms ease;
+  }
+
+  [role="switch"] .kc-switch-track {
+    align-items: flex-start;
+  }
+
+  .kc-switch-thumb {
+    translate: 0;
+    transition: translate 160ms var(--kc-interaction-ease);
+  }
+
+  [role="switch"][aria-checked="true"] .kc-switch-thumb {
+    translate: 1.25rem;
+  }
+}
+
+@keyframes kc-feedback-in {
+  from {
+    opacity: 0.85;
+  }
+  to {
+    opacity: 1;
   }
 }
 

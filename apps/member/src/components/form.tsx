@@ -28,7 +28,7 @@ function Label({ text }: { text: string }) {
 
 function Problem({ text }: { text: string | null }) {
   if (!text) return null;
-  return <Text className="font-figtree text-[13px] text-bad-text">{text}</Text>;
+  return <Text className="kc-feedback-enter font-figtree text-[13px] text-bad-text">{text}</Text>;
 }
 
 export function Field(props: {
@@ -178,9 +178,9 @@ export function Switch({
         {hint ? <Text className="font-figtree text-[13px] text-ink-2">{hint}</Text> : null}
       </View>
       <View
-        className={`h-7 w-12 justify-center rounded-full px-0.5 ${checked ? "items-end bg-blue" : "items-start bg-line"}`}
+        className={`kc-switch-track h-7 w-12 justify-center rounded-full px-0.5 ${checked ? "items-end bg-blue" : "items-start bg-line"}`}
       >
-        <View className="h-6 w-6 rounded-full bg-surface" />
+        <View className="kc-switch-thumb h-6 w-6 rounded-full bg-surface" />
       </View>
     </Pressable>
   );
@@ -191,7 +191,7 @@ export function Message({ text, tone = "bad" }: { text: string | null; tone?: "b
   return (
     <View
       role="alert"
-      className={`rounded-[18px] px-3 py-2.5 ${tone === "info" ? "bg-blue-soft" : "bg-bad-soft"}`}
+      className={`kc-feedback-enter rounded-[18px] px-3 py-2.5 ${tone === "info" ? "bg-blue-soft" : "bg-bad-soft"}`}
     >
       <Text
         className={`font-figtree text-[13px] leading-[19px] ${tone === "info" ? "text-info-text" : "text-bad-text"}`}

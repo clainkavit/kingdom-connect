@@ -248,7 +248,7 @@ export function MyReports({ api }: { api: ReportsApi }) {
         <View
           role="list"
           aria-label={t.myReportsTitle}
-          className="rounded-card border border-line bg-surface"
+          className="kc-feedback-enter rounded-card border border-line bg-surface"
         >
           {reports.map((report) => (
             <ReportRow key={report.reference} report={report} />

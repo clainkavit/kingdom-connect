@@ -68,7 +68,7 @@ export function News({ api }: { api: MemberNewsApi }) {
       ) : items.length === 0 ? (
         <EmptyState title={t.newsEmptyTitle} message={t.newsEmptyMemberMessage} />
       ) : (
-        <View className="gap-3">
+        <View className="kc-feedback-enter gap-3">
           {items.map((item) => (
             <NewsCard key={item.id} item={item} />
           ))}

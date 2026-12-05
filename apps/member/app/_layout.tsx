@@ -8,6 +8,7 @@ import "../src/components/people.css";
 import "../src/components/messages.css";
 import "../src/components/growth.css";
 import "../src/components/account.css";
+import "../src/components/interaction-motion.css";
 import { useFonts } from "expo-font";
 import { Slot } from "expo-router";
 import { Platform } from "react-native";

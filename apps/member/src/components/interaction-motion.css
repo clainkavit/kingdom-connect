@@ -1,0 +1,21 @@
+@media (prefers-reduced-motion: no-preference) {
+  :where(.kc-brand-web, .kc-sheet-web)
+    :where(
+      button,
+      [role="button"],
+      [role="checkbox"],
+      [role="radio"],
+      [role="switch"],
+      .kc-link-press,
+      .kc-public-signup,
+      .kc-public-login
+    ) {
+    transition:
+      scale 130ms cubic-bezier(0.23, 1, 0.32, 1),
+      opacity 130ms cubic-bezier(0.23, 1, 0.32, 1);
+
+    &:active:not(:focus-visible, :disabled, [aria-disabled="true"], [aria-busy="true"]) {
+      scale: 0.985;
+    }
+  }
+}

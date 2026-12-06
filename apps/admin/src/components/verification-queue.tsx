@@ -110,31 +110,33 @@ export function VerificationQueue({
               {t.queueOverdueBanner(overdue)}
             </div>
           ) : null}
-          <fieldset className="min-w-0 rounded-xl border bg-card px-4 pb-4">
-            <legend className="px-2 text-sm font-semibold">{t.queueShow}</legend>
-            <div className="flex flex-wrap gap-2">
-              {filters.map(([value, label]) => {
-                const count =
-                  value === "all"
-                    ? items.length
-                    : items.filter((item) => item.kind === value).length;
-                return (
-                  <label key={value} className="relative inline-flex cursor-pointer">
-                    <input
-                      type="radio"
-                      name={filterName}
-                      checked={kind === value}
-                      onChange={() => setKind(value)}
-                      className="peer sr-only"
-                    />
-                    <span className="flex min-h-12 items-center rounded-lg border border-line-2 px-3 text-sm font-semibold hover:bg-surface-2 peer-checked:hover:bg-primary peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary">
-                      {label} &middot; {count}
-                    </span>
-                  </label>
-                );
-              })}
-            </div>
-          </fieldset>
+          <div className="admin-list-toolbar rounded-xl border bg-card p-3 shadow-card">
+            <fieldset className="min-w-0">
+              <legend className="mb-2 text-sm font-semibold">{t.queueShow}</legend>
+              <div className="flex flex-wrap gap-2">
+                {filters.map(([value, label]) => {
+                  const count =
+                    value === "all"
+                      ? items.length
+                      : items.filter((item) => item.kind === value).length;
+                  return (
+                    <label key={value} className="relative inline-flex cursor-pointer">
+                      <input
+                        type="radio"
+                        name={filterName}
+                        checked={kind === value}
+                        onChange={() => setKind(value)}
+                        className="peer sr-only"
+                      />
+                      <span className="flex min-h-12 items-center rounded-lg border border-line-2 px-3 text-sm font-semibold hover:bg-surface-2 peer-checked:hover:bg-primary peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary">
+                        {label} &middot; {count}
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
+          </div>
           {shown.length === 0 ? (
             <EmptyState
               title={t.queueEmptyTitle}

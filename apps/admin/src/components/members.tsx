@@ -64,8 +64,14 @@ export function MembersList({ api }: { api: MembersApi }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid gap-3 rounded-xl border bg-card p-4 shadow-card sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <Field id="member-search" label={t.membersSearchLabel} value={typed} onChange={setTyped} />
+      <div className="admin-list-toolbar grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-end gap-2 rounded-xl border bg-card p-3 shadow-card sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] sm:gap-3 sm:px-4">
+        <Field
+          id="member-search"
+          label={t.membersSearchLabel}
+          type="search"
+          value={typed}
+          onChange={setTyped}
+        />
         <Select
           id="member-status"
           label={t.membersFilterLabel}

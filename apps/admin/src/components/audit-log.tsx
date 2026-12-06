@@ -109,7 +109,15 @@ function dayLabel(d: Date, t: Strings, language: string, now = new Date()) {
   }).format(d);
 }
 
-function FilterBar({ api, onApply }: { api: AuditApi; onApply: (filters: AuditFilters) => void }) {
+function FilterBar({
+  api,
+  sticky,
+  onApply,
+}: {
+  api: AuditApi;
+  sticky: boolean;
+  onApply: (filters: AuditFilters) => void;
+}) {
   const { t } = useLanguage();
   const [draft, setDraft] = useState<Draft>(emptyDraft);
   const [staff, setStaff] = useState<{ id: string; name: string }[]>([]);
@@ -128,7 +136,9 @@ function FilterBar({ api, onApply }: { api: AuditApi; onApply: (filters: AuditFi
     );
 
   return (
-    <section className="flex flex-col gap-3 rounded-lg border bg-card p-4 shadow-card">
+    <section
+      className={`flex flex-col gap-3 rounded-lg border bg-card p-4 shadow-card ${sticky ? "admin-list-toolbar-expanded" : ""}`}
+    >
       <div className="grid gap-3 min-[881px]:grid-cols-4">
         <Select
           id="audit-who"
@@ -489,6 +499,7 @@ export function AuditLog({ api, superAdmin }: { api: AuditApi; superAdmin: boole
       <div className="flex flex-col gap-4">
         <FilterBar
           api={api}
+          sticky={!openEntry}
           onApply={(next) => {
             setLoaded(null);
             setOpen(null);

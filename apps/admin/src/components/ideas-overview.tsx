@@ -411,13 +411,13 @@ function AllIdeas({
     <section aria-label={t.adminIdeasAll} className={`flex min-w-0 flex-col gap-4 ${card}`}>
       <h2 className="text-[17px] font-bold text-foreground">{t.adminIdeasAll}</h2>
       <form
-        className="flex flex-col gap-3"
+        className="admin-list-toolbar rounded-lg border bg-card p-3 shadow-card"
         onSubmit={(e) => {
           e.preventDefault();
           apply(draft);
         }}
       >
-        <div className="grid items-end gap-3 min-[700px]:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))]">
+        <div className="grid grid-cols-2 items-end gap-2 min-[800px]:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))] sm:gap-3">
           <div className="flex flex-col gap-1.5">
             <label htmlFor="ideas-query" className="text-sm font-semibold text-foreground">
               {t.adminIdeasSearchLabel}
@@ -425,10 +425,11 @@ function AllIdeas({
             <span className="relative flex">
               <input
                 id="ideas-query"
+                type="search"
                 value={draft.query}
                 placeholder={t.adminIdeasSearch}
                 onChange={(e) => setDraft({ ...draft, query: e.target.value })}
-                className="min-h-[52px] w-full rounded-full border border-field bg-card pr-14 pl-5 text-[15px] text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="min-h-[52px] w-full min-w-0 rounded-full border border-field bg-card pr-12 pl-3 text-[15px] text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
               />
               <button
                 type="submit"

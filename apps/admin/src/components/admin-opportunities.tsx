@@ -66,8 +66,14 @@ function List({ api, tab }: { api: AdminOpportunitiesApi; tab: OpportunityTab })
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="rounded-xl border bg-card p-4 shadow-card">
-        <Field id="opportunity-search" label={t.aoSearch} value={typed} onChange={setTyped} />
+      <div className="admin-list-toolbar rounded-xl border bg-card p-3 shadow-card sm:px-4">
+        <Field
+          id="opportunity-search"
+          label={t.aoSearch}
+          type="search"
+          value={typed}
+          onChange={setTyped}
+        />
       </div>
       {state === "failed" ? (
         <ErrorState message={t.decideFailed} onRetry={load} />

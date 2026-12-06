@@ -69,7 +69,7 @@ const STAGE_COLOURS = [
   "var(--kc-teal)",
   "var(--kc-violet)",
 ];
-const card = "rounded-[22px] border bg-card px-5 py-5 shadow-card";
+const card = "min-w-0 rounded-xl border bg-card p-4 shadow-card sm:p-5";
 
 const sectorName = (s: { sectorEn: string; sectorSw: string }, language: Language) =>
   language === "sw" ? s.sectorSw : s.sectorEn;
@@ -239,14 +239,30 @@ function Charts({ overview }: { overview: IdeasOverview }) {
         }).format(overview.ndaAccepted / overview.interestSent)
       : null;
   return (
-    <div className="grid items-start gap-4 min-[1100px]:grid-cols-3">
-      <Panel title={t.adminIdeasByStage}>
-        {overview.published === 0 ? (
-          <p className="text-sm text-ink-2">{t.adminIdeasNonePublished}</p>
-        ) : (
-          <StageDonut byStage={overview.byStage} total={overview.published} />
-        )}
-      </Panel>
+    <div className="grid gap-4 min-[1160px]:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+      <div className="grid min-w-0 gap-4">
+        <Panel title={t.adminIdeasByStage}>
+          {overview.published === 0 ? (
+            <p className="text-sm text-ink-2">{t.adminIdeasNonePublished}</p>
+          ) : (
+            <StageDonut byStage={overview.byStage} total={overview.published} />
+          )}
+        </Panel>
+        <Panel title={t.adminIdeasFunnel}>
+          <Bars
+            fade
+            label={t.adminIdeasFunnel}
+            rows={[
+              { name: t.adminIdeasInterestSent, value: overview.interestSent },
+              { name: t.adminIdeasOwnerApproved, value: overview.ownerApproved },
+              { name: t.adminIdeasNdaAccepted, value: overview.ndaAccepted },
+            ]}
+          />
+          <p className="text-[13px] text-ink-2">
+            {percent ? t.adminIdeasFunnelNote(percent) : t.adminIdeasFunnelNoteEmpty}
+          </p>
+        </Panel>
+      </div>
       <Panel title={t.adminIdeasByIndustry}>
         {overview.byIndustry.length === 0 ? (
           <p className="text-sm text-ink-2">{t.adminIdeasNonePublished}</p>
@@ -259,20 +275,6 @@ function Charts({ overview }: { overview: IdeasOverview }) {
             }))}
           />
         )}
-      </Panel>
-      <Panel title={t.adminIdeasFunnel}>
-        <Bars
-          fade
-          label={t.adminIdeasFunnel}
-          rows={[
-            { name: t.adminIdeasInterestSent, value: overview.interestSent },
-            { name: t.adminIdeasOwnerApproved, value: overview.ownerApproved },
-            { name: t.adminIdeasNdaAccepted, value: overview.ndaAccepted },
-          ]}
-        />
-        <p className="text-[13px] text-ink-2">
-          {percent ? t.adminIdeasFunnelNote(percent) : t.adminIdeasFunnelNoteEmpty}
-        </p>
       </Panel>
     </div>
   );
@@ -664,7 +666,7 @@ export function IdeasOverviewScreen({ api }: { api: IdeasOverviewApi }) {
             <Charts overview={overview} />
           </>
         )}
-        <div className="grid items-start gap-4 min-[1400px]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+        <div className="flex min-w-0 flex-col gap-4">
           <Waiting api={api} />
           <AllIdeas
             api={api}

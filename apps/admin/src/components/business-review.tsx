@@ -263,7 +263,7 @@ export function BusinessReview({ id, api }: { id: string; api: BusinessReviewApi
               )}
             </dl>
           </Card>
-          <div className="grid gap-3 sm:grid-cols-2 min-[1500px]:grid-cols-3">
+          <div className="flex flex-wrap gap-3 [&>*]:min-w-0 [&>*]:basis-full [&>*]:grow sm:[&>*]:basis-52">
             {data.documents.map((d) => {
               const label = t[documentLabel[d.kind]] as string;
               return d.isPdf ? (

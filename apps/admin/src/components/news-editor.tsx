@@ -214,7 +214,7 @@ export function NewsEditor({ api }: { api: NewsApi }) {
       <ScreenTitle>{t.adminNavNews}</ScreenTitle>
       <div
         className={
-          editing
+          editing && !failed && items?.length
             ? "grid items-start gap-4 min-[1280px]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
             : "flex flex-col gap-4"
         }

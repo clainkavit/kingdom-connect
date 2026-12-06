@@ -66,7 +66,7 @@ export function WeeklyMembersChart({ api }: { api: AdminStatsApi }) {
   const counts = (weeks ?? []).map((w) => w.newMembers);
 
   return (
-    <section className="flex min-w-0 flex-col gap-3 rounded-[22px] border bg-card px-5 py-5 shadow-card">
+    <section className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-4 shadow-card sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <h2 className="text-[17px] font-bold text-foreground">{t.weeklyMembersTitle}</h2>
         <Link

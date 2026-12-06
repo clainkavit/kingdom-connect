@@ -1049,7 +1049,7 @@ function AddCompany({ api, onAdded }: { api: PublicListingsApi; onAdded: () => v
   return (
     <Card title={t.plAddTitle}>
       <p className="text-sm text-ink-2">{t.plAddHint}</p>
-      <div className="grid gap-3 min-[881px]:grid-cols-3">
+      <div className="grid gap-3 min-[1120px]:grid-cols-3">
         <Field id="pl-company" label={t.plCompanyName} value={name} onChange={setName} />
         <Field id="pl-page" label={t.plCareersPage} value={pageUrl} onChange={setPageUrl} />
         <Select
@@ -1092,8 +1092,10 @@ function Sources({ api }: { api: PublicListingsApi }) {
         <LoadingRows />
       ) : (
         <div className="grid gap-4 min-[1200px]:grid-cols-2">
-          {sources.map((s) => (
-            <SourceCard key={s.id} source={s} api={api} />
+          {sources.map((source) => (
+            <div key={source.id} className="grid min-w-0 min-[1200px]:last:odd:col-span-2">
+              <SourceCard source={source} api={api} />
+            </div>
           ))}
         </div>
       )}

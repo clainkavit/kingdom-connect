@@ -148,7 +148,7 @@ export function AdminShell({
   const { t } = useLanguage();
   const counts = useNavCounts();
   return (
-    <div className="flex min-h-dvh flex-col bg-background min-[881px]:flex-row">
+    <div className="flex min-h-dvh flex-col bg-background min-[881px]:flex-row min-[881px]:bg-sidebar">
       <header className="flex items-center gap-3 bg-sidebar px-5 pt-4 pb-3 min-[881px]:hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -163,24 +163,26 @@ export function AdminShell({
         </span>
       </header>
       <aside className="sticky top-0 hidden h-dvh w-[clamp(13rem,22vw,17rem)] shrink-0 min-[881px]:block">
-        <div className="flex h-full flex-col overflow-y-auto bg-sidebar px-3 py-6">
-          <div className="px-2 pb-6">
+        <div className="flex h-full min-h-0 flex-col bg-sidebar">
+          <div className="shrink-0 px-5 pt-6 pb-4">
             <Wordmark />
           </div>
-          <nav aria-label={t.adminMenu} className="flex flex-col gap-0.5">
-            {adminNavFor(superAdmin).map((item) => (
-              <SidebarLink
-                key={item.href}
-                item={item}
-                current={isCurrent(pathname, item)}
-                count={counts[item.href]}
-              />
-            ))}
-          </nav>
-          <p className="mt-auto px-2 pt-6 text-[13px] leading-[19px] text-navy-ink">
-            {t.adminSidebarNote}
-          </p>
-          <div className="flex items-center justify-between gap-2 px-2 pt-4">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-2 [scrollbar-color:var(--sidebar-accent)_transparent] [scrollbar-width:thin]">
+            <nav aria-label={t.adminMenu} className="flex flex-col gap-0.5">
+              {adminNavFor(superAdmin).map((item) => (
+                <SidebarLink
+                  key={item.href}
+                  item={item}
+                  current={isCurrent(pathname, item)}
+                  count={counts[item.href]}
+                />
+              ))}
+            </nav>
+            <p className="px-2 pt-6 pb-2 text-[13px] leading-[19px] text-navy-ink">
+              {t.adminSidebarNote}
+            </p>
+          </div>
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-sidebar-border px-4 py-3">
             <LanguageSwitch onNavy pill />
             {onSignOut ? (
               <button
@@ -194,7 +196,7 @@ export function AdminShell({
           </div>
         </div>
       </aside>
-      <main className="min-w-0 flex-1 px-4 pt-4 pb-[calc(6rem+env(safe-area-inset-bottom))] min-[881px]:px-7 min-[881px]:py-6">
+      <main className="min-w-0 flex-1 bg-background px-4 pt-4 pb-[calc(6rem+env(safe-area-inset-bottom))] min-[881px]:px-7 min-[881px]:py-6">
         {children}
       </main>
       <nav

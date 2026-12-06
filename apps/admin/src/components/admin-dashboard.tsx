@@ -74,7 +74,7 @@ function StatTile({
 
 function CardHead({ title, link, href }: { title: string; link: string; href: string }) {
   return (
-    <div className="flex items-start justify-between gap-3">
+    <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
       <h2 className="text-[17px] font-bold text-foreground">{title}</h2>
       <Link
         href={href}
@@ -468,38 +468,55 @@ export function AdminDashboard({
         </Link>
       ) : null}
       <SecurityAlerts api={api} />
-      <div className="grid items-start gap-4 min-[1000px]:grid-cols-2 min-[1380px]:grid-cols-3">
+      <div className="grid gap-4 min-[1080px]:grid-cols-2">
         <section aria-label={t.adminStatPending} className={`flex flex-col gap-4 ${card}`}>
           <CardHead title={t.adminStatPending} link={t.adminOpenQueue} href="/verification" />
           <p className="font-heading text-3xl font-bold text-primary">{n(pendingTotal)}</p>
           <Legend parts={pendingParts} n={n} />
         </section>
-        {overview ? (
-          <section aria-label={t.adminWaitingModeration} className={`flex flex-col gap-4 ${card}`}>
-            <CardHead title={t.adminWaitingModeration} link={t.adminOpenQueue} href="/moderation" />
-            <Bars
-              n={n}
-              rows={[
-                { label: t.adminModOpportunities, value: overview.moderation.opportunities },
-                { label: t.adminModIdeas, value: overview.moderation.ideas },
-                { label: t.adminModTenders, value: overview.moderation.tenders },
-              ]}
-            />
+        <div className="grid min-w-0 content-start gap-4">
+          {overview ? (
+            <section
+              aria-label={t.adminWaitingModeration}
+              className={`flex flex-col gap-4 ${card}`}
+            >
+              <CardHead
+                title={t.adminWaitingModeration}
+                link={t.adminOpenQueue}
+                href="/moderation"
+              />
+              <Bars
+                n={n}
+                rows={[
+                  { label: t.adminModOpportunities, value: overview.moderation.opportunities },
+                  { label: t.adminModIdeas, value: overview.moderation.ideas },
+                  { label: t.adminModTenders, value: overview.moderation.tenders },
+                ]}
+              />
+            </section>
+          ) : null}
+          <section aria-label={t.adminReportsCard} className={`flex flex-col gap-2 ${card}`}>
+            <CardHead title={t.adminReportsCard} link={t.adminStatReports} href="/reports" />
+            <ul className="flex flex-col divide-y">
+              <RowLink
+                href="/reports"
+                label={t.adminStatReports}
+                value={n(stats.openReportCases)}
+              />
+              <RowLink
+                href="/members?status=rejected"
+                label={t.adminStatRejected}
+                value={n(stats.rejectedMembers)}
+              />
+            </ul>
           </section>
-        ) : null}
-        <section aria-label={t.adminReportsCard} className={`flex flex-col gap-2 ${card}`}>
-          <CardHead title={t.adminReportsCard} link={t.adminStatReports} href="/reports" />
-          <ul className="flex flex-col divide-y">
-            <RowLink href="/reports" label={t.adminStatReports} value={n(stats.openReportCases)} />
-            <RowLink
-              href="/members?status=rejected"
-              label={t.adminStatRejected}
-              value={n(stats.rejectedMembers)}
-            />
-          </ul>
-        </section>
+        </div>
       </div>
-      <div className="grid grid-cols-2 gap-3 min-[881px]:gap-4 min-[1200px]:grid-cols-4">
+      <div
+        className={
+          overview ? "grid grid-cols-2 gap-3 min-[881px]:gap-4 min-[1200px]:grid-cols-4" : "grid"
+        }
+      >
         <StatTile
           label={t.adminStatVerified}
           value={n(stats.verifiedMembers)}
@@ -561,7 +578,7 @@ export function AdminDashboard({
           )}
         </section>
       ) : null}
-      <div className="grid items-start gap-4 min-[1080px]:grid-cols-2">
+      <div className={overview ? "grid gap-4 min-[1080px]:grid-cols-2" : "grid"}>
         <WeeklyMembersChart api={api} />
         {overview ? (
           <section aria-label={t.adminOpenByType} className={`flex flex-col gap-4 ${card}`}>
@@ -579,7 +596,7 @@ export function AdminDashboard({
           </section>
         ) : null}
       </div>
-      <div className="grid items-start gap-4 ">
+      <div className="grid gap-4">
         {phone ? null : (
           <section aria-label={t.adminCapTitle} className={`flex flex-col gap-3 ${card}`}>
             <h2 className="text-[17px] font-bold text-foreground">{t.adminCapTitle}</h2>

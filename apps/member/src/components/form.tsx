@@ -149,8 +149,8 @@ export function Button(props: {
       <Text
         className={
           props.secondary
-            ? "font-figtree-semibold text-[14px] text-navy"
-            : "font-figtree-semibold text-[15px] text-blue-ink"
+            ? "shrink text-center font-figtree-semibold text-[14px] text-navy"
+            : "shrink text-center font-figtree-semibold text-[15px] text-blue-ink"
         }
       >
         {props.label}

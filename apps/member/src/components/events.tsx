@@ -15,7 +15,7 @@ import { useLanguage } from "../lib/language";
 import type { EventItem, EventsApi, Registrant } from "../lib/events";
 import { Button, Field, Message } from "./form";
 import { LinkButton } from "./link-button";
-import { DetailMeta, MobileDetailHero, MobileDetailSection } from "./mobile-detail";
+import { DetailMeta, MobileDetailDescription, MobileDetailHero } from "./mobile-detail";
 import { ScreenTitle } from "./screens";
 import { usePhone } from "./sheet";
 import { EmptyState, ErrorState, LoadingRows, LockedState } from "./states";
@@ -248,11 +248,7 @@ export function EventDetail({ api, eventId }: { api: EventsApi; eventId: string 
           </View>
         </>
       )}
-      {phone && description ? (
-        <MobileDetailSection>{description}</MobileDetailSection>
-      ) : (
-        description
-      )}
+      {phone ? null : description}
       <Message text={problem} />
 
       {published && !started ? (
@@ -294,6 +290,10 @@ export function EventDetail({ api, eventId }: { api: EventsApi; eventId: string 
             }
           />
         </View>
+      ) : null}
+
+      {phone && event.details ? (
+        <MobileDetailDescription>{event.details}</MobileDetailDescription>
       ) : null}
 
       {event.isMine && event.status === "draft" ? (

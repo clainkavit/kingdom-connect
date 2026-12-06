@@ -1865,6 +1865,8 @@ export const en = {
   respRemoveFile: "Remove",
   respApply: "Send application",
   respInterest: "Send interest",
+  respApplicationSent: "Application sent",
+  respInterestSent: "Interest sent",
   respYourApplication: "Your application",
   respYourInterest: "Your interest",
   respWithdraw: "Withdraw",

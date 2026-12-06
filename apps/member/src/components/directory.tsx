@@ -406,7 +406,7 @@ function SearchRow({
   const box = (
     <SearchBox
       label={label}
-      hint={label === t.directorySearch ? t.peopleSearchHint : label}
+      hint={phone ? t.searchTitle : label === t.directorySearch ? t.peopleSearchHint : label}
       value={value}
       onChange={onChange}
       onSearch={onSearch}

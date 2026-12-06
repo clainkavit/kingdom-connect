@@ -82,10 +82,25 @@ describe("RespondPanel (S18)", () => {
     await press("Send application");
     expect(api.respond).toHaveBeenCalledWith("o1", "", null);
     expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByRole("status").textContent).toBe("Application sent");
     expect(screen.getByText("Your application")).toBeTruthy();
     expect(screen.getByText("New")).toBeTruthy();
     await press("View");
     expect(screen.getByRole("button", { name: "Withdraw" })).toBeTruthy();
+  });
+
+  it("on a phone, keeps the receipt if refreshing the response fails after sending", async () => {
+    setWidth(PHONE);
+    const mine = vi.fn().mockResolvedValueOnce(null).mockRejectedValueOnce(new Error("Offline"));
+    const api = fakeApi({ mine });
+    await show(<RespondPanel api={api} post={post({ type: "partnership" })} />);
+    await press("I'm interested");
+    await press("Send interest");
+    expect(screen.getByRole("status").textContent).toBe("Interest sent");
+    expect(screen.getByRole("link", { name: "My responses" }).getAttribute("href")).toBe(
+      "/opportunities/responses",
+    );
+    expect(screen.queryByRole("button", { name: "I'm interested" })).toBeNull();
   });
 
   it("on a phone, says I'm interested for anything that is not a job", async () => {

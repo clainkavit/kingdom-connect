@@ -148,3 +148,101 @@
 .kc-member-scroll {
   overscroll-behavior-y: contain;
 }
+
+/* Browse pages let Safari follow the document scroll. Chat keeps its own viewport. */
+body.kc-member-document-mode {
+  overflow: visible;
+}
+
+body.kc-member-document-mode:has(.kc-sheet-web[data-open="true"], [aria-modal="true"]) {
+  overflow: hidden;
+}
+
+.kc-member-document-mode #root {
+  height: auto;
+  min-height: 100%;
+}
+
+.kc-member-document-mode .kc-web-viewport {
+  height: auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: visible;
+  padding-block: 0;
+}
+
+.kc-member-document {
+  --kc-member-dock-space: calc(66px + env(safe-area-inset-bottom, 0px));
+}
+
+.kc-member-document-header {
+  position: sticky;
+  z-index: 20;
+  top: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.kc-member-document .kc-member-phone-tools {
+  padding-block: 4px;
+}
+
+.kc-member-document-content {
+  padding-bottom: calc(var(--kc-member-dock-space) + 14px);
+}
+
+@media (max-width: 880px) {
+  :is(.kc-web-viewport, .kc-sheet-web)
+    :is(
+      input:not([type="checkbox"], [type="radio"], [autocomplete="one-time-code"]),
+      textarea,
+      select
+    ) {
+    font-size: max(16px, 1em);
+  }
+}
+
+.kc-member-document .kc-member-dock {
+  position: fixed;
+  z-index: 15;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 4px calc(8px + env(safe-area-inset-right, 0px))
+    calc(4px + env(safe-area-inset-bottom, 0px)) calc(8px + env(safe-area-inset-left, 0px));
+}
+
+.kc-member-document .kc-member-tab {
+  min-height: 48px;
+  gap: 2px;
+}
+
+.kc-member-document .kc-member-tabs {
+  width: 100%;
+  max-width: 36rem;
+  align-self: center;
+}
+
+@media (max-width: 48rem), (max-width: 880px) and (max-height: 30rem) {
+  body:has(.kc-web-viewport :is(.kc-public, .kc-welcome)):not(
+      :has(.kc-sheet-web[data-open="true"], [aria-modal="true"])
+    ) {
+    overflow: visible;
+  }
+
+  #root:has(.kc-web-viewport :is(.kc-public, .kc-welcome)) {
+    height: auto;
+    min-height: 100%;
+  }
+
+  .kc-web-viewport:has(:is(.kc-public, .kc-welcome)) {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  .kc-web-viewport :is(.kc-public, .kc-welcome) {
+    min-height: 0;
+    overflow: visible;
+  }
+}

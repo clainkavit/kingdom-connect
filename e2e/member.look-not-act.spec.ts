@@ -41,7 +41,12 @@ test("an applicant waiting for review looks around but cannot act (R27, PRD sect
     "background-color",
     "rgb(74, 44, 130)",
   );
-  expect((await verification.boundingBox())?.width).toBeLessThanOrEqual(576);
+  // The accessible dialog includes the backdrop. Measure the visible panel inside it.
+  const verificationPanel = verification.locator(".kc-sheet-panel");
+  await expect(verificationPanel).toBeVisible();
+  await expect
+    .poll(async () => (await verificationPanel.boundingBox())?.width ?? Infinity)
+    .toBeLessThanOrEqual(576);
   await verification.getByRole("button", { name: "Not now" }).click();
 
   await page.goto("/people");

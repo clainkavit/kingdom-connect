@@ -18,9 +18,11 @@ export const PHONE_MAX = 880;
 
 export const usePhone = () => useWindowDimensions().width <= PHONE_MAX;
 
-/** Keeps a bar at the bottom of the scrolling page on the web; on a device it sits at the end. */
+/** Keeps web actions above the member dock. Native screens show them at the end. */
 export const stickToBottom =
-  Platform.OS === "web" ? ({ position: "sticky", bottom: 0 } as unknown as object) : undefined;
+  Platform.OS === "web"
+    ? ({ position: "sticky", bottom: "var(--kc-member-dock-space, 0px)" } as unknown as object)
+    : undefined;
 
 /** A panel that slides up from the bottom of the screen, with a title, Close, and buttons under the content. */
 export function Sheet({
@@ -84,7 +86,13 @@ export function Sheet({
 
   if (web)
     return (
-      <Modal visible={open || leaving} transparent animationType="none" onRequestClose={onClose}>
+      <Modal
+        accessibilityLabel={title}
+        visible={open || leaving}
+        transparent
+        animationType="none"
+        onRequestClose={onClose}
+      >
         <div
           className="kc-brand-web kc-sheet-web"
           data-open={open}
@@ -93,7 +101,7 @@ export function Sheet({
           style={{ "--kc-sheet-exit": `${SHEET_EXIT_MS}ms` } as React.CSSProperties}
         >
           <div className="kc-sheet-backdrop" aria-hidden="true" />
-          <div className="kc-sheet-panel" role="dialog" aria-label={title}>
+          <div className="kc-sheet-panel">
             <View className={panel}>{content}</View>
           </div>
         </div>

@@ -346,7 +346,7 @@ function PhoneBand({ unread }: { unread: number }) {
       className="kc-member-phone-tools flex-row items-center justify-between gap-1 bg-surface px-4 py-2"
       style={{ zIndex: 20 }}
     >
-      <MemberBrand showName={width >= 400} />
+      <MemberBrand showName={width >= 480} />
       <View className="relative flex-row items-center">
         <TopSearch pathname={pathname} />
         <NotificationBell count={unread} color={muted} />
@@ -470,6 +470,30 @@ function ShellFrame({
     workspace ??
     (pathname === "/messages" ? "messages" : pathname.startsWith("/messages/") ? "thread" : null);
   const immersive = !wide && messaging === "thread";
+  const documentScroll = Platform.OS === "web" && !wide && !messaging;
+  useEffect(() => {
+    if (!documentScroll) return;
+    document.body.classList.add("kc-member-document-mode");
+    return () => document.body.classList.remove("kc-member-document-mode");
+  }, [documentScroll]);
+  useEffect(() => {
+    if (documentScroll && window.scrollY !== 0) window.scrollTo(0, 0);
+  }, [documentScroll, pathname]);
+
+  if (documentScroll) {
+    return (
+      <View className="kc-member-document flex-1 bg-bg">
+        <View className="kc-member-document-header bg-surface">
+          <PhoneBand unread={unread} />
+        </View>
+        <View role="main" className="kc-member-document-content px-5 pt-4">
+          <EnterOnChange value={pathname}>{children}</EnterOnChange>
+        </View>
+        <TabBar pathname={pathname} unreadMessages={unreadMessages} />
+      </View>
+    );
+  }
+
   return (
     <View className="min-h-0 flex-1 bg-bg">
       {wide ? (

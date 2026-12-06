@@ -1,6 +1,6 @@
 # Kingdom Connect UI and UX handover
 
-Updated 5 December 2026. Start here when resuming member UI and UX work in a new chat, with another assistant, or with another engineer. Check `git status --short` and `git log -5 --oneline` before editing because this handover distinguishes committed work from work in progress.
+Updated 6 December 2026. Start here when resuming member UI and UX work in a new chat, with another assistant, or with another engineer. Check `git status --short` and `git log -5 --oneline` before editing because this handover distinguishes committed work from work in progress.
 
 ## Design direction
 
@@ -30,6 +30,7 @@ Updated 5 December 2026. Start here when resuming member UI and UX work in a new
 | Mobile chip rows | Updated | Home filters and both Ideas rows swipe horizontally. Web uses browser scrolling and native uses a horizontal ScrollView. Chrome touch emulation at 320 px verified swiping and filter selection. |
 | Account and Settings | Updated | Account links, language controls, and sign-out have separate rows. The Settings menu and privacy controls have back navigation. Alerts and My Data use the same page width and shared brand. |
 | Member web theme | Applied at the document root | The December palette is shared by all member web routes and portaled overlays. The shared sheet has the current typography, colors, and responsive layout. It is centered on desktop and opens from the bottom on mobile. |
+| Theme generation | Restored for PR #428 | Keep the shared generated tokens in `apps/member/global.css`. The root rules in `brand-web.css` give the member web palette precedence regardless of stylesheet order. |
 | My reports | Updated | The report history groups references, dates, and labeled outcomes. The heading and link back to Account stay visible while loading or retrying. |
 
 The branch was `dulla/opportunities-ui` when this handover was written. The working tree also had an existing change in `apps/member/src/lib/auth.tsx`. Inspect current changes and stage only the work intended for a commit.

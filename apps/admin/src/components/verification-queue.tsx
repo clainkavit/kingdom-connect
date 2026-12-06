@@ -176,10 +176,10 @@ export function VerificationQueue({
                           <span className="break-words text-[16px] font-bold text-foreground">
                             {name}
                           </span>
-                          <span className="text-xs text-ink-2 [overflow-wrap:anywhere]">
-                            @{item.username}
-                          </span>
                           <span className="flex flex-wrap items-center gap-1.5">
+                            <span className="text-xs text-ink-2 [overflow-wrap:anywhere]">
+                              {`@${item.username} \u00b7`}
+                            </span>
                             <Tag tone="type">{type}</Tag>
                             {isOverdue(item.submittedAt, at) ? (
                               <Tag tone="warn">

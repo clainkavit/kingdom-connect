@@ -48,6 +48,9 @@ describe("VerificationQueue (A02)", () => {
       .map((l) => l.getAttribute("href"))
       .filter((href) => href?.startsWith("/verification/"));
     expect(links).toEqual(["/verification/old", "/verification/new"]);
+    expect(screen.getByRole("link", { name: /@first_in \u00b7/ }).getAttribute("href")).toBe(
+      "/verification/old",
+    );
   });
 
   it("lists Level 2 and Level 3 business requests by business name, each opening the business review", async () => {

@@ -2456,6 +2456,7 @@ export const en = {
   growthHaveIdeaText: "Share it with verified members. You choose who sees the details.",
   growthFull: "Full",
   viewProfile: "View profile",
+  threadActions: "Conversation options",
   searchMessages: "Search messages",
   messagesShow: "Show",
   unreadCount: (n: number) => `Unread · ${n}`,

@@ -144,6 +144,7 @@ describe("ThreadScreen (S15)", () => {
     expect(screen.getByText("This message was deleted")).toBeTruthy();
     expect(api.markRead).toHaveBeenCalledWith("t1");
     expect(api.subscribe).toHaveBeenCalledWith("t1", expect.any(Function));
+    await click("Conversation options");
     expect(screen.getByRole("link", { name: "Report" }).getAttribute("href")).toBe(
       "/report?type=thread&id=t1&member=m2",
     );

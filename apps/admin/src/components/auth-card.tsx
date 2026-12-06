@@ -2,14 +2,8 @@
 
 import { CircleCheck, Flag, Lock, ShieldCheck } from "lucide-react";
 import { useLanguage } from "@/lib/language";
-import { usePhoneWidth } from "@/lib/phone";
 import { LanguageSwitch } from "./language-switch";
 
-/**
- * The staff sign-in screens, as on the canvas board Admin-Login: on a computer a column with the logo,
- * the language toggle, a serif title and the form, beside a maroon panel about the console; on a phone
- * the column alone.
- */
 export function AuthCard({
   title,
   subtitle,
@@ -24,98 +18,68 @@ export function AuthCard({
   children: React.ReactNode;
 }) {
   const { t, platformName } = useLanguage();
-  const phone = usePhoneWidth();
   const points = [
     { icon: ShieldCheck, text: t.staffPointIdentity },
     { icon: CircleCheck, text: t.staffPointPosts },
     { icon: Flag, text: t.staffPointReports },
   ];
-  if (phone)
-    return (
-      <div className="flex min-h-dvh flex-col bg-sidebar">
-        <header className="flex flex-col gap-3 px-5 pt-5 pb-14">
-          <div className="flex items-center justify-between gap-3">
-            <span className="flex items-center gap-3">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/brand/logo.jpg"
-                alt={platformName}
-                width={44}
-                height={40}
-                className="rounded-[10px]"
-              />
-              <span className="text-xs font-extrabold tracking-[0.08em] text-gold uppercase">
-                {t.staffConsoleShort}
-              </span>
-            </span>
-            <LanguageSwitch pill onNavy />
-          </div>
-          <p className="flex items-center gap-1.5 text-sm text-navy-ink">
-            <Lock size={14} aria-hidden />
-            {t.staffOnly}
-          </p>
-        </header>
-        <main className="-mt-8 flex flex-1 flex-col gap-4 rounded-t-[28px] bg-background px-5 pt-8 pb-6">
-          <div className={`flex flex-col gap-2 ${center ? "items-center text-center" : ""}`}>
-            {Badge ? <BadgeTile icon={Badge} /> : null}
-            <h1 className="font-serif text-[34px] leading-[38px] font-semibold text-primary">
-              {title}
-            </h1>
-            {subtitle ? <p className="text-[15px] leading-[22px] text-ink-2">{subtitle}</p> : null}
-          </div>
-          {children}
-          <p className="mt-auto pt-6 text-[13px] leading-[18px] text-ink-2">{t.staffNote}</p>
-        </main>
-      </div>
-    );
   return (
-    <div className="flex min-h-dvh gap-12 bg-background p-6">
-      <div className="flex w-full flex-col px-4 py-4 min-[881px]:w-[412px] min-[881px]:shrink-0">
-        <header className="flex items-center justify-between gap-3">
-          <span className="flex items-center gap-3">
+    <div className="grid min-h-dvh bg-background min-[881px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="flex min-w-0 flex-col">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b bg-card px-5 py-4 sm:px-8">
+          <span className="flex min-w-0 items-center gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/brand/logo.jpg"
-              alt={platformName}
-              width={44}
+              src="/brand/kc-mark.png"
+              alt=""
+              width={40}
               height={40}
-              className="rounded-[10px]"
+              className="size-10 shrink-0 object-contain"
             />
-            <span className="text-xs font-extrabold tracking-[0.08em] text-primary uppercase">
-              {t.adminLabel}
+            <span className="flex min-w-0 flex-col">
+              <span className="font-heading text-sm font-semibold">
+                {platformName || "Kingdom Connect"}
+              </span>
+              <span className="text-xs font-medium text-ink-2">{t.staffConsoleShort}</span>
             </span>
           </span>
           <LanguageSwitch pill />
         </header>
-        <main className="flex flex-1 flex-col justify-center gap-4 py-10">
-          <div className={`flex flex-col gap-2 ${center ? "items-center text-center" : ""}`}>
-            {Badge ? <BadgeTile icon={Badge} /> : null}
-            <h1 className="font-serif text-[40px] leading-[44px] font-semibold text-primary">
-              {title}
-            </h1>
-            {subtitle ? <p className="text-[15px] leading-[22px] text-ink-2">{subtitle}</p> : null}
+        <main className="mx-auto flex w-full max-w-[32rem] flex-1 flex-col justify-center px-5 py-8 sm:px-8 sm:py-12">
+          <div className="flex flex-col gap-5 rounded-xl border bg-card p-5 shadow-card sm:p-8">
+            <div className={`flex flex-col gap-2 ${center ? "items-center text-center" : ""}`}>
+              <p className="flex items-center gap-2 text-sm font-medium text-ink-2">
+                <Lock size={14} aria-hidden />
+                {t.staffOnly}
+              </p>
+              {Badge ? <BadgeTile icon={Badge} /> : null}
+              <h1 className="text-2xl font-bold tracking-tight text-primary sm:text-3xl">
+                {title}
+              </h1>
+              {subtitle ? <p className="text-sm leading-relaxed text-ink-2">{subtitle}</p> : null}
+            </div>
+            {children}
           </div>
-          {children}
+          <p className="mt-5 text-sm leading-relaxed text-ink-2">{t.staffNote}</p>
         </main>
-        <p className="text-[13px] leading-[18px] text-ink-2">{t.staffNote}</p>
       </div>
-      <aside className="hidden flex-1 flex-col justify-between rounded-[28px] bg-sidebar p-14 min-[881px]:flex">
+      <aside className="hidden flex-col justify-between gap-12 bg-sidebar px-10 py-12 min-[881px]:flex xl:px-16">
         <div className="flex items-center gap-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/brand/logo.jpg"
+            src="/brand/kc-logo-reversed.png"
             alt=""
-            width={72}
-            height={64}
-            className="rounded-[14px] border border-white/20"
+            width={180}
+            height={48}
+            className="h-auto w-40 object-contain"
           />
           <span className="text-[13px] font-extrabold tracking-[0.08em] text-gold uppercase">
             {t.staffConsoleTag}
           </span>
         </div>
         <div className="flex max-w-[520px] flex-col gap-6">
-          <p className="font-serif text-[52px] leading-[56px] font-semibold text-white">
-            {t.staffPanelTitle(platformName)}
+          <p className="font-heading text-3xl leading-tight font-semibold xl:text-5xl text-white">
+            {t.staffPanelTitle(platformName || "Kingdom Connect")}
           </p>
           <ul className="flex flex-col gap-3.5">
             {points.map(({ icon: Icon, text }) => (

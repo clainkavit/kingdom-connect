@@ -67,8 +67,8 @@ function SidebarLink({
       href={item.href}
       aria-current={current ? "page" : undefined}
       className={cn(
-        "flex min-h-[42px] items-center gap-3 rounded-[12px] px-3 text-[15px] font-semibold text-sidebar-foreground hover:bg-sidebar-accent",
-        current && "bg-card text-primary hover:bg-card",
+        "flex min-h-12 items-center gap-3 rounded-lg px-3 text-sm font-semibold text-sidebar-foreground hover:bg-sidebar-accent",
+        current && "bg-white/15 text-white hover:bg-white/20",
       )}
     >
       <NavIcon name={item.icon} size={18} />
@@ -87,9 +87,17 @@ function Wordmark() {
   return (
     <div className="flex items-center gap-3">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/logo.jpg" alt="" width={44} height={40} className="rounded-[10px]" />
+      <img
+        src="/brand/kc-mark.png"
+        alt=""
+        width={40}
+        height={40}
+        className="size-10 shrink-0 object-contain"
+      />
       <div className="leading-tight">
-        <div className="text-[16px] font-extrabold text-white">{platformName}</div>
+        <div className="text-[16px] font-extrabold text-white">
+          {platformName || "Kingdom Connect"}
+        </div>
         <div className="text-xs font-extrabold tracking-[0.08em] text-gold uppercase">
           {t.adminLabel}
         </div>
@@ -105,7 +113,7 @@ function TabLink({ item, current, count }: { item: NavItem; current: boolean; co
       href={item.href}
       aria-current={current ? "page" : undefined}
       className={cn(
-        "flex flex-1 flex-col items-center gap-1 py-1 text-[11px] font-semibold text-ink-2",
+        "flex min-h-12 min-w-0 flex-1 flex-col items-center gap-0.5 px-0.5 py-1 text-center text-[11px] leading-tight font-semibold text-ink-2",
         current && "font-bold text-primary",
       )}
     >
@@ -143,13 +151,19 @@ export function AdminShell({
     <div className="flex min-h-dvh flex-col bg-background min-[881px]:flex-row">
       <header className="flex items-center gap-3 bg-sidebar px-5 pt-4 pb-3 min-[881px]:hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/logo.jpg" alt="" width={40} height={36} className="rounded-[9px]" />
+        <img
+          src="/brand/kc-mark.png"
+          alt=""
+          width={36}
+          height={36}
+          className="size-9 object-contain"
+        />
         <span className="text-xs font-extrabold tracking-[0.08em] text-gold uppercase">
           {t.adminLabel}
         </span>
       </header>
-      <aside className="sticky top-0 hidden h-dvh w-[284px] shrink-0 p-6 pr-0 min-[881px]:block">
-        <div className="flex h-full flex-col overflow-y-auto rounded-[24px] bg-sidebar px-4 py-6">
+      <aside className="sticky top-0 hidden h-dvh w-[clamp(13rem,22vw,17rem)] shrink-0 min-[881px]:block">
+        <div className="flex h-full flex-col overflow-y-auto bg-sidebar px-3 py-6">
           <div className="px-2 pb-6">
             <Wordmark />
           </div>
@@ -180,12 +194,12 @@ export function AdminShell({
           </div>
         </div>
       </aside>
-      <main className="min-w-0 flex-1 px-5 py-4 pb-24 min-[881px]:px-8 min-[881px]:py-6">
+      <main className="min-w-0 flex-1 px-4 pt-4 pb-[calc(6rem+env(safe-area-inset-bottom))] min-[881px]:px-7 min-[881px]:py-6">
         {children}
       </main>
       <nav
         aria-label={t.adminTabs}
-        className="fixed inset-x-0 bottom-0 flex border-t bg-card px-1 pb-[max(env(safe-area-inset-bottom),6px)] pt-1.5 min-[881px]:hidden"
+        className="fixed inset-x-0 bottom-0 z-20 flex border-t bg-card px-1 pb-[max(env(safe-area-inset-bottom),6px)] pt-1.5 min-[881px]:hidden"
       >
         {adminPhoneTabs.map((item) => (
           <TabLink

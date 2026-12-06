@@ -16,6 +16,7 @@ import {
   type Strings,
   type TextKey,
 } from "@kingdom-connect/shared";
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useLanguage } from "@/lib/language";
@@ -68,7 +69,7 @@ export function OpportunityQueue({ api }: { api: OpportunityModerationApi }) {
   useEffect(load, [load]);
 
   return (
-    <section className="flex flex-col gap-3">
+    <section className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-4 shadow-card sm:p-5">
       <h2 className="text-lg font-bold text-foreground">
         {Array.isArray(state) ? t.moderationPostsHeading(state.length) : t.moderationPostsTitle}
       </h2>
@@ -79,18 +80,23 @@ export function OpportunityQueue({ api }: { api: OpportunityModerationApi }) {
       ) : state.length === 0 ? (
         <p className="text-sm text-ink-2">{t.moderationPostsEmpty}</p>
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="divide-y overflow-hidden rounded-lg border">
           {state.map((post) => (
             <li key={post.id}>
               <Link
                 href={`/moderation/${post.id}`}
-                className="flex flex-col gap-0.5 rounded-lg border bg-card p-3 shadow-card hover:bg-muted"
+                className="grid min-h-16 grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 p-3 [overflow-wrap:anywhere] hover:bg-surface-2 focus-visible:outline-offset-[-3px]"
               >
                 <span className="font-semibold text-foreground">{post.title}</span>
                 <span className="text-sm text-ink-2">
                   {t[typeText[post.type]] as string} · {posterLine(t, post)} ·{" "}
                   {formatDate(post.submittedAt, language)}
                 </span>
+                <ChevronRight
+                  className="col-start-2 row-span-2 row-start-1 self-center text-primary"
+                  size={18}
+                  aria-hidden
+                />
               </Link>
             </li>
           ))}

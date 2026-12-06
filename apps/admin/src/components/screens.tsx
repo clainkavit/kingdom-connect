@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useLanguage } from "@/lib/language";
 import { EmptyState } from "./states";
 
-/** The page title. On a phone it sits in the maroon band under the logo, as on the canvas. */
 export function ScreenTitle({
   children,
   eyebrow,
@@ -16,17 +15,15 @@ export function ScreenTitle({
   subtitle?: React.ReactNode;
 }) {
   return (
-    <div className="mb-5 flex flex-col gap-1 max-[880px]:-mx-5 max-[880px]:-mt-4 max-[880px]:bg-sidebar max-[880px]:px-5 max-[880px]:pt-1 max-[880px]:pb-5">
-      {eyebrow ? <p className="text-sm text-ink-2 max-[880px]:text-navy-ink">{eyebrow}</p> : null}
-      <h1 className="text-[30px] leading-9 font-extrabold tracking-tight text-primary max-[880px]:text-[24px] max-[880px]:leading-[30px] max-[880px]:text-white">
+    <header className="mb-4 flex min-w-0 flex-col gap-2 rounded-xl border bg-card p-4 shadow-card sm:p-6">
+      {eyebrow ? <p className="text-sm font-medium text-ink-2">{eyebrow}</p> : null}
+      <h1 className="text-2xl font-bold tracking-tight text-primary [overflow-wrap:anywhere] sm:text-3xl">
         {children}
       </h1>
       {subtitle ? (
-        <p className="text-[15px] text-ink-2 max-[880px]:text-sm max-[880px]:text-navy-ink">
-          {subtitle}
-        </p>
+        <p className="max-w-prose text-sm leading-relaxed text-ink-2">{subtitle}</p>
       ) : null}
-    </div>
+    </header>
   );
 }
 
@@ -43,13 +40,13 @@ export function ComingSoon({ titleKey }: { titleKey: TextKey }) {
 export function MoreList({ superAdmin = false }: { superAdmin?: boolean }) {
   const { t } = useLanguage();
   return (
-    <ul className="flex flex-col divide-y rounded-lg border bg-card">
+    <ul className="flex flex-col divide-y rounded-xl border bg-card shadow-card">
       {moreItems(adminNavFor(superAdmin), adminPhoneTabs).map((item) => (
         <li key={item.href}>
           <Link
             href={item.href}
             aria-label={t[item.key]}
-            className="flex min-h-[52px] items-center justify-between px-4 text-[15px] text-foreground"
+            className="flex min-h-14 items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-foreground hover:bg-surface-2 focus-visible:outline-offset-[-3px]"
           >
             <span>{t[item.key]}</span>
             <span aria-hidden className="text-muted-foreground">

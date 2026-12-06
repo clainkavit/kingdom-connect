@@ -4,7 +4,7 @@ import { useLanguage } from "@/lib/language";
 
 export function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-4 rounded-[22px] border bg-card px-6 py-6 shadow-card">
+    <section className="flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-4 shadow-card sm:p-6">
       <h2 className="text-[17px] font-bold text-foreground">{title}</h2>
       {children}
     </section>
@@ -13,9 +13,9 @@ export function Card({ title, children }: { title: string; children: React.React
 
 export function Row({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3 text-sm">
+    <div className="grid gap-1 border-b border-line pb-2 text-sm last:border-0 last:pb-0 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-3">
       <dt className="text-ink-2">{label}</dt>
-      <dd className="break-words text-foreground">{value}</dd>
+      <dd className="[overflow-wrap:anywhere] text-foreground">{value}</dd>
     </div>
   );
 }

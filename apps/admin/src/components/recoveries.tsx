@@ -7,7 +7,6 @@ import { useLanguage } from "@/lib/language";
 import type { DecideRecoveryResult, RecoveriesApi, Recovery } from "@/lib/recoveries";
 import { Card, Notice, Photo } from "./cards";
 import { Field } from "./field";
-import { ScreenTitle } from "./screens";
 import { EmptyState, ErrorState, LoadingRows } from "./states";
 
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
@@ -49,7 +48,7 @@ function RecoveryCard({ recovery, api }: { recovery: Recovery; api: RecoveriesAp
         tone={recovery.digitsMatch ? "good" : "bad"}
         text={recovery.digitsMatch ? t.recoveryDigitsMatch : t.recoveryDigitsDiffer}
       />
-      <div className="grid gap-3 min-[881px]:grid-cols-3">
+      <div className="grid gap-3 min-[1500px]:grid-cols-3">
         <Photo label={t.recoveryPhotoOnFile} url={recovery.facePhotoUrl} />
         <Photo label={t.recoveryIdOnFile} url={recovery.idPhotoUrl} />
         <Photo label={t.recoveryNewPhoto} url={recovery.newPhotoUrl} />
@@ -132,7 +131,7 @@ function FileForm({ api }: { api: RecoveriesApi }) {
   return (
     <Card title={t.recoveryFileTitle}>
       <p className="text-sm text-ink-2">{t.recoveryFileHint}</p>
-      <div className="grid gap-3 min-[881px]:grid-cols-3">
+      <div className="grid gap-3 min-[1500px]:grid-cols-3">
         <Field
           id="file-username"
           label={t.recoveryUsername}
@@ -185,24 +184,30 @@ export function RecoveriesScreen({ api }: { api: RecoveriesApi }) {
 
   return (
     <>
-      <ScreenTitle>{t.adminNavRecoveries}</ScreenTitle>
-      <div className="flex flex-col gap-4">
-        {failed ? (
-          <ErrorState
-            message={t.recoveriesLoadFailed}
-            onRetry={() => {
-              setFailed(false);
-              setAttempt((a) => a + 1);
-            }}
-          />
-        ) : !items ? (
-          <LoadingRows />
-        ) : items.length === 0 ? (
-          <EmptyState title={t.recoveriesEmptyTitle} message={t.recoveriesEmptyMessage} />
-        ) : (
-          items.map((r) => <RecoveryCard key={r.id} recovery={r} api={api} />)
-        )}
-        <FileForm api={api} />
+      <header className="mb-5 rounded-xl border bg-card p-4 shadow-card sm:p-6">
+        <h1 className="text-2xl font-bold text-primary sm:text-3xl">{t.adminNavRecoveries}</h1>
+      </header>
+      <div className="grid items-start gap-5 min-[1280px]:grid-cols-[minmax(0,1fr)_minmax(20rem,35%)]">
+        <div className="flex min-w-0 flex-col gap-4">
+          {failed ? (
+            <ErrorState
+              message={t.recoveriesLoadFailed}
+              onRetry={() => {
+                setFailed(false);
+                setAttempt((a) => a + 1);
+              }}
+            />
+          ) : !items ? (
+            <LoadingRows />
+          ) : items.length === 0 ? (
+            <EmptyState title={t.recoveriesEmptyTitle} message={t.recoveriesEmptyMessage} />
+          ) : (
+            items.map((r) => <RecoveryCard key={r.id} recovery={r} api={api} />)
+          )}
+        </div>
+        <div className="min-w-0">
+          <FileForm api={api} />
+        </div>
       </div>
     </>
   );

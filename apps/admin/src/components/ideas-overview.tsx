@@ -69,7 +69,7 @@ const STAGE_COLOURS = [
   "var(--kc-teal)",
   "var(--kc-violet)",
 ];
-const card = "rounded-[22px] border bg-card px-5 py-5 shadow-card";
+const card = "min-w-0 rounded-xl border bg-card p-4 shadow-card sm:p-5";
 
 const sectorName = (s: { sectorEn: string; sectorSw: string }, language: Language) =>
   language === "sw" ? s.sectorSw : s.sectorEn;
@@ -239,14 +239,30 @@ function Charts({ overview }: { overview: IdeasOverview }) {
         }).format(overview.ndaAccepted / overview.interestSent)
       : null;
   return (
-    <div className="grid items-start gap-4 min-[1100px]:grid-cols-3">
-      <Panel title={t.adminIdeasByStage}>
-        {overview.published === 0 ? (
-          <p className="text-sm text-ink-2">{t.adminIdeasNonePublished}</p>
-        ) : (
-          <StageDonut byStage={overview.byStage} total={overview.published} />
-        )}
-      </Panel>
+    <div className="grid gap-4 min-[1160px]:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+      <div className="grid min-w-0 gap-4">
+        <Panel title={t.adminIdeasByStage}>
+          {overview.published === 0 ? (
+            <p className="text-sm text-ink-2">{t.adminIdeasNonePublished}</p>
+          ) : (
+            <StageDonut byStage={overview.byStage} total={overview.published} />
+          )}
+        </Panel>
+        <Panel title={t.adminIdeasFunnel}>
+          <Bars
+            fade
+            label={t.adminIdeasFunnel}
+            rows={[
+              { name: t.adminIdeasInterestSent, value: overview.interestSent },
+              { name: t.adminIdeasOwnerApproved, value: overview.ownerApproved },
+              { name: t.adminIdeasNdaAccepted, value: overview.ndaAccepted },
+            ]}
+          />
+          <p className="text-[13px] text-ink-2">
+            {percent ? t.adminIdeasFunnelNote(percent) : t.adminIdeasFunnelNoteEmpty}
+          </p>
+        </Panel>
+      </div>
       <Panel title={t.adminIdeasByIndustry}>
         {overview.byIndustry.length === 0 ? (
           <p className="text-sm text-ink-2">{t.adminIdeasNonePublished}</p>
@@ -259,20 +275,6 @@ function Charts({ overview }: { overview: IdeasOverview }) {
             }))}
           />
         )}
-      </Panel>
-      <Panel title={t.adminIdeasFunnel}>
-        <Bars
-          fade
-          label={t.adminIdeasFunnel}
-          rows={[
-            { name: t.adminIdeasInterestSent, value: overview.interestSent },
-            { name: t.adminIdeasOwnerApproved, value: overview.ownerApproved },
-            { name: t.adminIdeasNdaAccepted, value: overview.ndaAccepted },
-          ]}
-        />
-        <p className="text-[13px] text-ink-2">
-          {percent ? t.adminIdeasFunnelNote(percent) : t.adminIdeasFunnelNoteEmpty}
-        </p>
       </Panel>
     </div>
   );
@@ -409,13 +411,13 @@ function AllIdeas({
     <section aria-label={t.adminIdeasAll} className={`flex min-w-0 flex-col gap-4 ${card}`}>
       <h2 className="text-[17px] font-bold text-foreground">{t.adminIdeasAll}</h2>
       <form
-        className="flex flex-col gap-3"
+        className="admin-list-toolbar rounded-lg border bg-card p-3 shadow-card"
         onSubmit={(e) => {
           e.preventDefault();
           apply(draft);
         }}
       >
-        <div className="grid items-end gap-3 min-[700px]:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))]">
+        <div className="grid grid-cols-2 items-end gap-2 min-[800px]:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))] sm:gap-3">
           <div className="flex flex-col gap-1.5">
             <label htmlFor="ideas-query" className="text-sm font-semibold text-foreground">
               {t.adminIdeasSearchLabel}
@@ -423,10 +425,11 @@ function AllIdeas({
             <span className="relative flex">
               <input
                 id="ideas-query"
+                type="search"
                 value={draft.query}
                 placeholder={t.adminIdeasSearch}
                 onChange={(e) => setDraft({ ...draft, query: e.target.value })}
-                className="min-h-[52px] w-full rounded-full border border-field bg-card pr-14 pl-5 text-[15px] text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="min-h-[52px] w-full min-w-0 rounded-full border border-field bg-card pr-12 pl-3 text-[15px] text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
               />
               <button
                 type="submit"
@@ -480,7 +483,12 @@ function AllIdeas({
           <EmptyState title={t.adminIdeasEmpty} message={t.adminIdeasEmptyHint} />
         )
       ) : (
-        <div className="overflow-x-auto">
+        <div
+          className="overflow-x-auto rounded-lg border focus-visible:outline-offset-[-2px]"
+          tabIndex={0}
+          role="region"
+          aria-label={t.adminIdeasTitle}
+        >
           <table className="w-full min-w-[640px] text-left text-[15px]">
             <thead className="border-b text-[13px] text-ink-2">
               <tr>
@@ -624,7 +632,7 @@ export function IdeasOverviewScreen({ api }: { api: IdeasOverviewApi }) {
           <LoadingRows />
         ) : (
           <>
-            <div className="grid gap-4 min-[600px]:grid-cols-2 min-[1100px]:grid-cols-4">
+            <div className="grid gap-4 min-[600px]:grid-cols-2 min-[1320px]:grid-cols-4">
               <Tile
                 label={t.adminIdeasPublished}
                 value={n(overview.published)}
@@ -659,7 +667,7 @@ export function IdeasOverviewScreen({ api }: { api: IdeasOverviewApi }) {
             <Charts overview={overview} />
           </>
         )}
-        <div className="grid items-start gap-4 min-[1200px]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+        <div className="flex min-w-0 flex-col gap-4">
           <Waiting api={api} />
           <AllIdeas
             api={api}

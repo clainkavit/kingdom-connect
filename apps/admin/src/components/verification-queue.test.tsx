@@ -48,6 +48,9 @@ describe("VerificationQueue (A02)", () => {
       .map((l) => l.getAttribute("href"))
       .filter((href) => href?.startsWith("/verification/"));
     expect(links).toEqual(["/verification/old", "/verification/new"]);
+    expect(screen.getByRole("link", { name: /@first_in \u00b7/ }).getAttribute("href")).toBe(
+      "/verification/old",
+    );
   });
 
   it("lists Level 2 and Level 3 business requests by business name, each opening the business review", async () => {
@@ -122,9 +125,7 @@ describe("VerificationQueue (A02)", () => {
         item({ id: "p1", kind: "poster", businessName: "Mollel Uniforms", username: "rehema" }),
       ]),
     );
-    expect(screen.getByRole("radio", { name: "All · 3" }).getAttribute("aria-checked")).toBe(
-      "true",
-    );
+    expect(screen.getByRole("radio", { name: /^All.*3$/, checked: true })).toBeTruthy();
     await act(async () =>
       fireEvent.click(screen.getByRole("radio", { name: "Business, Level 2 · 1" })),
     );

@@ -5,7 +5,15 @@ import { Fragment } from "react";
 import { useLanguage } from "@/lib/language";
 import { cn } from "@/lib/utils";
 
-export function LanguageSwitch({ onNavy, pill }: { onNavy?: boolean; pill?: boolean }) {
+export function LanguageSwitch({
+  onNavy,
+  pill,
+  stacked,
+}: {
+  onNavy?: boolean;
+  pill?: boolean;
+  stacked?: boolean;
+}) {
   const { language, t, setLanguage } = useLanguage();
   if (pill)
     return (
@@ -14,6 +22,7 @@ export function LanguageSwitch({ onNavy, pill }: { onNavy?: boolean; pill?: bool
         aria-label={t.language}
         className={cn(
           "flex items-center rounded-full p-1",
+          stacked && "flex-col",
           onNavy ? "bg-white/10" : "border border-line bg-card",
         )}
       >

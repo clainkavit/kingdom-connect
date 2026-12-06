@@ -19,7 +19,6 @@ import type { IdeaModerationApi, PendingIdea } from "@/lib/ideas";
 import type { PendingTraining, TrainingModerationApi } from "@/lib/training";
 import { useLanguage } from "@/lib/language";
 import { Field } from "./field";
-import { ScreenTitle } from "./screens";
 import { EmptyState, ErrorState, LoadingRows } from "./states";
 import { buttonVariants } from "./ui/button";
 
@@ -374,10 +373,14 @@ function PendingRow({
   };
 
   return (
-    <li className="flex flex-col gap-2 px-4 py-3">
-      <span className="text-[15px] font-semibold text-foreground">{title}</span>
-      <span className="text-[13px] text-ink-2">{meta}</span>
-      {details ? <p className="whitespace-pre-line text-sm text-foreground">{details}</p> : null}
+    <li className="grid gap-4 border-b p-4 last:border-b-0 sm:p-5">
+      <div className="flex min-w-0 flex-col gap-2 [overflow-wrap:anywhere]">
+        <h3 className="text-base font-semibold text-foreground">{title}</h3>
+        <p className="text-sm text-ink-2">{meta}</p>
+        {details ? (
+          <p className="whitespace-pre-line text-sm leading-relaxed text-foreground">{details}</p>
+        ) : null}
+      </div>
       {rejecting ? (
         <Field
           id={`reason-${id}`}
@@ -508,30 +511,29 @@ export function ModerationQueue({
   const by = (username: string | null) => (username ? ` · ${t.moderationPostedBy(username)}` : "");
 
   return (
-    <>
-      <ScreenTitle>{t.adminNavModeration}</ScreenTitle>
-      <div className="flex flex-col gap-4">
-        {posting === "event" ? (
-          <AdminEventForm api={events} onDone={posted} />
-        ) : posting === "training" ? (
-          <AdminTrainingForm api={training} onDone={posted} />
-        ) : (
-          <span className="flex flex-wrap gap-2">
-            {(["event", "training"] as const).map((kind) => (
-              <button
-                key={kind}
-                type="button"
-                onClick={() => {
-                  setNotice(null);
-                  setPosting(kind);
-                }}
-                className={buttonVariants({ variant: "outline", size: "lg" })}
-              >
-                {kind === "event" ? t.adminEventPost : t.adminTrainingPost}
-              </button>
-            ))}
-          </span>
-        )}
+    <div className="flex flex-col gap-5">
+      <header className="flex flex-col gap-4 rounded-xl border bg-card p-4 shadow-card sm:p-6">
+        <h1 className="text-2xl font-bold text-primary sm:text-3xl">{t.adminNavModeration}</h1>
+        <div className="flex flex-wrap gap-2">
+          {(["event", "training"] as const).map((kind) => (
+            <button
+              key={kind}
+              type="button"
+              aria-expanded={posting === kind}
+              onClick={() => {
+                setNotice(null);
+                setPosting(posting === kind ? null : kind);
+              }}
+              className={buttonVariants({ variant: "outline", size: "lg" })}
+            >
+              {kind === "event" ? t.adminEventPost : t.adminTrainingPost}
+            </button>
+          ))}
+        </div>
+      </header>
+      <div className="flex flex-col gap-5">
+        {posting === "event" ? <AdminEventForm api={events} onDone={posted} /> : null}
+        {posting === "training" ? <AdminTrainingForm api={training} onDone={posted} /> : null}
         {notice ? (
           <p role="status" className="text-sm text-foreground">
             {notice}
@@ -546,9 +548,16 @@ export function ModerationQueue({
         ) : (
           <>
             {items.ideas.length ? (
-              <section className="flex flex-col gap-2">
-                <h2 className="text-lg font-semibold text-foreground">{t.moderationIdeasTitle}</h2>
-                <ul className="flex flex-col divide-y rounded-lg border bg-card shadow-card">
+              <section className="overflow-hidden rounded-xl border bg-card shadow-card">
+                <header className="flex items-center justify-between gap-3 border-b bg-surface-2 px-4 py-3 sm:px-5">
+                  <h2 className="text-base font-semibold text-foreground">
+                    {t.moderationIdeasTitle}
+                  </h2>
+                  <span className="rounded-lg bg-card px-2 py-1 text-sm font-semibold tabular-nums">
+                    {items.ideas.length}
+                  </span>
+                </header>
+                <ul>
                   {items.ideas.map((item) => (
                     <PendingRow
                       key={item.id}
@@ -577,11 +586,16 @@ export function ModerationQueue({
               </section>
             ) : null}
             {items.training.length ? (
-              <section className="flex flex-col gap-2">
-                <h2 className="text-lg font-semibold text-foreground">
-                  {t.moderationTrainingTitle}
-                </h2>
-                <ul className="flex flex-col divide-y rounded-lg border bg-card shadow-card">
+              <section className="overflow-hidden rounded-xl border bg-card shadow-card">
+                <header className="flex items-center justify-between gap-3 border-b bg-surface-2 px-4 py-3 sm:px-5">
+                  <h2 className="text-base font-semibold text-foreground">
+                    {t.moderationTrainingTitle}
+                  </h2>
+                  <span className="rounded-lg bg-card px-2 py-1 text-sm font-semibold tabular-nums">
+                    {items.training.length}
+                  </span>
+                </header>
+                <ul>
                   {items.training.map((item) => (
                     <PendingRow
                       key={item.id}
@@ -603,9 +617,16 @@ export function ModerationQueue({
               </section>
             ) : null}
             {items.events.length ? (
-              <section className="flex flex-col gap-2">
-                <h2 className="text-lg font-semibold text-foreground">{t.moderationEventsTitle}</h2>
-                <ul className="flex flex-col divide-y rounded-lg border bg-card shadow-card">
+              <section className="overflow-hidden rounded-xl border bg-card shadow-card">
+                <header className="flex items-center justify-between gap-3 border-b bg-surface-2 px-4 py-3 sm:px-5">
+                  <h2 className="text-base font-semibold text-foreground">
+                    {t.moderationEventsTitle}
+                  </h2>
+                  <span className="rounded-lg bg-card px-2 py-1 text-sm font-semibold tabular-nums">
+                    {items.events.length}
+                  </span>
+                </header>
+                <ul>
                   {items.events.map((item) => (
                     <PendingRow
                       key={item.id}
@@ -630,6 +651,6 @@ export function ModerationQueue({
           </>
         )}
       </div>
-    </>
+    </div>
   );
 }

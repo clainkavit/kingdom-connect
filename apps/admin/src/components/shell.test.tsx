@@ -80,6 +80,22 @@ describe("AdminShell", () => {
     expect(setLanguage).toHaveBeenCalledWith("sw");
   });
 
+  it("collapses the sidebar while keeping named navigation and staff controls", () => {
+    render(<AdminShell onSignOut={vi.fn()}>content</AdminShell>);
+    const toggle = screen.getByRole("button", { name: "Collapse sidebar" });
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    expect(toggle.getAttribute("aria-label")).toBe("Expand sidebar");
+    const sidebar = within(screen.getByRole("navigation", { name: "Admin menu" }));
+    expect(sidebar.getByRole("link", { name: "Verification queue" }).getAttribute("title")).toBe(
+      "Verification queue",
+    );
+    expect(screen.getByRole("button", { name: "Kiswahili" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: en.logOut })).toBeTruthy();
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+  });
+
   it("renders the screen content", () => {
     render(<AdminShell>screen content</AdminShell>);
     expect(screen.getByRole("main").textContent).toBe("screen content");

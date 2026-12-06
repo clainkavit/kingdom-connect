@@ -15,9 +15,9 @@ import {
   type StatusFilter,
   type SuspendAction,
 } from "@/lib/members";
-import { cn } from "@/lib/utils";
 import { Card, Notice, Row } from "./cards";
 import { Field, Select } from "./field";
+import { WorkspaceTabs } from "./workspace-tabs";
 import { ScreenTitle } from "./screens";
 import { EmptyState, ErrorState, LoadingRows } from "./states";
 
@@ -64,8 +64,14 @@ export function MembersList({ api }: { api: MembersApi }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <Field id="member-search" label={t.membersSearchLabel} value={typed} onChange={setTyped} />
+      <div className="admin-list-toolbar grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-end gap-2 rounded-xl border bg-card p-3 shadow-card sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] sm:gap-3 sm:px-4">
+        <Field
+          id="member-search"
+          label={t.membersSearchLabel}
+          type="search"
+          value={typed}
+          onChange={setTyped}
+        />
         <Select
           id="member-status"
           label={t.membersFilterLabel}
@@ -86,12 +92,12 @@ export function MembersList({ api }: { api: MembersApi }) {
       ) : (
         <>
           <p className="text-sm text-ink-2">{t.membersCount(state.total)}</p>
-          <ul className="flex flex-col gap-2">
+          <ul className="divide-y rounded-xl border bg-card shadow-card">
             {state.rows.map((m) => (
               <li key={m.memberId}>
                 <Link
                   href={`/members/${m.memberId}`}
-                  className="flex flex-col gap-1 rounded-[18px] border bg-card px-5 py-4 shadow-card hover:border-primary"
+                  className="flex min-h-16 flex-col gap-1 px-4 py-4 [overflow-wrap:anywhere] hover:bg-surface-2 focus-visible:outline-offset-[-3px]"
                 >
                   <span className="font-semibold text-foreground">{who(m)}</span>
                   <span className="text-sm text-ink-2">
@@ -109,7 +115,7 @@ export function MembersList({ api }: { api: MembersApi }) {
             ))}
           </ul>
           {pages > 1 ? (
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 disabled={page === 0}
@@ -144,32 +150,15 @@ export function MembersTabs({
   investors: React.ReactNode;
 }) {
   const { t } = useLanguage();
-  const [tab, setTab] = useState<"members" | "investors">("members");
-  const tabs = [
-    { key: "members" as const, label: t.membersTabMembers },
-    { key: "investors" as const, label: t.membersTabInvestors },
-  ];
   return (
-    <div className="flex flex-col gap-4">
-      <div role="tablist" aria-label={t.adminNavMembers} className="flex gap-2">
-        {tabs.map((item) => (
-          <button
-            key={item.key}
-            type="button"
-            role="tab"
-            aria-selected={tab === item.key}
-            onClick={() => setTab(item.key)}
-            className={cn(
-              "min-h-[44px] rounded-full border px-5 text-sm font-semibold text-foreground",
-              tab === item.key && "border-primary bg-blue-soft text-primary",
-            )}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
-      {tab === "members" ? members : investors}
-    </div>
+    <WorkspaceTabs
+      label={t.adminNavMembers}
+      defaultValue="members"
+      tabs={[
+        { key: "members", label: t.membersTabMembers, content: members },
+        { key: "investors", label: t.membersTabInvestors, content: investors },
+      ]}
+    />
   );
 }
 

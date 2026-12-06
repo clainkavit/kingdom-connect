@@ -9,7 +9,7 @@ import { EmptyState, ErrorState, LoadingRows } from "./states";
 
 const PAGE = 10;
 const WHY_MAX = 300;
-const card = "flex flex-col gap-3 rounded-[22px] border bg-card px-6 py-5 shadow-card";
+const card = "flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-4 shadow-card sm:p-5";
 const pill =
   "min-h-[44px] rounded-full border border-line-2 bg-card px-5 text-[15px] font-semibold text-foreground hover:bg-surface-2 disabled:opacity-50";
 const primaryPill =
@@ -115,7 +115,7 @@ function SuggestionRow({
         </span>
       </label>
       {ticked ? (
-        <div className="ml-[90px] flex flex-col gap-1.5">
+        <div className="flex min-w-0 flex-col gap-1.5 sm:ml-[90px]">
           <label htmlFor={id} className="text-xs font-bold text-foreground">
             {t.pickWhyLabel}
           </label>
@@ -124,7 +124,7 @@ function SuggestionRow({
             value={why}
             placeholder={t.pickWhyPlaceholder}
             onChange={(e) => onWhy(e.target.value)}
-            className="min-h-[44px] rounded-full border border-field bg-card px-4 text-[15px] text-foreground"
+            className="min-h-[44px] rounded-lg border border-field bg-card px-4 text-[15px] text-foreground"
           />
         </div>
       ) : null}
@@ -263,7 +263,7 @@ function RequestPanel({
             ))}
           </ul>
         )}
-        <div className="flex flex-wrap items-end gap-2.5 border-t pt-4">
+        <div className="flex flex-wrap items-end gap-2.5 border-t pt-4 [&>div]:min-w-0 [&>div]:basis-60 [&>div]:grow">
           <div className="flex flex-col gap-1.5">
             <label htmlFor={`add-${item.requestId}`} className="text-xs font-bold text-foreground">
               {t.pickAddMember}
@@ -273,7 +273,7 @@ function RequestPanel({
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               placeholder={t.pickUsername}
-              className="min-h-[44px] rounded-full border border-field bg-card px-4 text-[15px]"
+              className="min-h-[44px] rounded-lg border border-field bg-card px-4 text-[15px]"
             />
           </div>
           <button type="button" onClick={add} className={pill}>
@@ -346,7 +346,7 @@ export function PicksAdmin({ api }: { api: PickAdminApi }) {
       </ScreenTitle>
       <div className="flex flex-col gap-4">
         <Notice tone="good" text={sent} />
-        <p className="-mt-3 text-sm text-ink-2">{t.pickAdminBeta}</p>
+        <p className="text-sm text-ink-2">{t.pickAdminBeta}</p>
         {queue.state === "failed" ? (
           <ErrorState message={t.pickAdminLoadFailed} onRetry={reload} />
         ) : queue.state === "loading" ? (

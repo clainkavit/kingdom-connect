@@ -134,8 +134,7 @@ export function PlansAdminScreen({ api }: { api: PlansAdminApi }) {
   useEffect(load, [load]);
   return (
     <div className="flex flex-col gap-4">
-      <ScreenTitle>{t.adminNavPlans}</ScreenTitle>
-      <p className="text-sm text-ink-2">{t.adminPlansIntro}</p>
+      <ScreenTitle subtitle={t.adminPlansIntro}>{t.adminNavPlans}</ScreenTitle>
       {state === "failed" ? (
         <ErrorState message={t.decideFailed} onRetry={load} />
       ) : state === "loading" ? (
@@ -143,7 +142,11 @@ export function PlansAdminScreen({ api }: { api: PlansAdminApi }) {
       ) : state.length === 0 ? (
         <EmptyState title={t.plansEmptyTitle} message="" />
       ) : (
-        state.map((plan) => <PlanCard key={plan.id} plan={plan} api={api} />)
+        <div className="flex min-w-0 flex-col gap-3">
+          {state.map((plan) => (
+            <PlanCard key={plan.id} plan={plan} api={api} />
+          ))}
+        </div>
       )}
     </div>
   );

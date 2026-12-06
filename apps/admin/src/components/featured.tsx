@@ -86,7 +86,7 @@ export function FeaturedManager({ api }: { api: FeaturedApi }) {
   const full = loaded !== null && loaded.used >= loaded.limit;
 
   return (
-    <section className="mt-6 flex flex-col gap-3 rounded-lg border bg-card p-4 shadow-card">
+    <section className="mt-5 flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-4 shadow-card sm:p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-base font-semibold text-foreground">{t.featureTitle}</h2>
         {loaded ? (
@@ -127,7 +127,7 @@ export function FeaturedManager({ api }: { api: FeaturedApi }) {
           void search();
         }}
       >
-        <div className="min-w-[240px] flex-1">
+        <div className="min-w-0 basis-60 flex-1">
           <Field id="featured-query" label={t.featureSearch} value={query} onChange={setQuery} />
         </div>
         <button type="submit" className={buttonVariants({ variant: "secondary" })}>

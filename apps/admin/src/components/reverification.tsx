@@ -1,26 +1,41 @@
 "use client";
 
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/lib/language";
 import type { LicenceItem, ReverificationApi } from "@/lib/reverification";
-import { ScreenTitle } from "./screens";
 import { EmptyState, ErrorState, LoadingRows } from "./states";
 
-function LicenceList({ title, items }: { title: string; items: LicenceItem[] }) {
+function LicenceList({
+  title,
+  items,
+  expired = false,
+}: {
+  title: string;
+  items: LicenceItem[];
+  expired?: boolean;
+}) {
   const { t } = useLanguage();
   if (items.length === 0) return null;
   return (
-    <section className="flex flex-col gap-2">
-      <h2 className="text-base font-bold text-foreground">{title}</h2>
-      <ul className="flex flex-col divide-y rounded-lg border bg-card shadow-card">
+    <section aria-label={title} className="overflow-hidden rounded-xl border bg-card shadow-card">
+      <header
+        className={`flex items-center justify-between gap-3 border-b px-4 py-3 ${expired ? "bg-warn-soft text-warn-text" : "bg-surface-2 text-foreground"}`}
+      >
+        <h2 className="text-base font-bold">{title}</h2>
+        <span className="rounded-lg bg-card px-2 py-1 text-sm font-semibold tabular-nums text-foreground">
+          {items.length}
+        </span>
+      </header>
+      <ul className="divide-y">
         {items.map((item) => (
           <li
             key={item.businessId}
-            className="flex min-h-[64px] flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3"
+            className="grid gap-2 px-4 py-4 min-[1100px]:grid-cols-[minmax(0,1fr)_minmax(9rem,auto)_minmax(9rem,auto)] min-[1100px]:items-center"
           >
             <span className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate text-[15px] font-semibold text-foreground">
+              <span className="[overflow-wrap:anywhere] text-[15px] font-semibold text-foreground">
                 {item.name}
               </span>
               <span className="text-[13px] text-ink-2">
@@ -31,9 +46,10 @@ function LicenceList({ title, items }: { title: string; items: LicenceItem[] }) 
             {item.renewal ? (
               <Link
                 href={`/verification/business/${item.renewal.id}`}
-                className="text-sm font-semibold text-primary underline"
+                className="flex min-h-12 w-fit items-center gap-2 rounded-lg border border-line-2 px-3 text-sm font-semibold text-primary hover:bg-blue-soft"
               >
                 {item.renewal.status === "pending" ? t.renewalWaiting : t.renewalRejected}
+                <ArrowUpRight size={15} aria-hidden />
               </Link>
             ) : (
               <span className="text-sm text-ink-2">{t.noRenewalYet}</span>
@@ -65,7 +81,9 @@ export function Reverification({ api }: { api: ReverificationApi }) {
 
   return (
     <>
-      <ScreenTitle>{t.adminNavReverification}</ScreenTitle>
+      <header className="mb-5 rounded-xl border bg-card p-4 shadow-card sm:p-6">
+        <h1 className="text-2xl font-bold text-primary sm:text-3xl">{t.adminNavReverification}</h1>
+      </header>
       {failed ? (
         <ErrorState
           message={t.reverificationLoadFailed}
@@ -81,7 +99,11 @@ export function Reverification({ api }: { api: ReverificationApi }) {
         <EmptyState title={t.reverificationEmptyTitle} message={t.reverificationEmptyMessage} />
       ) : (
         <div className="flex flex-col gap-6">
-          <LicenceList title={t.reverificationExpired} items={items.filter((i) => i.expired)} />
+          <LicenceList
+            expired
+            title={t.reverificationExpired}
+            items={items.filter((i) => i.expired)}
+          />
           <LicenceList title={t.reverificationExpiring} items={items.filter((i) => !i.expired)} />
         </div>
       )}

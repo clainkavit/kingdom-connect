@@ -204,100 +204,113 @@ export function BusinessReview({ id, api }: { id: string; api: BusinessReviewApi
   const title = reviewTitle(t, data);
 
   return (
-    <>
-      <ScreenTitle>{title}</ScreenTitle>
-      <div className="flex flex-col gap-4">
-        <Link href="/verification" className="text-sm font-semibold text-primary underline">
+    <div className="flex flex-col gap-5">
+      <header className="flex flex-col gap-2 rounded-xl border bg-card p-4 shadow-card sm:p-6">
+        <Link
+          href="/verification"
+          className="flex min-h-12 w-fit items-center text-sm font-semibold text-primary underline"
+        >
           {t.reviewBack}
         </Link>
-        <Card title={data.name}>
-          <dl className="flex flex-col gap-2">
-            <Row
-              label={t.businessOwner}
-              value={`${data.ownerName || data.ownerUsername} · @${data.ownerUsername}`}
-            />
-            <Row label={t.businessSector} value={data.sector[language]} />
-            <Row label={t.businessSize} value={t[sizeLabel[data.size]] as string} />
-            {data.description ? (
-              <Row label={t.businessDescription} value={data.description} />
-            ) : null}
-            <Row label={t.brelaNumber} value={data.brelaNo} />
-            {data.renewal ? (
-              <>
-                <Row label={t.currentLicenceNumber} value={data.licenceNo} />
-                <Row label={t.currentLicenceExpiry} value={data.licenceExpiresOn} />
-                <Row label={t.newLicenceNumber} value={data.renewal.licenceNo} />
-                <Row label={t.newLicenceExpiry} value={data.renewal.licenceExpiresOn} />
-              </>
-            ) : data.level === 3 ? (
-              <>
-                <Row label={t.businessAddress} value={data.address} />
-                {data.region ? <Row label={t.region} value={data.region[language]} /> : null}
-                {data.district ? <Row label={t.district} value={data.district[language]} /> : null}
-                {data.proofKind ? (
-                  <Row
-                    label={t.posterProofKind}
-                    value={t[documentLabel[data.proofKind]] as string}
-                  />
-                ) : null}
-              </>
-            ) : (
-              <>
-                <Row label={t.tinNumber} value={data.tin} />
-                <Row label={t.licenceNumber} value={data.licenceNo} />
-                <Row label={t.licenceExpiry} value={data.licenceExpiresOn} />
-              </>
-            )}
-          </dl>
-          <p className="text-[13px] text-ink-2">
-            {t.reviewSubmittedOn(formatDate(data.submittedAt, language))}
-          </p>
-        </Card>
-        <div className="grid gap-3 min-[881px]:grid-cols-3">
-          {data.documents.map((d) => {
-            const label = t[documentLabel[d.kind]] as string;
-            return d.isPdf ? (
-              <Card key={d.kind} title={label}>
-                {d.url ? (
-                  <a
-                    href={d.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="font-semibold text-primary underline"
-                  >
-                    {t.openDocument(label)}
-                  </a>
-                ) : (
-                  <p className="text-sm text-ink-2">{t.photoMissing}</p>
-                )}
-              </Card>
-            ) : (
-              <Photo key={d.kind} label={label} url={d.url} />
-            );
-          })}
+        <h1 className="text-2xl font-bold text-primary [overflow-wrap:anywhere] sm:text-3xl">
+          {title}
+        </h1>
+        <p className="text-sm text-ink-2">
+          {t.reviewSubmittedOn(formatDate(data.submittedAt, language))}
+        </p>
+      </header>
+      <div className="grid items-start gap-4 min-[1200px]:grid-cols-[minmax(0,1fr)_minmax(19rem,32%)]">
+        <div className="flex min-w-0 flex-col gap-4">
+          <Card title={data.name}>
+            <dl className="flex flex-col gap-2">
+              <Row
+                label={t.businessOwner}
+                value={`${data.ownerName || data.ownerUsername} · @${data.ownerUsername}`}
+              />
+              <Row label={t.businessSector} value={data.sector[language]} />
+              <Row label={t.businessSize} value={t[sizeLabel[data.size]] as string} />
+              {data.description ? (
+                <Row label={t.businessDescription} value={data.description} />
+              ) : null}
+              <Row label={t.brelaNumber} value={data.brelaNo} />
+              {data.renewal ? (
+                <>
+                  <Row label={t.currentLicenceNumber} value={data.licenceNo} />
+                  <Row label={t.currentLicenceExpiry} value={data.licenceExpiresOn} />
+                  <Row label={t.newLicenceNumber} value={data.renewal.licenceNo} />
+                  <Row label={t.newLicenceExpiry} value={data.renewal.licenceExpiresOn} />
+                </>
+              ) : data.level === 3 ? (
+                <>
+                  <Row label={t.businessAddress} value={data.address} />
+                  {data.region ? <Row label={t.region} value={data.region[language]} /> : null}
+                  {data.district ? (
+                    <Row label={t.district} value={data.district[language]} />
+                  ) : null}
+                  {data.proofKind ? (
+                    <Row
+                      label={t.posterProofKind}
+                      value={t[documentLabel[data.proofKind]] as string}
+                    />
+                  ) : null}
+                </>
+              ) : (
+                <>
+                  <Row label={t.tinNumber} value={data.tin} />
+                  <Row label={t.licenceNumber} value={data.licenceNo} />
+                  <Row label={t.licenceExpiry} value={data.licenceExpiresOn} />
+                </>
+              )}
+            </dl>
+          </Card>
+          <div className="flex flex-wrap gap-3 [&>*]:min-w-0 [&>*]:basis-full [&>*]:grow sm:[&>*]:basis-52">
+            {data.documents.map((d) => {
+              const label = t[documentLabel[d.kind]] as string;
+              return d.isPdf ? (
+                <Card key={d.kind} title={label}>
+                  {d.url ? (
+                    <a
+                      href={d.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-semibold text-primary underline"
+                    >
+                      {t.openDocument(label)}
+                    </a>
+                  ) : (
+                    <p className="text-sm text-ink-2">{t.photoMissing}</p>
+                  )}
+                </Card>
+              ) : (
+                <Photo key={d.kind} label={label} url={d.url} />
+              );
+            })}
+          </div>
         </div>
-        {outcome ? (
-          <Notice
-            tone="good"
-            text={outcome === "approved" ? t.businessDecidedApproved : t.businessDecidedRejected}
-          />
-        ) : data.pending ? (
-          <DecisionCard
-            data={data}
-            api={api}
-            onDecided={(approved) => setOutcome(approved ? "approved" : "rejected")}
-          />
-        ) : (
-          <Notice
-            tone={data.status === "approved" ? "good" : "warn"}
-            text={
-              data.status === "approved"
-                ? t.decisionApproved
-                : t.decisionRejected(data.reason ?? "")
-            }
-          />
-        )}
+        <div className="min-w-0">
+          {outcome ? (
+            <Notice
+              tone="good"
+              text={outcome === "approved" ? t.businessDecidedApproved : t.businessDecidedRejected}
+            />
+          ) : data.pending ? (
+            <DecisionCard
+              data={data}
+              api={api}
+              onDecided={(approved) => setOutcome(approved ? "approved" : "rejected")}
+            />
+          ) : (
+            <Notice
+              tone={data.status === "approved" ? "good" : "warn"}
+              text={
+                data.status === "approved"
+                  ? t.decisionApproved
+                  : t.decisionRejected(data.reason ?? "")
+              }
+            />
+          )}
+        </div>
       </div>
-    </>
+    </div>
   );
 }

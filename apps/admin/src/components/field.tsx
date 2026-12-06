@@ -66,7 +66,7 @@ export function Field(props: {
   problem?: string | null;
 }) {
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex min-w-0 flex-col gap-1.5">
       <label htmlFor={props.id} className="text-sm font-semibold text-foreground">
         {props.label}
       </label>
@@ -88,7 +88,7 @@ export function Field(props: {
           autoComplete={props.autoComplete}
           value={props.value}
           onChange={(e) => props.onChange(e.target.value)}
-          className={`min-h-[52px] rounded-full ${inputClass}`}
+          className={`min-h-[52px] w-full rounded-full ${inputClass}`}
         />
       )}
     </div>
@@ -109,7 +109,7 @@ export function Select({
   options: { value: string; label: string }[];
 }) {
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex min-w-0 flex-col gap-1.5">
       <label htmlFor={id} className="text-sm font-semibold text-foreground">
         {label}
       </label>
@@ -117,7 +117,7 @@ export function Select({
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className={`min-h-[52px] rounded-full ${inputClass}`}
+        className={`min-h-[52px] w-full rounded-full ${inputClass}`}
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>

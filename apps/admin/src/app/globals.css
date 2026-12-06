@@ -6,9 +6,9 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme inline {
-  --font-heading: var(--font-figtree);
-  --font-sans: var(--font-figtree);
-  --font-serif: var(--font-cormorant);
+  --font-heading: var(--font-sora);
+  --font-sans: var(--font-inter);
+  --font-serif: var(--font-sora);
   --color-navy-mute: var(--kc-navy-mute);
   --color-good: var(--kc-good);
   --color-good-soft: var(--kc-good-soft);
@@ -105,6 +105,46 @@
   --sidebar-ring: var(--kc-blue);
 }
 
+:root {
+  --kc-radius: 12px;
+  --kc-navy: #34205c;
+  --kc-navy-2: #49326e;
+  --kc-navy-ink: #f5efff;
+  --kc-blue: #4a2c82;
+  --kc-blue-soft: #eee8f8;
+  --kc-bg: #f7f5fb;
+  --kc-surface-2: #f2eef8;
+  --kc-line: #e3dfec;
+  --kc-line-2: #d3cadf;
+  --kc-field: #81758e;
+  --kc-ink: #1b1530;
+  --kc-ink-2: #5d5770;
+  --kc-info-text: var(--kc-blue);
+  --kc-gold: #d99a1e;
+  --kc-gold-ink: #1b1530;
+  --kc-shadow: 0 1px 2px rgb(27 21 48 / 6%), 0 4px 14px rgb(27 21 48 / 5%);
+}
+
+:root[data-theme="dark"] {
+  --kc-navy: #211536;
+  --kc-navy-2: #38264f;
+  --kc-navy-ink: #f5efff;
+  --kc-blue: #bba1ef;
+  --kc-blue-ink: #1b1530;
+  --kc-blue-soft: #35264f;
+  --kc-bg: #1e1830;
+  --kc-surface: #171124;
+  --kc-surface-2: #282039;
+  --kc-line: #3d3253;
+  --kc-line-2: #594b6e;
+  --kc-field: #8b7da0;
+  --kc-ink: #f4f1fa;
+  --kc-ink-2: #c6bdd8;
+  --kc-info-text: var(--kc-blue);
+  --kc-gold: #f2b632;
+  --kc-gold-ink: #1b1530;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -112,7 +152,31 @@
   body {
     @apply bg-background text-foreground;
   }
+  h1,
+  h2 {
+    @apply font-heading;
+  }
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
   html {
     @apply font-sans;
+  }
+}
+
+@media (min-height: 36rem) {
+  .admin-list-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+}
+
+@media (min-width: 64rem) and (min-height: 52rem) {
+  .admin-list-toolbar-expanded {
+    position: sticky;
+    top: 0;
+    z-index: 10;
   }
 }

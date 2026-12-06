@@ -1,9 +1,10 @@
 "use client";
 
 import { adminNavFor, adminPhoneTabs, isCurrent, type NavItem } from "@kingdom-connect/shared";
+import { LogOut, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { adminStatsApi } from "@/lib/admin-dashboard";
 import { publicListingsApi } from "@/lib/public-listings";
 import { staffMessagesApi } from "@/lib/staff-messages";
@@ -56,25 +57,36 @@ function SidebarLink({
   item,
   current,
   count,
+  collapsed,
 }: {
   item: NavItem;
   current: boolean;
   count?: number;
+  collapsed: boolean;
 }) {
   const { t } = useLanguage();
   return (
     <Link
       href={item.href}
+      title={collapsed ? t[item.key] : undefined}
       aria-current={current ? "page" : undefined}
       className={cn(
-        "flex min-h-[42px] items-center gap-3 rounded-[12px] px-3 text-[15px] font-semibold text-sidebar-foreground hover:bg-sidebar-accent",
-        current && "bg-card text-primary hover:bg-card",
+        "relative flex min-h-12 items-center rounded-lg text-sm font-semibold text-sidebar-foreground hover:bg-sidebar-accent",
+        collapsed ? "justify-center" : "gap-3 px-3",
+        current && "bg-white/15 text-white hover:bg-white/20",
       )}
     >
       <NavIcon name={item.icon} size={18} />
-      <span className="flex-1">{t[item.key]}</span>
+      <span className={collapsed ? "sr-only" : "min-w-0 flex-1"}>{t[item.key]}</span>
       {count ? (
-        <span className="grid h-6 min-w-6 place-items-center rounded-full bg-gold px-1.5 text-xs font-extrabold text-gold-ink">
+        <span
+          className={cn(
+            "grid place-items-center rounded-full bg-gold font-extrabold text-gold-ink",
+            collapsed
+              ? "absolute top-0.5 right-0.5 min-h-4 min-w-4 px-1 text-[10px]"
+              : "h-6 min-w-6 px-1.5 text-xs",
+          )}
+        >
           {count}
         </span>
       ) : null}
@@ -87,9 +99,17 @@ function Wordmark() {
   return (
     <div className="flex items-center gap-3">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/logo.jpg" alt="" width={44} height={40} className="rounded-[10px]" />
-      <div className="leading-tight">
-        <div className="text-[16px] font-extrabold text-white">{platformName}</div>
+      <img
+        src="/brand/kc-mark.png"
+        alt=""
+        width={40}
+        height={40}
+        className="size-10 shrink-0 object-contain"
+      />
+      <div className="min-w-0 leading-tight [overflow-wrap:anywhere]">
+        <div className="text-[16px] font-extrabold text-white">
+          {platformName || "Kingdom Connect"}
+        </div>
         <div className="text-xs font-extrabold tracking-[0.08em] text-gold uppercase">
           {t.adminLabel}
         </div>
@@ -105,7 +125,7 @@ function TabLink({ item, current, count }: { item: NavItem; current: boolean; co
       href={item.href}
       aria-current={current ? "page" : undefined}
       className={cn(
-        "flex flex-1 flex-col items-center gap-1 py-1 text-[11px] font-semibold text-ink-2",
+        "flex min-h-12 min-w-0 flex-1 flex-col items-center gap-0.5 px-0.5 py-1 text-center text-[11px] leading-tight font-semibold text-ink-2",
         current && "font-bold text-primary",
       )}
     >
@@ -137,55 +157,115 @@ export function AdminShell({
   superAdmin?: boolean;
 }) {
   const pathname = usePathname();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const counts = useNavCounts();
+  const [collapsed, setCollapsed] = useState(false);
+  const sidebarId = useId();
+  const sidebarToggle =
+    language === "sw"
+      ? collapsed
+        ? "Panua menyu ya pembeni"
+        : "Kunja menyu ya pembeni"
+      : collapsed
+        ? "Expand sidebar"
+        : "Collapse sidebar";
+  const SidebarToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
   return (
-    <div className="flex min-h-dvh flex-col bg-background min-[881px]:flex-row">
+    <div className="flex min-h-dvh flex-col bg-background min-[881px]:flex-row min-[881px]:bg-sidebar">
       <header className="flex items-center gap-3 bg-sidebar px-5 pt-4 pb-3 min-[881px]:hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/logo.jpg" alt="" width={40} height={36} className="rounded-[9px]" />
+        <img
+          src="/brand/kc-mark.png"
+          alt=""
+          width={36}
+          height={36}
+          className="size-9 object-contain"
+        />
         <span className="text-xs font-extrabold tracking-[0.08em] text-gold uppercase">
           {t.adminLabel}
         </span>
       </header>
-      <aside className="sticky top-0 hidden h-dvh w-[284px] shrink-0 p-6 pr-0 min-[881px]:block">
-        <div className="flex h-full flex-col overflow-y-auto rounded-[24px] bg-sidebar px-4 py-6">
-          <div className="px-2 pb-6">
-            <Wordmark />
+      <aside
+        className={cn(
+          "sticky top-0 hidden h-dvh shrink-0 min-[881px]:block",
+          collapsed ? "w-[4.5rem]" : "w-[clamp(13rem,22vw,17rem)]",
+        )}
+      >
+        <div className="flex h-full min-h-0 flex-col bg-sidebar">
+          <div
+            className={cn(
+              "flex shrink-0 items-center gap-2 pt-5 pb-3",
+              collapsed ? "justify-center" : "justify-between px-3",
+            )}
+          >
+            {collapsed ? null : <Wordmark />}
+            <button
+              type="button"
+              aria-label={sidebarToggle}
+              title={sidebarToggle}
+              aria-expanded={!collapsed}
+              aria-controls={sidebarId}
+              onClick={() => setCollapsed((current) => !current)}
+              className="grid size-11 shrink-0 place-items-center rounded-lg text-sidebar-foreground hover:bg-sidebar-accent"
+            >
+              <SidebarToggleIcon size={20} aria-hidden />
+            </button>
           </div>
-          <nav aria-label={t.adminMenu} className="flex flex-col gap-0.5">
-            {adminNavFor(superAdmin).map((item) => (
-              <SidebarLink
-                key={item.href}
-                item={item}
-                current={isCurrent(pathname, item)}
-                count={counts[item.href]}
-              />
-            ))}
-          </nav>
-          <p className="mt-auto px-2 pt-6 text-[13px] leading-[19px] text-navy-ink">
-            {t.adminSidebarNote}
-          </p>
-          <div className="flex items-center justify-between gap-2 px-2 pt-4">
-            <LanguageSwitch onNavy pill />
+          <div
+            className={cn(
+              "min-h-0 flex-1 overflow-y-auto overscroll-contain py-2 [scrollbar-color:var(--sidebar-accent)_transparent] [scrollbar-width:thin]",
+              collapsed ? "px-2" : "px-3",
+            )}
+          >
+            <nav id={sidebarId} aria-label={t.adminMenu} className="flex flex-col gap-0.5">
+              {adminNavFor(superAdmin).map((item) => (
+                <SidebarLink
+                  key={item.href}
+                  item={item}
+                  current={isCurrent(pathname, item)}
+                  count={counts[item.href]}
+                  collapsed={collapsed}
+                />
+              ))}
+            </nav>
+            {collapsed ? null : (
+              <p className="px-2 pt-6 pb-2 text-[13px] leading-[19px] text-navy-ink">
+                {t.adminSidebarNote}
+              </p>
+            )}
+          </div>
+          <div
+            className={cn(
+              "flex shrink-0 items-center gap-2 border-t border-sidebar-border py-3",
+              collapsed ? "flex-col" : "flex-wrap justify-between px-4",
+            )}
+          >
+            <LanguageSwitch onNavy pill stacked={collapsed} />
             {onSignOut ? (
               <button
                 type="button"
                 onClick={onSignOut}
-                className="min-h-[44px] text-sm font-semibold text-white underline underline-offset-2"
+                title={collapsed ? t.logOut : undefined}
+                aria-label={t.logOut}
+                className={cn(
+                  "min-h-11 text-sm font-semibold text-white",
+                  collapsed
+                    ? "grid w-11 place-items-center rounded-lg hover:bg-sidebar-accent"
+                    : "underline underline-offset-2",
+                )}
               >
-                {t.logOut}
+                {collapsed ? <LogOut size={18} aria-hidden /> : t.logOut}
               </button>
             ) : null}
           </div>
         </div>
       </aside>
-      <main className="min-w-0 flex-1 px-5 py-4 pb-24 min-[881px]:px-8 min-[881px]:py-6">
+      <main className="min-w-0 flex-1 bg-background px-4 pt-4 pb-[calc(6rem+env(safe-area-inset-bottom))] min-[881px]:px-7 min-[881px]:py-6">
         {children}
       </main>
       <nav
         aria-label={t.adminTabs}
-        className="fixed inset-x-0 bottom-0 flex border-t bg-card px-1 pb-[max(env(safe-area-inset-bottom),6px)] pt-1.5 min-[881px]:hidden"
+        className="fixed inset-x-0 bottom-0 z-20 flex border-t bg-card px-1 pb-[max(env(safe-area-inset-bottom),6px)] pt-1.5 min-[881px]:hidden"
       >
         {adminPhoneTabs.map((item) => (
           <TabLink

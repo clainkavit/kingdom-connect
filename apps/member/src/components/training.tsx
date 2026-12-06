@@ -18,7 +18,7 @@ import { Registrants, useLoad } from "./events";
 import { Button, Checkbox, Chips, Field, Message } from "./form";
 import { Materials } from "./materials";
 import { LinkButton } from "./link-button";
-import { DetailMeta, MobileDetailHero, MobileDetailSection } from "./mobile-detail";
+import { DetailMeta, MobileDetailDescription, MobileDetailHero } from "./mobile-detail";
 import { ScreenTitle } from "./screens";
 import { usePhone } from "./sheet";
 import { EmptyState, ErrorState, LoadingRows, LockedState } from "./states";
@@ -204,11 +204,7 @@ export function TrainingDetail({
           </View>
         </>
       )}
-      {phone && description ? (
-        <MobileDetailSection>{description}</MobileDetailSection>
-      ) : (
-        description
-      )}
+      {phone ? null : description}
       <Message text={problem} />
 
       {published && !started ? (
@@ -227,6 +223,10 @@ export function TrainingDetail({
           />
         )
       ) : null}
+      {phone && item.details ? (
+        <MobileDetailDescription>{item.details}</MobileDetailDescription>
+      ) : null}
+
       {published || item.isMine ? (
         <Materials
           key={`${item.id}-${item.myStatus}`}

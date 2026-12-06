@@ -132,6 +132,37 @@ describe("Unread messages on Messages (R24)", () => {
 });
 
 describe("MemberShell on a phone", () => {
+  it("uses document scrolling for member pages and releases it for a conversation", () => {
+    width(390);
+    router.pathname = "/people";
+    const page = render(
+      <MemberShell>
+        <RN.Text>Content</RN.Text>
+      </MemberShell>,
+    );
+    expect(document.body.classList.contains("kc-member-document-mode")).toBe(true);
+    expect(screen.getByRole("navigation", { name: "Member tabs" })).toBeTruthy();
+
+    router.pathname = "/messages/sample";
+    page.rerender(
+      <MemberShell>
+        <RN.Text>Conversation</RN.Text>
+      </MemberShell>,
+    );
+    expect(document.body.classList.contains("kc-member-document-mode")).toBe(false);
+    expect(screen.queryByRole("navigation", { name: "Member tabs" })).toBeNull();
+
+    router.pathname = "/people";
+    page.rerender(
+      <MemberShell>
+        <RN.Text>Content</RN.Text>
+      </MemberShell>,
+    );
+    expect(document.body.classList.contains("kc-member-document-mode")).toBe(true);
+    page.unmount();
+    expect(document.body.classList.contains("kc-member-document-mode")).toBe(false);
+  });
+
   it("shows the five tabs with a word under each icon instead of the top bar menu", () => {
     width(390);
     render(<MemberShell>content</MemberShell>);

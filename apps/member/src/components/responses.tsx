@@ -2,6 +2,7 @@ import { formatDate, type Strings, type TextKey } from "@kingdom-connect/shared"
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Linking, Pressable, Text, View } from "react-native";
+import Check from "lucide-react-native/icons/check";
 import Lock from "lucide-react-native/icons/lock";
 import SquarePlus from "lucide-react-native/icons/square-plus";
 import Star from "lucide-react-native/icons/star";
@@ -115,9 +116,23 @@ export function RespondPanel({ api, post }: { api: ResponsesApi; post: Opportuni
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
   const phone = usePhone();
   const look = useLook();
   const application = post.type === "job";
+  const confirmation =
+    phone && submitted ? (
+      <View
+        role="status"
+        aria-live="polite"
+        className="flex-row items-center gap-2 rounded-xl bg-good-soft px-3 py-2.5"
+      >
+        <Check size={17} color={palette.goodText} aria-hidden />
+        <Text className="flex-1 font-figtree-bold text-sm text-good-text">
+          {application ? t.respApplicationSent : t.respInterestSent}
+        </Text>
+      </View>
+    ) : null;
 
   if (look.looking)
     return (
@@ -126,6 +141,20 @@ export function RespondPanel({ api, post }: { api: ResponsesApi; post: Opportuni
         onPress={() => look.ask(application ? "apply" : "interest")}
       />
     );
+  if (confirmation && (loaded.state !== "ready" || !loaded.value.mine)) {
+    return (
+      <View className="gap-1">
+        {confirmation}
+        <LinkButton
+          href="/opportunities/responses"
+          label={t.respMineTitle}
+          className="min-h-[44px] justify-center self-start px-3"
+        >
+          <Text className="font-figtree-semibold text-sm text-navy">{t.respMineTitle}</Text>
+        </LinkButton>
+      </View>
+    );
+  }
   if (loaded.state === "failed")
     return <ErrorState message={t.respLoadFailed} onRetry={() => setAttempt((a) => a + 1)} />;
   if (loaded.state === "loading") return <LoadingRows rows={1} />;
@@ -149,8 +178,10 @@ export function RespondPanel({ api, post }: { api: ResponsesApi; post: Opportuni
               question={t.respWithdrawConfirm}
               confirmLabel={t.respWithdraw}
               onConfirm={async () => {
-                if (await api.withdraw(mine.id).catch(() => false)) setAttempt((a) => a + 1);
-                else setProblem(t.respFailed);
+                if (await api.withdraw(mine.id).catch(() => false)) {
+                  setSubmitted(false);
+                  setAttempt((a) => a + 1);
+                } else setProblem(t.respFailed);
               }}
             />
           ) : null}
@@ -160,12 +191,15 @@ export function RespondPanel({ api, post }: { api: ResponsesApi; post: Opportuni
     if (!phone) return card;
     const title = application ? t.respYourApplication : t.respYourInterest;
     return (
-      <View className="flex-row items-center gap-3">
-        <View className="flex-1 gap-1">
-          <Text className="font-figtree-bold text-sm text-ink">{title}</Text>
-          <StatusBadge status={mine.status} />
+      <View className="gap-2">
+        {confirmation}
+        <View className="flex-row items-center gap-3">
+          <View className="flex-1 gap-1">
+            <Text className="font-figtree-bold text-sm text-ink">{title}</Text>
+            <StatusBadge status={mine.status} />
+          </View>
+          <Button secondary label={t.respView} onPress={() => setOpen(true)} />
         </View>
-        <Button secondary label={t.respView} onPress={() => setOpen(true)} />
         <Sheet open={open} title={title} onClose={() => setOpen(false)}>
           {card}
         </Sheet>
@@ -217,6 +251,7 @@ export function RespondPanel({ api, post }: { api: ResponsesApi; post: Opportuni
     setBusy(false);
     if (result === "ok") {
       setProblem(null);
+      setSubmitted(true);
       setOpen(false);
       return setAttempt((a) => a + 1);
     }
@@ -244,7 +279,7 @@ export function RespondPanel({ api, post }: { api: ResponsesApi; post: Opportuni
             role="button"
             aria-label={t.respRemoveFile}
             onPress={() => setFile(null)}
-            className="min-h-[40px] justify-center"
+            className="min-h-[44px] justify-center"
           >
             <Text className="font-figtree-semibold text-[13px] text-navy underline">
               {t.respRemoveFile}
@@ -255,7 +290,7 @@ export function RespondPanel({ api, post }: { api: ResponsesApi; post: Opportuni
             role="button"
             aria-label={application ? t.respAddCv : t.respAddFile}
             onPress={pick}
-            className="min-h-[40px] justify-center"
+            className="min-h-[44px] justify-center"
           >
             <Text className="font-figtree-semibold text-[13px] text-navy">{t.chooseFile}</Text>
           </Pressable>

@@ -61,7 +61,12 @@ import { BusinessBadge } from "./directory";
 import { FilterSheet } from "./filter-sheet";
 import { stickToBottom, usePhone } from "./sheet";
 import { LinkButton } from "./link-button";
-import { DetailMeta, MobileDetailHero, MobileDetailSection } from "./mobile-detail";
+import {
+  DetailMeta,
+  MobileDetailDescription,
+  MobileDetailHero,
+  MobileDetailSection,
+} from "./mobile-detail";
 import { usePalette } from "./palette";
 import { AlertSwitch } from "./job-alerts";
 import { typeLabel } from "./opportunity-form";
@@ -964,18 +969,18 @@ export function OpportunitiesList({
           >
             {t.navOpportunities}
           </Text>
-          <Text className="font-figtree text-sm text-ink-2">
+          <Text className="kc-opportunity-intro-caption font-figtree text-sm text-ink-2">
             {phone ? t.oppSubtitleShort : t.oppSubtitle}
           </Text>
         </View>
-        <View className="flex-row flex-wrap items-center gap-2">
+        <View className="kc-opportunity-intro-actions flex-row flex-wrap items-center gap-2">
           <LinkButton
             href="/opportunities/saved"
             label={t.savedCount(saved.count)}
-            className={`${utility} border border-line-2 bg-surface`}
+            className={`${utility} kc-opportunity-saved border border-line-2 bg-surface`}
           >
             <Bookmark size={17} color={palette.navy} aria-hidden />
-            <Text className="font-figtree-semibold text-sm text-navy">
+            <Text className="kc-opportunity-saved-label font-figtree-semibold text-sm text-navy">
               {t.savedCount(saved.count)}
             </Text>
           </LinkButton>
@@ -1460,9 +1465,7 @@ export function OpportunityDetailScreen({
       </MobileDetailHero>
       {post.readOnly ? <Message tone="info" text={t.oppReadOnly} /> : null}
       {post.description ? (
-        <MobileDetailSection>
-          <Text className="font-figtree text-[15px] leading-6 text-ink">{post.description}</Text>
-        </MobileDetailSection>
+        <MobileDetailDescription>{post.description}</MobileDetailDescription>
       ) : null}
       {tender ? (
         <TenderSection
@@ -1498,7 +1501,7 @@ export function OpportunityDetailScreen({
       )}
       <Text className="font-figtree text-[13px] leading-5 text-ink-2">{feeLine}</Text>
       {action && !tender ? (
-        <View style={stickToBottom} className="rounded-xl border border-line bg-surface p-3">
+        <View style={stickToBottom} className="z-[2] rounded-xl border border-line bg-surface p-3">
           {action}
         </View>
       ) : null}

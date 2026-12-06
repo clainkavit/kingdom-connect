@@ -1898,6 +1898,8 @@ export const sw: Strings = {
   respRemoveFile: "Ondoa",
   respApply: "Tuma maombi",
   respInterest: "Tuma nia",
+  respApplicationSent: "Maombi yametumwa",
+  respInterestSent: "Nia imetumwa",
   respYourApplication: "Maombi yako",
   respYourInterest: "Nia yako",
   respWithdraw: "Ondoa",

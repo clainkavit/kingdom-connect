@@ -122,9 +122,7 @@ describe("VerificationQueue (A02)", () => {
         item({ id: "p1", kind: "poster", businessName: "Mollel Uniforms", username: "rehema" }),
       ]),
     );
-    expect(screen.getByRole("radio", { name: "All · 3" }).getAttribute("aria-checked")).toBe(
-      "true",
-    );
+    expect(screen.getByRole("radio", { name: /^All.*3$/, checked: true })).toBeTruthy();
     await act(async () =>
       fireEvent.click(screen.getByRole("radio", { name: "Business, Level 2 · 1" })),
     );

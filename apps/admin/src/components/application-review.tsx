@@ -375,7 +375,7 @@ function ReopenCard({ app, api }: { app: Application; api: VerificationApi }) {
 
   if (result === "done") return <Notice tone="good" text={t.reopened} />;
   return (
-    <section className="flex flex-col gap-3 rounded-[22px] border bg-card px-6 py-6 shadow-card">
+    <section className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-card sm:p-6">
       <p className="text-sm text-ink-2">{t.decisionFinal}</p>
       <Field id="reopen-note" label={t.reopenNote} value={note} onChange={setNote} multiline />
       <Notice
@@ -461,7 +461,7 @@ export function ApplicationReview({
   const name = app.fullName || t.reviewTitle;
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-5 max-[880px]:-mx-5 max-[880px]:-mt-4 max-[880px]:bg-sidebar max-[880px]:px-5 max-[880px]:pt-1 max-[880px]:pb-5 max-[880px]:gap-2 max-[880px]:[&_a]:text-white">
+      <div className="flex flex-col gap-4 rounded-xl border bg-card p-4 shadow-card sm:p-6">
         {back}
         <div className="flex items-center gap-4">
           {app.facePhotoUrl ? (
@@ -469,12 +469,12 @@ export function ApplicationReview({
             <img
               src={app.facePhotoUrl}
               alt=""
-              className="size-16 shrink-0 rounded-full border-2 border-card object-cover shadow-card max-[880px]:hidden"
+              className="size-12 shrink-0 rounded-full border-2 border-card object-cover shadow-card sm:size-16"
             />
           ) : (
             <span
               aria-hidden
-              className="grid size-16 shrink-0 place-items-center rounded-full bg-blue-soft text-xl font-bold text-primary max-[880px]:hidden"
+              className="grid size-12 shrink-0 place-items-center rounded-full bg-blue-soft text-lg font-bold text-primary sm:size-16"
             >
               {name
                 .split(/\s+/)
@@ -485,7 +485,7 @@ export function ApplicationReview({
             </span>
           )}
           <div className="flex flex-col gap-1.5">
-            <h1 className="text-[30px] leading-9 font-extrabold tracking-tight text-primary max-[880px]:text-[24px] max-[880px]:leading-[30px] max-[880px]:text-white">
+            <h1 className="text-2xl font-bold tracking-tight text-primary [overflow-wrap:anywhere] sm:text-3xl">
               {name}
             </h1>
             <div className="flex flex-wrap gap-1.5 text-xs font-bold">
@@ -506,9 +506,9 @@ export function ApplicationReview({
         </div>
       </div>
       <Notice tone={outcome || app.decision?.status === "approved" ? "good" : "warn"} text={done} />
-      <div className="grid items-start gap-4 min-[1100px]:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid items-start gap-4 min-[1200px]:grid-cols-[minmax(0,1fr)_minmax(19rem,32%)]">
         <div className="flex min-w-0 flex-col gap-4">
-          <section className="flex flex-col gap-4 rounded-[22px] border bg-card px-6 py-6 shadow-card">
+          <section className="flex flex-col gap-4 rounded-xl border bg-card p-4 shadow-card sm:p-6">
             <h2 className="text-[17px] font-bold text-foreground">{t.reviewPhotosTitle}</h2>
             {app.photoChecksSkipped ? (
               <Notice tone="warn" text={t.reviewPhotoChecksSkipped} />

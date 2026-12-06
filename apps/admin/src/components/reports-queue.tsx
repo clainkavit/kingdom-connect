@@ -7,6 +7,7 @@ import {
   type Strings,
   type TextKey,
 } from "@kingdom-connect/shared";
+import { ArrowLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { buttonVariants } from "@/components/ui/button";
@@ -91,7 +92,9 @@ export function ReportsQueue({ api }: { api: ReportsApi }) {
 
   return (
     <>
-      <ScreenTitle>{t.adminNavReports}</ScreenTitle>
+      <header className="mb-5 rounded-xl border bg-card p-4 shadow-card sm:p-6">
+        <h1 className="text-2xl font-bold text-primary sm:text-3xl">{t.adminNavReports}</h1>
+      </header>
       {failed ? (
         <ErrorState
           message={t.adminReportsLoadFailed}
@@ -111,10 +114,10 @@ export function ReportsQueue({ api }: { api: ReportsApi }) {
             <li key={c.reportId}>
               <Link
                 href={`/reports/${c.reportId}`}
-                className="flex min-h-[64px] flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3"
+                className="grid min-h-16 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-4 py-4 hover:bg-surface-2 focus-visible:outline-offset-[-3px] lg:grid-cols-[minmax(0,1fr)_auto_auto]"
               >
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate text-[15px] font-semibold text-foreground">
+                <span className="flex min-w-0 flex-col gap-1 [overflow-wrap:anywhere]">
+                  <span className="text-[15px] font-semibold text-foreground">
                     {c.reference} · {c.subjectName || t.deletedMember}
                   </span>
                   <span className="text-[13px] text-ink-2">
@@ -123,7 +126,7 @@ export function ReportsQueue({ api }: { api: ReportsApi }) {
                     {t.caseReportCount(c.reportCount)}
                   </span>
                 </span>
-                <span className="flex flex-wrap items-center gap-2">
+                <span className="col-start-1 flex flex-wrap items-center gap-2 lg:col-start-auto">
                   {c.underReview ? (
                     <span className="rounded-full bg-warn-soft px-2.5 py-0.5 text-xs font-semibold text-warn-text">
                       {t.caseUnderReview}
@@ -133,6 +136,11 @@ export function ReportsQueue({ api }: { api: ReportsApi }) {
                     {formatDate(c.firstReportedAt, language)}
                   </span>
                 </span>
+                <ChevronRight
+                  aria-hidden
+                  size={18}
+                  className="col-start-2 row-start-1 text-primary lg:col-start-3"
+                />
               </Link>
             </li>
           ))}
@@ -433,27 +441,40 @@ export function ReportDetail({ id, api }: { id: string; api: ReportsApi }) {
     );
 
   return (
-    <>
-      <ScreenTitle>{t.reportDetailTitle}</ScreenTitle>
-      <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
+      <header className="flex flex-col gap-2 rounded-xl border bg-card p-4 shadow-card sm:p-6">
+        <Link
+          href="/reports"
+          className="flex min-h-12 w-fit items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:underline"
+        >
+          <ArrowLeft size={16} aria-hidden />
+          {t.adminNavReports}
+        </Link>
+        <h1 className="text-2xl font-bold text-primary sm:text-3xl">{t.reportDetailTitle}</h1>
         <p className="text-sm font-semibold text-ink-2">{targetLabel(t, detail.targetType)}</p>
-        <ReportsCard detail={detail} />
-        <MemberCard subject={detail.subject} api={api} />
-        {detail.messages ? <ConversationCard messages={detail.messages} /> : null}
-        {detail.post ? <PostCard post={detail.post} /> : null}
-        {decided ? (
-          <Notice tone="good" text={t.caseDecided} />
-        ) : detail.open ? (
-          <DecisionCard
-            reportId={id}
-            subject={detail.subject}
-            api={api}
-            onDecided={() => setDecided(true)}
-          />
-        ) : (
-          <p className="text-sm font-semibold text-ink-2">{t.caseClosed}</p>
-        )}
+      </header>
+      <div className="grid items-start gap-4 min-[1200px]:grid-cols-[minmax(0,1fr)_minmax(19rem,36%)]">
+        <div className="flex min-w-0 flex-col gap-4 [overflow-wrap:anywhere]">
+          <ReportsCard detail={detail} />
+          {detail.messages ? <ConversationCard messages={detail.messages} /> : null}
+          {detail.post ? <PostCard post={detail.post} /> : null}
+        </div>
+        <div className="flex min-w-0 flex-col gap-4">
+          <MemberCard subject={detail.subject} api={api} />
+          {decided ? (
+            <Notice tone="good" text={t.caseDecided} />
+          ) : detail.open ? (
+            <DecisionCard
+              reportId={id}
+              subject={detail.subject}
+              api={api}
+              onDecided={() => setDecided(true)}
+            />
+          ) : (
+            <p className="text-sm font-semibold text-ink-2">{t.caseClosed}</p>
+          )}
+        </div>
       </div>
-    </>
+    </div>
   );
 }

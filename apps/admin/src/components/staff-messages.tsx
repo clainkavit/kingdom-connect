@@ -48,22 +48,23 @@ export function StaffInbox({ api }: { api: StaffMessagesApi }) {
     load();
   };
 
-  if (failed) return <ErrorState message={t.messagesLoadFailed} onRetry={retry} />;
   return (
     <div className="flex flex-col gap-4">
       <ScreenTitle subtitle={t.smIntro}>{t.adminNavMessages}</ScreenTitle>
-      {threads === null ? (
+      {failed ? (
+        <ErrorState message={t.messagesLoadFailed} onRetry={retry} />
+      ) : threads === null ? (
         <LoadingRows />
       ) : threads.length === 0 ? (
         <EmptyState title={t.smEmptyTitle} message={t.smEmptyHint} />
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="divide-y rounded-xl border bg-card shadow-card">
           {threads.map((th) => (
             <li key={th.threadId}>
               <Link
                 href={`/messages/${th.threadId}`}
                 aria-label={th.unread ? `${th.memberName}, ${t.unread}` : th.memberName}
-                className="flex flex-col gap-1 rounded-[18px] border bg-card px-5 py-4 shadow-card hover:border-primary"
+                className="flex min-h-16 flex-col gap-2 px-4 py-4 [overflow-wrap:anywhere] hover:bg-surface-2 focus-visible:outline-offset-[-3px] sm:px-5"
               >
                 <span className="flex flex-wrap items-center justify-between gap-2">
                   <span
@@ -212,17 +213,14 @@ export function StaffThreadScreen({ id, api }: { id: string; api: StaffMessagesA
         }
       >
         {thread.memberName}
-        <span className="text-[18px] font-semibold text-ink-2 max-[880px]:text-navy-ink">
-          {" "}
-          @{thread.username}
-        </span>
+        <span className="text-base font-semibold text-ink-2"> @{thread.username}</span>
       </ScreenTitle>
-      <ol className="flex flex-col gap-3">
+      <ol className="flex flex-col gap-3 rounded-xl border bg-surface-2 p-3 sm:p-5">
         {thread.messages.map((m) => (
           <li
             key={m.id}
             className={cn(
-              "flex max-w-[640px] flex-col gap-1 rounded-[18px] border px-4 py-3",
+              "flex max-w-[min(88%,40rem)] flex-col gap-1 rounded-xl border px-3 py-3 [overflow-wrap:anywhere] sm:px-4",
               m.fromMember ? "self-start bg-card" : "self-end bg-blue-soft",
             )}
           >
@@ -258,7 +256,7 @@ export function StaffThreadScreen({ id, api }: { id: string; api: StaffMessagesA
         ))}
       </ol>
       {thread.canSend ? (
-        <div className="flex flex-col gap-3 rounded-[22px] border bg-card px-5 py-4">
+        <div className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-card sm:p-5">
           <label htmlFor="staff-message" className="text-sm font-semibold text-foreground">
             {t.writeMessage}
           </label>
@@ -268,7 +266,7 @@ export function StaffThreadScreen({ id, api }: { id: string; api: StaffMessagesA
             maxLength={MAX_MESSAGE_LENGTH}
             value={body}
             onChange={(e) => setBody(e.target.value)}
-            className="rounded-[18px] border bg-background px-4 py-3 text-[15px] text-foreground"
+            className="rounded-lg border bg-background px-4 py-3 text-base text-foreground"
           />
           <label htmlFor="staff-file" className="text-sm font-semibold text-foreground">
             {t.attachFile}
@@ -279,7 +277,7 @@ export function StaffThreadScreen({ id, api }: { id: string; api: StaffMessagesA
             type="file"
             accept="application/pdf,image/jpeg,image/png,image/webp"
             onChange={(e) => pickFile(e.target.files?.[0] ?? null)}
-            className="text-sm text-foreground"
+            className="max-w-full text-sm text-foreground"
           />
           <p className="text-sm text-ink-2">{t.smComposeHint}</p>
           <button

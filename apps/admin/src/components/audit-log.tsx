@@ -280,6 +280,12 @@ function Detail({
   onClose: () => void;
 }) {
   const { t, language } = useLanguage();
+  const closeButton = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    closeButton.current?.focus();
+  }, [entry.id]);
+
   const actor =
     entry.actorKind === "system"
       ? t.auditTheSystem
@@ -287,7 +293,7 @@ function Detail({
   return (
     <aside
       aria-label={t.auditWhatChanged}
-      className="flex flex-col gap-4 rounded-lg border bg-card p-5 shadow-card min-[1100px]:sticky min-[1100px]:top-4"
+      className="flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-4 shadow-card [overflow-wrap:anywhere] min-[1200px]:sticky min-[1200px]:top-4 sm:p-5"
     >
       <div className="flex items-start justify-between gap-3">
         <span className="inline-flex items-center gap-2 text-[13px] font-medium text-ink-2">
@@ -295,6 +301,7 @@ function Detail({
           {t.auditKind(entry.kind)}
         </span>
         <button
+          ref={closeButton}
           type="button"
           onClick={onClose}
           className={buttonVariants({ variant: "ghost", size: "sm" })}
@@ -355,7 +362,7 @@ function Timeline({
   entries: AuditEntry[];
   names: AuditNames;
   open: string | null;
-  onOpen: (id: string) => void;
+  onOpen: (id: string, trigger: HTMLButtonElement) => void;
 }) {
   const { t, language } = useLanguage();
   const days: { day: string; entries: AuditEntry[] }[] = [];
@@ -389,7 +396,7 @@ function Timeline({
                 <button
                   type="button"
                   aria-expanded={open === e.id}
-                  onClick={() => onOpen(e.id)}
+                  onClick={(event) => onOpen(e.id, event.currentTarget)}
                   className={`ml-3 w-[calc(100%-12px)] rounded-md px-3 py-2 text-left text-[14px] text-ink-2 hover:bg-surface-2 ${
                     open === e.id ? "bg-surface-2" : ""
                   } ${e.routine ? "opacity-60" : ""}`}
@@ -419,6 +426,7 @@ export function AuditLog({ api, superAdmin }: { api: AuditApi; superAdmin: boole
   const [filters, setFilters] = useState<AuditFilters>({});
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [open, setOpen] = useState<string | null>(null);
+  const detailTrigger = useRef<HTMLButtonElement>(null);
   const [more, setMore] = useState(false);
   const [failed, setFailed] = useState(false);
   const [moreFailed, setMoreFailed] = useState(false);
@@ -501,13 +509,22 @@ export function AuditLog({ api, superAdmin }: { api: AuditApi; superAdmin: boole
         ) : loaded.entries.length === 0 ? (
           <EmptyState title={t.auditEmptyTitle} message={t.auditEmptyMessage} />
         ) : (
-          <div className="grid items-start gap-4 min-[1100px]:grid-cols-[minmax(0,1fr)_380px]">
+          <div
+            className={
+              openEntry
+                ? "grid items-start gap-4 min-[1200px]:grid-cols-[minmax(0,1fr)_minmax(19rem,36%)]"
+                : "grid gap-4"
+            }
+          >
             <div className="flex min-w-0 flex-col gap-4">
               <Timeline
                 entries={loaded.entries}
                 names={loaded.names}
                 open={open}
-                onOpen={(id) => setOpen((o) => (o === id ? null : id))}
+                onOpen={(id, trigger) => {
+                  detailTrigger.current = trigger;
+                  setOpen((o) => (o === id ? null : id));
+                }}
               />
               <Notice tone="bad" text={moreFailed ? t.auditMoreFailed : null} />
               {more ? (
@@ -527,7 +544,10 @@ export function AuditLog({ api, superAdmin }: { api: AuditApi; superAdmin: boole
               <Detail
                 entry={openEntry}
                 plain={describe(openEntry, loaded.names, t, language)}
-                onClose={() => setOpen(null)}
+                onClose={() => {
+                  setOpen(null);
+                  detailTrigger.current?.focus();
+                }}
               />
             ) : null}
           </div>

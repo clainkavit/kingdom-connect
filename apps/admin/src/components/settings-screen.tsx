@@ -26,6 +26,7 @@ import type {
   Weight,
 } from "@/lib/settings";
 import { Field } from "./field";
+import { WorkspaceTabs } from "./workspace-tabs";
 import { ScreenTitle } from "./screens";
 import { EmptyState, ErrorState, LoadingRows } from "./states";
 
@@ -645,7 +646,12 @@ function LegalVersionsCard({ versions }: { versions: LegalVersion[] }) {
   return (
     <Card title={t.legalVersionsTitle}>
       <p className="text-sm text-ink-2">{t.legalVersionsHint}</p>
-      <div className="overflow-x-auto">
+      <div
+        className="overflow-x-auto focus-visible:outline-offset-[-2px]"
+        role="region"
+        aria-label={t.legalVersionsTitle}
+        tabIndex={0}
+      >
         <table className="w-full min-w-[480px] text-left text-sm">
           <thead className="border-b text-[13px] text-ink-2">
             <tr>
@@ -702,14 +708,11 @@ function LoadedCard<T>({
 }
 
 type Loaded = { cap: number | null; staff: StaffMember[]; access: StaffAccessItem[] };
-type Tab = "cap" | "staff" | "synonyms" | "weights" | "platform" | "legal";
-
 export function SettingsScreen({ api, superAdmin }: { api: SettingsApi; superAdmin: boolean }) {
   const { t } = useLanguage();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const [tab, setTab] = useState<Tab>("cap");
 
   useEffect(() => {
     if (!superAdmin) return;
@@ -728,78 +731,70 @@ export function SettingsScreen({ api, superAdmin }: { api: SettingsApi; superAdm
     setAttempt((a) => a + 1);
   };
 
-  const tabs: [Tab, string][] = superAdmin
-    ? [
-        ["cap", t.settingsTabCap],
-        ["staff", t.staffTitle],
-        ["synonyms", t.synonymsTitle],
-        ["weights", t.settingsTabMatching],
-        ["platform", t.platformTitle],
-        ["legal", t.settingsTabLegal],
-      ]
-    : [];
-  const shown = superAdmin ? tab : "synonyms";
-  const title = superAdmin ? tabs.find(([key]) => key === shown)![1] : t.adminNavSettings;
+  if (!superAdmin) {
+    return (
+      <>
+        <ScreenTitle>{t.adminNavSettings}</ScreenTitle>
+        <div className="flex max-w-5xl flex-col gap-4">
+          <EmptyState title={t.adminNavSettings} message={t.settingsSuperAdminOnly} />
+          <SynonymsCard api={api} />
+        </div>
+      </>
+    );
+  }
+
+  const settingsContent = (section: "cap" | "staff") => {
+    if (failed) return <ErrorState message={t.saveFailed} onRetry={reload} />;
+    if (!loaded) return <LoadingRows />;
+    if (section === "cap")
+      return <CapCard key={String(loaded.cap)} api={api} initial={loaded.cap} />;
+    return (
+      <div className="flex flex-col gap-4">
+        <StaffAccessCard api={api} items={loaded.access} onChanged={reload} />
+        <StaffCard api={api} staff={loaded.staff} onChanged={reload} />
+      </div>
+    );
+  };
 
   return (
-    <>
-      <ScreenTitle eyebrow={`${t.adminNavSettings} · ${t.settingsSuperOnlyTag}`}>
-        {title}
-      </ScreenTitle>
-      {tabs.length ? (
-        <div role="tablist" aria-label={t.adminNavSettings} className="mb-5 flex flex-wrap gap-2">
-          {tabs.map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              role="tab"
-              aria-selected={shown === key}
-              onClick={() => setTab(key)}
-              className={`min-h-[42px] rounded-full px-4 text-sm font-semibold ${shown === key ? "bg-primary text-primary-foreground" : "border border-line-2 bg-card text-foreground hover:bg-surface-2"}`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      ) : null}
-      <div
-        role={tabs.length ? "tabpanel" : undefined}
-        className="flex max-w-[1100px] flex-col gap-4"
-      >
-        {!superAdmin ? (
-          <EmptyState title={t.adminNavSettings} message={t.settingsSuperAdminOnly} />
-        ) : null}
-        {superAdmin && (shown === "cap" || shown === "staff") ? (
-          failed ? (
-            <ErrorState message={t.saveFailed} onRetry={reload} />
-          ) : !loaded ? (
-            <LoadingRows />
-          ) : shown === "cap" ? (
-            <CapCard key={String(loaded.cap)} api={api} initial={loaded.cap} />
-          ) : (
-            <>
-              <StaffAccessCard api={api} items={loaded.access} onChanged={reload} />
-              <StaffCard api={api} staff={loaded.staff} onChanged={reload} />
-            </>
-          )
-        ) : null}
-        {superAdmin && shown === "platform" ? (
-          <LoadedCard load={api.platform}>
-            {(platform) => <PlatformCard api={api} initial={platform} />}
-          </LoadedCard>
-        ) : null}
-        {superAdmin && shown === "weights" ? (
-          <LoadedCard load={api.weights}>
-            {(weights) => <WeightsCard api={api} initial={weights} />}
-          </LoadedCard>
-        ) : null}
-        {superAdmin && shown === "legal" ? (
-          <LoadedCard load={api.legalVersions}>
-            {(versions) => <LegalVersionsCard versions={versions} />}
-          </LoadedCard>
-        ) : null}
-        {shown === "synonyms" ? <SynonymsCard api={api} /> : null}
-      </div>
-    </>
+    <div className="max-w-6xl">
+      <ScreenTitle eyebrow={t.settingsSuperOnlyTag}>{t.adminNavSettings}</ScreenTitle>
+      <WorkspaceTabs
+        label={t.adminNavSettings}
+        defaultValue="cap"
+        tabs={[
+          { key: "cap", label: t.settingsTabCap, content: settingsContent("cap") },
+          { key: "staff", label: t.staffTitle, content: settingsContent("staff") },
+          { key: "synonyms", label: t.synonymsTitle, content: <SynonymsCard api={api} /> },
+          {
+            key: "weights",
+            label: t.settingsTabMatching,
+            content: (
+              <LoadedCard load={api.weights}>
+                {(weights) => <WeightsCard api={api} initial={weights} />}
+              </LoadedCard>
+            ),
+          },
+          {
+            key: "platform",
+            label: t.platformTitle,
+            content: (
+              <LoadedCard load={api.platform}>
+                {(platform) => <PlatformCard api={api} initial={platform} />}
+              </LoadedCard>
+            ),
+          },
+          {
+            key: "legal",
+            label: t.settingsTabLegal,
+            content: (
+              <LoadedCard load={api.legalVersions}>
+                {(versions) => <LegalVersionsCard versions={versions} />}
+              </LoadedCard>
+            ),
+          },
+        ]}
+      />
+    </div>
   );
 }

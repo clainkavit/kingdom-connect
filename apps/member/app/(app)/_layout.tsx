@@ -30,7 +30,11 @@ function SignedIn() {
   const unreadMessages = useUnreadMessages(pathname);
   return (
     <LookProvider looking={looking} status={applicationStatus} onApproved={renewSignIn}>
-      <MemberShell unread={unread} unreadMessages={unreadMessages}>
+      <MemberShell
+        unread={unread}
+        unreadMessages={unreadMessages}
+        workspace={looking && pathname.startsWith("/messages/") ? "messages" : undefined}
+      >
         <LookGate>
           <Slot />
         </LookGate>

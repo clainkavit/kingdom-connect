@@ -57,10 +57,6 @@
   justify-self: end;
 }
 
-.kc-member-dock {
-  padding-bottom: max(8px, env(safe-area-inset-bottom));
-}
-
 .kc-member-chrome.kc-member-tabs {
   box-shadow: 0 3px 12px rgb(27 21 48 / 9%);
 }
@@ -138,4 +134,17 @@
     transform: translateY(0);
     transition-duration: 150ms, 150ms, 0ms;
   }
+}
+.kc-web-viewport {
+  box-sizing: border-box;
+  height: 100vh;
+  height: var(--kc-visual-height, 100dvh);
+  flex: none;
+  overflow: hidden;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
+
+.kc-member-scroll {
+  overscroll-behavior-y: contain;
 }

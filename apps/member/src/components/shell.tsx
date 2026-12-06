@@ -443,6 +443,7 @@ export function MemberShell(props: {
   children: React.ReactNode;
   unread?: number;
   unreadMessages?: number;
+  workspace?: "messages" | "thread";
 }) {
   return (
     <PhoneHeaderProvider>
@@ -455,30 +456,42 @@ function ShellFrame({
   children,
   unread = 0,
   unreadMessages = 0,
+  workspace,
 }: {
   children: React.ReactNode;
   unread?: number;
   unreadMessages?: number;
+  workspace?: "messages" | "thread";
 }) {
   const { width } = useWindowDimensions();
   const pathname = usePathname();
   const wide = width >= WIDE;
+  const messaging =
+    workspace ??
+    (pathname === "/messages" ? "messages" : pathname.startsWith("/messages/") ? "thread" : null);
+  const immersive = !wide && messaging === "thread";
   return (
-    <View className="flex-1 bg-bg">
+    <View className="min-h-0 flex-1 bg-bg">
       {wide ? (
         <TopBar pathname={pathname} unread={unread} unreadMessages={unreadMessages} width={width} />
-      ) : (
+      ) : immersive ? null : (
         <PhoneBand unread={unread} />
       )}
-      <ScrollView
-        className="flex-1"
-        contentContainerClassName={wide ? "items-center px-10 py-6" : "px-5 py-4"}
-      >
-        <View role="main" className={wide ? "w-full max-w-[1360px]" : ""}>
-          <EnterOnChange value={pathname}>{children}</EnterOnChange>
+      {messaging ? (
+        <View role="main" className={`min-h-0 flex-1 ${wide ? "items-center px-6 py-4" : ""}`}>
+          {children}
         </View>
-      </ScrollView>
-      {wide ? null : <TabBar pathname={pathname} unreadMessages={unreadMessages} />}
+      ) : (
+        <ScrollView
+          className="kc-member-scroll min-h-0 flex-1"
+          contentContainerClassName={wide ? "items-center px-10 py-6" : "px-5 py-4"}
+        >
+          <View role="main" className={wide ? "w-full max-w-[1360px]" : ""}>
+            <EnterOnChange value={pathname}>{children}</EnterOnChange>
+          </View>
+        </ScrollView>
+      )}
+      {wide || immersive ? null : <TabBar pathname={pathname} unreadMessages={unreadMessages} />}
     </View>
   );
 }

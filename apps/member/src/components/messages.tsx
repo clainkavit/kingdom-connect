@@ -1,11 +1,13 @@
 import { useRouter } from "expo-router";
 import { formatDate, type Strings } from "@kingdom-connect/shared";
 import ChevronLeft from "lucide-react-native/icons/chevron-left";
+import Ellipsis from "lucide-react-native/icons/ellipsis";
 import Lock from "lucide-react-native/icons/lock";
 import Paperclip from "lucide-react-native/icons/paperclip";
 import Search from "lucide-react-native/icons/search";
 import Send from "lucide-react-native/icons/send";
-import { useEffect, useRef, useState, type ComponentRef } from "react";
+import Trash from "lucide-react-native/icons/trash";
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from "react";
 import { Image, Linking, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { useLanguage } from "../lib/language";
 import {
@@ -20,10 +22,11 @@ import {
 import { Button, Chips, Message } from "./form";
 import { usePalette } from "./palette";
 import { LinkButton } from "./link-button";
+import { SwipeMessageAction } from "./message-swipe";
 import { ReportLink } from "./report-link";
 import { Avatar } from "./profile";
 import { ScreenTitle } from "./screens";
-import { usePhone } from "./sheet";
+import { Sheet, usePhone } from "./sheet";
 import { EmptyState, ErrorState, LoadingRows, SkeletonBlock } from "./states";
 
 /** Opens (or starts) the thread with a connection. */
@@ -163,7 +166,20 @@ function useThreads(api: MessagesApi) {
       live = false;
     };
   }, [api, reloads]);
-  return { threads, failed, retry: () => (setFailed(false), setReloads((r) => r + 1)) };
+  const clearUnread = useCallback((id: string) => {
+    setThreads(
+      (current) =>
+        current?.map((item) =>
+          item.threadId === id && item.unread ? { ...item, unread: false } : item,
+        ) ?? null,
+    );
+  }, []);
+  return {
+    threads,
+    failed,
+    clearUnread,
+    retry: () => (setFailed(false), setReloads((r) => r + 1)),
+  };
 }
 
 /** The canvas messages screen on a computer: the conversations on the left, one open on the right. */
@@ -178,13 +194,13 @@ export function MessagesTwoPane({
 }) {
   const { t } = useLanguage();
   const palette = usePalette();
-  const { threads, failed, retry } = useThreads(api);
+  const { threads, failed, retry, clearUnread } = useThreads(api);
   const [q, setQ] = useState("");
   const [show, setShow] = useState<"all" | "unread">("all");
   if (failed) return <ErrorState message={t.messagesLoadFailed} onRetry={retry} />;
   if (!threads)
     return (
-      <View className="kc-brand-web kc-messages w-full max-w-[1280px] gap-4 self-center">
+      <View className="kc-brand-web kc-messages min-h-0 w-full max-w-[1440px] flex-1 gap-3 self-center">
         <Text
           role="heading"
           aria-level={1}
@@ -196,7 +212,7 @@ export function MessagesTwoPane({
           role="status"
           aria-label={t.loading}
           aria-busy
-          className="kc-messages-workspace flex-row overflow-hidden rounded-card border border-line bg-surface"
+          className="kc-messages-workspace min-h-0 flex-1 flex-row overflow-hidden rounded-card border border-line bg-surface"
         >
           <View aria-hidden className="kc-messages-list w-[320px] gap-3 border-r border-line p-3">
             <SkeletonBlock className="h-12 rounded-xl" />
@@ -220,19 +236,18 @@ export function MessagesTwoPane({
   );
   const unread = threads.filter((th) => th.unread).length;
   return (
-    <View className="kc-brand-web kc-messages w-full max-w-[1280px] gap-4 self-center">
-      <Text
-        role="heading"
-        aria-level={1}
-        className="font-figtree-extrabold text-[30px] leading-[36px] text-blue"
-      >
-        {t.navMessages}
-      </Text>
+    <View className="kc-brand-web kc-messages min-h-0 w-full max-w-[1440px] flex-1 self-center">
       {threads.length === 0 && !threadId ? (
-        <EmptyState title={t.noMessagesTitle} message={t.noMessagesMessage} />
+        <View className="gap-4">
+          <ScreenTitle>{t.navMessages}</ScreenTitle>
+          <EmptyState title={t.noMessagesTitle} message={t.noMessagesMessage} />
+        </View>
       ) : (
-        <View className="kc-messages-workspace min-h-[520px] flex-row overflow-hidden rounded-card border border-line bg-surface">
-          <View className="kc-messages-list w-[320px] gap-3 border-r border-line bg-surface p-3">
+        <View className="kc-messages-workspace min-h-0 flex-1 flex-row overflow-hidden rounded-card border border-line bg-surface">
+          <View className="kc-messages-list w-[320px] gap-3 border-r border-line bg-surface px-3 pb-2 pt-4">
+            <View className="px-2">
+              <ScreenTitle>{t.navMessages}</ScreenTitle>
+            </View>
             <View className="min-h-[48px] flex-row items-center gap-2.5 rounded-xl border border-field bg-bg px-3">
               <Search size={17} color={palette.ink2} aria-hidden />
               <TextInput
@@ -254,7 +269,10 @@ export function MessagesTwoPane({
               value={show}
               onChange={(v) => setShow(v as "all" | "unread")}
             />
-            <ScrollView className="min-h-0 flex-1">
+            <ScrollView
+              className="kc-member-scroll min-h-0 flex-1"
+              keyboardShouldPersistTaps="handled"
+            >
               <InboxList
                 threads={shown}
                 selected={selected}
@@ -265,7 +283,13 @@ export function MessagesTwoPane({
           </View>
           <View className="min-w-0 flex-1">
             {selected ? (
-              <ThreadScreen key={selected} api={api} threadId={selected} embedded />
+              <ThreadScreen
+                key={selected}
+                api={api}
+                threadId={selected}
+                embedded
+                onRead={clearUnread}
+              />
             ) : null}
           </View>
         </View>
@@ -291,8 +315,8 @@ export function InboxScreen({ api }: { api: MessagesApi }) {
   );
   const unread = threads.filter((th) => th.unread).length;
   return (
-    <View className="kc-brand-web kc-messages gap-4">
-      <View className="gap-3 rounded-card border border-line bg-surface p-3">
+    <View className="kc-brand-web kc-messages min-h-0 flex-1 bg-surface">
+      <View className="shrink-0 gap-3 border-b border-line bg-surface px-4 pb-3 pt-4">
         <ScreenTitle>{t.navMessages}</ScreenTitle>
         {threads.length ? (
           <>
@@ -320,18 +344,24 @@ export function InboxScreen({ api }: { api: MessagesApi }) {
           </>
         ) : null}
       </View>
-      {threads.length === 0 ? (
-        <EmptyState title={t.noMessagesTitle} message={t.noMessagesMessage} />
-      ) : (
-        <InboxList
-          threads={shown}
-          now={new Date()}
-          emptyTitle={words ? t.messagesNoMatches : t.messagesNoUnread}
-        />
-      )}
-      <Text className="font-figtree text-[14px] leading-[21px] text-ink-2">
-        {t.messagesConnectionsOnly}
-      </Text>
+      <ScrollView
+        className="kc-member-scroll min-h-0 flex-1"
+        keyboardShouldPersistTaps="handled"
+        contentContainerClassName="gap-3 px-3 py-2"
+      >
+        {threads.length === 0 ? (
+          <EmptyState title={t.noMessagesTitle} message={t.noMessagesMessage} />
+        ) : (
+          <InboxList
+            threads={shown}
+            now={new Date()}
+            emptyTitle={words ? t.messagesNoMatches : t.messagesNoUnread}
+          />
+        )}
+        <Text className="px-3 pb-2 font-figtree text-[13px] leading-5 text-ink-2">
+          {t.messagesConnectionsOnly}
+        </Text>
+      </ScrollView>
     </View>
   );
 }
@@ -372,11 +402,13 @@ export function ThreadScreen({
   api,
   threadId,
   embedded,
+  onRead,
 }: {
   api: MessagesApi;
   threadId: string;
   /** Inside the computer two-pane: a compact header and the conversation filling the pane. */
   embedded?: boolean;
+  onRead?: (id: string) => void;
 }) {
   const { t, language } = useLanguage();
   const palette = usePalette();
@@ -389,6 +421,8 @@ export function ThreadScreen({
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [deleting, setDeleting] = useState<string | null>(null);
+  const [revealedMessage, setRevealedMessage] = useState<string | null>(null);
+  const [showActions, setShowActions] = useState(false);
   const history = useRef<ComponentRef<typeof ScrollView>>(null);
   const followLatest = useRef(true);
 
@@ -398,19 +432,34 @@ export function ThreadScreen({
       (loaded) => {
         if (!live) return;
         setThread(loaded);
-        if (loaded) api.markRead(threadId).catch(() => undefined);
+        if (loaded)
+          api.markRead(threadId).then(
+            () => onRead?.(threadId),
+            () => undefined,
+          );
       },
       () => live && setFailed(true),
     );
     return () => {
       live = false;
     };
-  }, [api, threadId, reloads]);
+  }, [api, threadId, reloads, onRead]);
 
   useEffect(() => api.subscribe(threadId, () => setReloads((r) => r + 1)), [api, threadId]);
 
-  if (failed)
-    return (
+  const compact = phone && !embedded;
+  const back = compact ? (
+    <LinkButton
+      href="/messages"
+      label={t.navMessages}
+      className="h-12 w-12 shrink-0 items-center justify-center rounded-full"
+    >
+      <ChevronLeft size={22} color={palette.navy} aria-hidden />
+    </LinkButton>
+  ) : null;
+
+  if (failed || !thread) {
+    const state = failed ? (
       <ErrorState
         message={t.messagesLoadFailed}
         onRetry={() => {
@@ -418,10 +467,20 @@ export function ThreadScreen({
           setReloads((r) => r + 1);
         }}
       />
+    ) : thread === undefined ? (
+      <LoadingRows />
+    ) : (
+      <EmptyState title={t.threadNotFound} message={t.threadNotFoundMessage} />
     );
-  if (thread === undefined) return <LoadingRows />;
-  if (thread === null)
-    return <EmptyState title={t.threadNotFound} message={t.threadNotFoundMessage} />;
+    return compact ? (
+      <View className="gap-2 p-3">
+        {back}
+        {state}
+      </View>
+    ) : (
+      state
+    );
+  }
 
   const choose = async () => {
     setProblem(null);
@@ -466,12 +525,42 @@ export function ThreadScreen({
         }).format(new Date(iso));
 
   const conversation = (
-    <View className={`kc-thread-history gap-2 ${embedded ? "px-5 py-4" : ""}`}>
+    <View className={`kc-thread-history gap-1.5 ${embedded ? "px-6 py-4" : "px-3 py-3"}`}>
+      <View className="mb-2 flex-row items-start gap-2 self-center rounded-xl border border-line bg-surface px-3 py-2">
+        <Lock size={14} color={palette.ink2} aria-hidden />
+        <Text className="shrink text-center font-figtree text-[12px] leading-4 text-ink-2">
+          {thread.kingdomConnect ? t.kcThreadPrivacy : t.threadPrivacy(first)}
+        </Text>
+      </View>
       {thread.messages.map((m, idx) => {
         const day = dayOf(m.createdAt);
         const newDay = idx === 0 || dayOf(thread.messages[idx - 1]!.createdAt) !== day;
+        const canDelete = m.mine && !m.deleted && !thread.reported;
+        const bubble = (
+          <View
+            className={`kc-message-bubble max-w-[84%] shrink gap-1 rounded-[16px] border px-3 py-2 ${m.mine ? "rounded-br-[5px] border-transparent bg-blue-soft" : "rounded-bl-[5px] border-line bg-surface"}`}
+          >
+            {m.deleted ? (
+              <Text className="font-figtree text-sm italic text-ink-2">{t.messageDeleted}</Text>
+            ) : (
+              <>
+                {m.body ? (
+                  <Text className="font-figtree text-[15px] leading-[22px] text-ink">{m.body}</Text>
+                ) : null}
+                {m.attachments.map((a) => (
+                  <AttachmentView key={a.id} fileName={a.fileName} mime={a.mime} url={a.url} />
+                ))}
+              </>
+            )}
+            {day ? (
+              <Text className="self-end font-figtree text-[11px] leading-4 text-ink-2">
+                {clock(m.createdAt)}
+              </Text>
+            ) : null}
+          </View>
+        );
         return (
-          <View key={m.id} className="gap-1">
+          <View key={m.id} className="kc-message-group gap-1">
             {newDay && day ? (
               <View className="items-center py-2">
                 <Text className="rounded-full border border-line bg-surface px-3 py-0.5 font-figtree-bold text-[12px] text-ink">
@@ -479,70 +568,57 @@ export function ThreadScreen({
                 </Text>
               </View>
             ) : null}
-            <View
-              className={`max-w-[80%] gap-2 rounded-[18px] px-4 py-2.5 ${m.mine ? "self-end bg-navy" : "self-start border border-line bg-surface"}`}
-            >
-              {m.deleted ? (
-                <Text
-                  className={`font-figtree text-sm italic ${m.mine ? "text-navy-ink" : "text-ink-2"}`}
-                >
-                  {t.messageDeleted}
-                </Text>
-              ) : (
-                <>
-                  {m.body ? (
-                    <Text
-                      className={`font-figtree text-[15px] leading-[22px] ${m.mine ? "text-white" : "text-ink"}`}
-                    >
-                      {m.body}
-                    </Text>
-                  ) : null}
-                  {m.attachments.map((a) => (
-                    <AttachmentView key={a.id} fileName={a.fileName} mime={a.mime} url={a.url} />
-                  ))}
-                </>
-              )}
-            </View>
-            <Text
-              className={`font-figtree text-[12px] text-ink-2 ${m.mine ? "self-end" : "self-start"}`}
-            >
-              {clock(m.createdAt)}
-            </Text>
-            {m.mine && !m.deleted && !thread.reported ? (
-              deleting === m.id ? (
-                <View className="flex-row flex-wrap items-center gap-3 self-end">
-                  <Text className="font-figtree text-[12px] text-ink-2">
-                    {t.confirmDeleteMessage}
-                  </Text>
+            {compact && canDelete && deleting !== m.id ? (
+              <SwipeMessageAction
+                label={t.deleteMessage}
+                open={revealedMessage === m.id}
+                onOpenChange={(open) => setRevealedMessage(open ? m.id : null)}
+                onDelete={() => {
+                  setRevealedMessage(null);
+                  setDeleting(m.id);
+                }}
+              >
+                {bubble}
+              </SwipeMessageAction>
+            ) : (
+              <View
+                className={`max-w-full flex-row items-center gap-1 ${m.mine ? "self-end justify-end" : "self-start"}`}
+              >
+                {!compact && canDelete && deleting !== m.id ? (
                   <Pressable
                     role="button"
-                    aria-label={t.confirmDeleteButton}
-                    onPress={async () => {
-                      setDeleting(null);
-                      if (await api.remove(m.id).catch(() => false)) setReloads((r) => r + 1);
-                      else setProblem(t.actionFailed);
-                    }}
+                    aria-label={t.deleteMessage}
+                    onPress={() => setDeleting(m.id)}
+                    className="kc-thread-delete h-11 w-11 shrink-0 items-center justify-center rounded-full"
                   >
-                    <Text className="font-figtree-bold text-[12px] text-bad-text">
-                      {t.confirmDeleteButton}
-                    </Text>
+                    <Trash size={15} color={palette.ink3} aria-hidden />
                   </Pressable>
-                  <Pressable role="button" aria-label={t.cancel} onPress={() => setDeleting(null)}>
-                    <Text className="font-figtree-semibold text-[12px] text-ink-2">{t.cancel}</Text>
-                  </Pressable>
-                </View>
-              ) : (
+                ) : null}
+                {bubble}
+              </View>
+            )}
+            {deleting === m.id && canDelete ? (
+              <View className="flex-row flex-wrap items-center gap-3 self-end">
+                <Text className="font-figtree text-[12px] text-ink-2">
+                  {t.confirmDeleteMessage}
+                </Text>
                 <Pressable
                   role="button"
-                  aria-label={t.deleteMessage}
-                  onPress={() => setDeleting(m.id)}
-                  className="self-end"
+                  aria-label={t.confirmDeleteButton}
+                  onPress={async () => {
+                    setDeleting(null);
+                    if (await api.remove(m.id).catch(() => false)) setReloads((r) => r + 1);
+                    else setProblem(t.actionFailed);
+                  }}
                 >
-                  <Text className="font-figtree-semibold text-[12px] text-ink-2 underline">
-                    {t.deleteMessage}
+                  <Text className="font-figtree-bold text-[12px] text-bad-text">
+                    {t.confirmDeleteButton}
                   </Text>
                 </Pressable>
-              )
+                <Pressable role="button" aria-label={t.cancel} onPress={() => setDeleting(null)}>
+                  <Text className="font-figtree-semibold text-[12px] text-ink-2">{t.cancel}</Text>
+                </Pressable>
+              </View>
             ) : null}
           </View>
         );
@@ -550,82 +626,86 @@ export function ThreadScreen({
     </View>
   );
 
-  return (
-    <View className={`kc-brand-web kc-messages kc-thread ${embedded ? "min-h-0 flex-1" : "gap-4"}`}>
-      <View
-        className={`flex-row flex-wrap items-center justify-between gap-3 ${embedded ? "border-b border-line px-5 py-3.5" : ""}`}
+  const actions = thread.kingdomConnect ? null : (
+    <>
+      <LinkButton
+        href={`/profile/${thread.otherId}`}
+        label={t.viewProfile}
+        className="min-h-[44px] items-center justify-center rounded-full border border-line-2 bg-surface px-4"
       >
-        <View
-          className={`min-w-0 flex-row items-center gap-3 ${phone && !embedded ? "w-full" : "flex-1"}`}
-        >
-          {phone && !embedded ? (
-            <LinkButton
-              href="/messages"
-              label={t.navMessages}
-              className="h-10 w-10 items-center justify-center rounded-full"
-            >
-              <ChevronLeft size={22} color={palette.navy} aria-hidden />
-            </LinkButton>
-          ) : null}
-          <Avatar name={name} url={null} size={44} />
+        <Text className="font-figtree-semibold text-[14px] text-navy">{t.viewProfile}</Text>
+      </LinkButton>
+      <ReportLink target={{ type: "thread", id: thread.id }} memberId={thread.otherId} />
+    </>
+  );
+
+  return (
+    <View className="kc-brand-web kc-messages kc-thread min-h-0 flex-1 bg-surface">
+      <View
+        className={`kc-thread-header shrink-0 flex-row items-center justify-between gap-2 border-b border-line bg-surface ${compact ? "px-2 py-2" : "px-5 py-3"}`}
+      >
+        <View className="min-w-0 flex-1 flex-row items-center gap-2.5">
+          {back}
+          <Avatar name={name} url={null} size={40} />
           <View className="min-w-0 flex-1">
             <Text
               role="heading"
               aria-level={embedded ? 2 : 1}
-              className={`font-figtree-bold text-ink ${embedded ? "text-[16px]" : "text-[20px]"}`}
+              numberOfLines={1}
+              className="font-figtree-bold text-[16px] leading-5 text-ink"
             >
               {name}
             </Text>
             {thread.ideaTitle || thread.opportunityTitle ? (
-              <Text className="font-figtree text-[13px] text-ink-2">
+              <Text numberOfLines={1} className="font-figtree text-[12px] text-ink-2">
                 {t.threadAbout((thread.ideaTitle || thread.opportunityTitle)!)}
               </Text>
             ) : null}
           </View>
         </View>
-        {thread.kingdomConnect ? null : (
-          <View className="flex-row flex-wrap items-center gap-2">
-            <LinkButton
-              href={`/profile/${thread.otherId}`}
-              label={t.viewProfile}
-              className="min-h-[40px] items-center justify-center rounded-full border border-line-2 bg-surface px-4"
+        {actions &&
+          (compact ? (
+            <Pressable
+              role="button"
+              aria-label={t.threadActions}
+              aria-expanded={showActions}
+              onPress={() => setShowActions(true)}
+              className="h-12 w-12 shrink-0 items-center justify-center rounded-full"
             >
-              <Text className="font-figtree-semibold text-[14px] text-navy">{t.viewProfile}</Text>
-            </LinkButton>
-            <ReportLink target={{ type: "thread", id: thread.id }} memberId={thread.otherId} />
-          </View>
-        )}
+              <Ellipsis size={22} color={palette.navy} aria-hidden />
+            </Pressable>
+          ) : (
+            <View className="flex-row flex-wrap items-center gap-2">{actions}</View>
+          ))}
       </View>
+      {compact && actions ? (
+        <Sheet open={showActions} title={t.threadActions} onClose={() => setShowActions(false)}>
+          <View className="gap-2">{actions}</View>
+        </Sheet>
+      ) : null}
       {thread.reported ? <Message tone="info" text={t.threadReported} /> : null}
-      {embedded ? (
-        <ScrollView
-          ref={history}
-          className="min-h-0 flex-1 bg-bg"
-          scrollEventThrottle={32}
-          onScroll={({ nativeEvent: { contentSize, contentOffset, layoutMeasurement } }) => {
-            followLatest.current =
-              contentSize.height - contentOffset.y - layoutMeasurement.height < 72;
-          }}
-          onContentSizeChange={() => {
-            if (followLatest.current) history.current?.scrollToEnd({ animated: false });
-          }}
-        >
-          {conversation}
-        </ScrollView>
-      ) : (
-        conversation
-      )}
-      <View
-        className={`flex-row items-center justify-center gap-1.5 ${embedded ? "bg-bg pb-2" : ""}`}
+      <ScrollView
+        ref={history}
+        className="kc-chat-scroll kc-member-scroll min-h-0 flex-1 bg-bg"
+        contentContainerClassName="grow justify-end"
+        onLayout={() => {
+          if (followLatest.current) history.current?.scrollToEnd({ animated: false });
+        }}
+        keyboardShouldPersistTaps="handled"
+        scrollEventThrottle={32}
+        onScroll={({ nativeEvent: { contentSize, contentOffset, layoutMeasurement } }) => {
+          followLatest.current =
+            contentSize.height - contentOffset.y - layoutMeasurement.height < 72;
+        }}
+        onContentSizeChange={() => {
+          if (followLatest.current) history.current?.scrollToEnd({ animated: false });
+        }}
       >
-        <Lock size={12} color={palette.ink2} aria-hidden />
-        <Text className="font-figtree text-[12px] text-ink-2">
-          {thread.kingdomConnect ? t.kcThreadPrivacy : t.threadPrivacy(first)}
-        </Text>
-      </View>
+        {conversation}
+      </ScrollView>
       {thread.canSend ? (
         <View
-          className={`kc-thread-composer gap-2 border-line bg-surface p-3 ${embedded ? "border-t px-5" : "rounded-xl border"}`}
+          className={`kc-thread-composer shrink-0 gap-2 border-t border-line bg-surface py-2 ${embedded ? "px-5" : "px-2"}`}
         >
           {file ? (
             <View className="flex-row flex-wrap items-center gap-2">
@@ -650,7 +730,8 @@ export function ThreadScreen({
               value={body}
               onChangeText={setBody}
               multiline
-              className="max-h-[120px] min-h-[48px] min-w-0 flex-1 rounded-xl border border-field bg-bg px-3 py-3 font-figtree text-base leading-[22px] text-ink"
+              numberOfLines={1}
+              className="kc-compose-input max-h-[120px] min-h-[48px] min-w-0 flex-1 rounded-[24px] border border-line bg-bg px-4 py-3 font-figtree text-base leading-[22px] text-ink"
             />
             <Pressable
               role="button"
@@ -658,7 +739,7 @@ export function ThreadScreen({
               aria-disabled={busy || (!body.trim() && !file)}
               disabled={busy || (!body.trim() && !file)}
               onPress={send}
-              className={`kc-thread-send h-12 w-12 items-center justify-center rounded-xl bg-blue ${busy || (!body.trim() && !file) ? "opacity-50" : ""}`}
+              className={`kc-thread-send h-12 w-12 items-center justify-center rounded-full bg-blue ${busy || (!body.trim() && !file) ? "opacity-50" : ""}`}
             >
               <Send size={20} color={palette.blueInk} aria-hidden />
             </Pressable>

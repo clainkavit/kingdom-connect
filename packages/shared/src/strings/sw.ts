@@ -2502,6 +2502,7 @@ export const sw: Strings = {
     "Lishiriki na wanachama waliothibitishwa. Wewe unaamua nani aone taarifa kamili.",
   growthFull: "Imejaa",
   viewProfile: "Ona wasifu",
+  threadActions: "Chaguo za mazungumzo",
   searchMessages: "Tafuta ujumbe",
   messagesShow: "Onyesha",
   unreadCount: (n: number) => `Haujasomwa · ${n}`,

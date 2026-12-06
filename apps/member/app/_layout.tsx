@@ -11,7 +11,7 @@ import "../src/components/account.css";
 import "../src/components/interaction-motion.css";
 import { useFonts } from "expo-font";
 import { Slot } from "expo-router";
-import { Platform } from "react-native";
+import { Platform, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
@@ -32,17 +32,40 @@ const fonts = {
 export default function RootLayout() {
   const [fontsLoaded] = useFonts(fonts);
   useEffect(startMonitoring, []);
+  useEffect(() => {
+    if (Platform.OS !== "web" || !window.visualViewport) return;
+    const viewport = window.visualViewport;
+    const root = document.documentElement;
+    const syncHeight = () => {
+      if (viewport.scale === 1) {
+        root.style.setProperty("--kc-visual-height", `${Math.floor(viewport.height)}px`);
+      }
+    };
+    syncHeight();
+    viewport.addEventListener("resize", syncHeight);
+    return () => {
+      viewport.removeEventListener("resize", syncHeight);
+      root.style.removeProperty("--kc-visual-height");
+    };
+  }, []);
   if (!fontsLoaded && Platform.OS !== "web") return null;
+  const content = (
+    <>
+      <StatusBar style="auto" />
+      <AuthProvider>
+        <LanguageProvider>
+          <Slot />
+        </LanguageProvider>
+      </AuthProvider>
+    </>
+  );
   return (
     <SafeAreaProvider>
-      <SafeAreaView className={`flex-1 bg-bg ${Platform.OS === "web" ? "kc-brand-web" : ""}`}>
-        <StatusBar style="auto" />
-        <AuthProvider>
-          <LanguageProvider>
-            <Slot />
-          </LanguageProvider>
-        </AuthProvider>
-      </SafeAreaView>
+      {Platform.OS === "web" ? (
+        <View className="kc-brand-web kc-web-viewport min-h-0 bg-bg">{content}</View>
+      ) : (
+        <SafeAreaView className="min-h-0 flex-1 bg-bg">{content}</SafeAreaView>
+      )}
     </SafeAreaProvider>
   );
 }

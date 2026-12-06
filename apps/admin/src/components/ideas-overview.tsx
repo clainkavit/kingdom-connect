@@ -480,7 +480,12 @@ function AllIdeas({
           <EmptyState title={t.adminIdeasEmpty} message={t.adminIdeasEmptyHint} />
         )
       ) : (
-        <div className="overflow-x-auto">
+        <div
+          className="overflow-x-auto rounded-lg border focus-visible:outline-offset-[-2px]"
+          tabIndex={0}
+          role="region"
+          aria-label={t.adminIdeasTitle}
+        >
           <table className="w-full min-w-[640px] text-left text-[15px]">
             <thead className="border-b text-[13px] text-ink-2">
               <tr>
@@ -624,7 +629,7 @@ export function IdeasOverviewScreen({ api }: { api: IdeasOverviewApi }) {
           <LoadingRows />
         ) : (
           <>
-            <div className="grid gap-4 min-[600px]:grid-cols-2 min-[1100px]:grid-cols-4">
+            <div className="grid gap-4 min-[600px]:grid-cols-2 min-[1320px]:grid-cols-4">
               <Tile
                 label={t.adminIdeasPublished}
                 value={n(overview.published)}
@@ -659,7 +664,7 @@ export function IdeasOverviewScreen({ api }: { api: IdeasOverviewApi }) {
             <Charts overview={overview} />
           </>
         )}
-        <div className="grid items-start gap-4 min-[1200px]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+        <div className="grid items-start gap-4 min-[1400px]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
           <Waiting api={api} />
           <AllIdeas
             api={api}

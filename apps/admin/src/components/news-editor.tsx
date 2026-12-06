@@ -50,7 +50,7 @@ function NewsForm({ api, initial, onDone }: { api: NewsApi; initial: Form; onDon
 
   return (
     <form
-      className="flex flex-col gap-4 rounded-lg border bg-card p-4 shadow-card"
+      className="flex flex-col gap-4 rounded-xl border bg-card p-4 shadow-card sm:p-6"
       onSubmit={(e) => e.preventDefault()}
     >
       <Field
@@ -142,12 +142,12 @@ function NewsRow({
 }) {
   const { t, language } = useLanguage();
   return (
-    <li className="flex flex-wrap items-start gap-3 px-4 py-3">
+    <li className="flex flex-wrap items-start gap-3 px-4 py-4 sm:px-5">
       {item.imageUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={item.imageUrl} alt="" className="size-16 rounded-md object-cover" />
       ) : null}
-      <span className="flex min-w-0 flex-1 flex-col gap-1">
+      <span className="flex min-w-0 flex-1 basis-40 flex-col gap-1 [overflow-wrap:anywhere]">
         <span className="text-[15px] font-semibold text-foreground">{item.title}</span>
         <span className="flex flex-wrap gap-2 text-[13px] text-ink-2">
           {item.status === "draft" ? <span>{t.newsDraftBadge}</span> : null}
@@ -157,7 +157,7 @@ function NewsRow({
           {item.pinned ? <span>{t.newsPinnedBadge}</span> : null}
         </span>
       </span>
-      <span className="flex gap-2">
+      <span className="flex flex-wrap gap-2">
         <button type="button" onClick={onEdit} className={buttonVariants({ variant: "outline" })}>
           {t.edit}
         </button>
@@ -212,7 +212,13 @@ export function NewsEditor({ api }: { api: NewsApi }) {
   return (
     <>
       <ScreenTitle>{t.adminNavNews}</ScreenTitle>
-      <div className="flex flex-col gap-4">
+      <div
+        className={
+          editing
+            ? "grid items-start gap-4 min-[1280px]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
+            : "flex flex-col gap-4"
+        }
+      >
         {editing ? (
           <NewsForm key={editing.id ?? "new"} api={api} initial={editing} onDone={reload} />
         ) : (

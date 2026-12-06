@@ -32,6 +32,7 @@ import { cn } from "@/lib/utils";
 import { Card, Notice, Row } from "./cards";
 import { Field, Select } from "./field";
 import { employmentText, OptionSelect } from "./opportunity-moderation";
+import { WorkspaceTabs } from "./workspace-tabs";
 import { ScreenTitle } from "./screens";
 import { EmptyState, ErrorState, LoadingRows } from "./states";
 import { buttonVariants } from "./ui/button";
@@ -1104,42 +1105,18 @@ function Sources({ api }: { api: PublicListingsApi }) {
 /** O20: public listings waiting for staff review (O19), and the sources they come from. */
 export function PublicListingsScreen({ api }: { api: PublicListingsApi }) {
   const { t } = useLanguage();
-  const [tab, setTab] = useState<"waiting" | "sources" | "add">("waiting");
-  const tabs = [
-    { key: "waiting", label: t.plTabWaiting },
-    { key: "add", label: t.plTabAdd },
-    { key: "sources", label: t.plTabSources },
-  ] as const;
   return (
     <>
-      <ScreenTitle>{t.adminNavPublicListings}</ScreenTitle>
-      <div className="flex flex-col gap-4">
-        <p className="text-sm text-ink-2">{t.plIntro}</p>
-        <div role="tablist" aria-label={t.adminNavPublicListings} className="flex gap-2">
-          {tabs.map((item) => (
-            <button
-              key={item.key}
-              type="button"
-              role="tab"
-              aria-selected={tab === item.key}
-              onClick={() => setTab(item.key)}
-              className={cn(
-                "min-h-[44px] rounded-full border px-5 text-sm font-semibold text-foreground",
-                tab === item.key && "border-primary bg-blue-soft text-primary",
-              )}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-        {tab === "waiting" ? (
-          <Queue api={api} />
-        ) : tab === "add" ? (
-          <AddScholarship api={api} />
-        ) : (
-          <Sources api={api} />
-        )}
-      </div>
+      <ScreenTitle subtitle={t.plIntro}>{t.adminNavPublicListings}</ScreenTitle>
+      <WorkspaceTabs
+        label={t.adminNavPublicListings}
+        defaultValue="waiting"
+        tabs={[
+          { key: "waiting", label: t.plTabWaiting, content: <Queue api={api} /> },
+          { key: "add", label: t.plTabAdd, content: <AddScholarship api={api} /> },
+          { key: "sources", label: t.plTabSources, content: <Sources api={api} /> },
+        ]}
+      />
     </>
   );
 }

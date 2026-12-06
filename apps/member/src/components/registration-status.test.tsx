@@ -24,6 +24,18 @@ describe("RegistrationStatus (S06)", () => {
     ).toBe("/");
   });
 
+  it("marks the receipt for motion only when the member has just submitted", () => {
+    const status = { kind: "under_review" } as const;
+    const onResubmit = vi.fn();
+    const { container, rerender } = render(
+      <RegistrationStatus status={status} onResubmit={onResubmit} />,
+    );
+    expect(container.querySelector("#kc-verification-receipt-enter")).toBeNull();
+    rerender(<RegistrationStatus status={status} onResubmit={onResubmit} justSubmitted />);
+    expect(screen.getByText("Under review")).toBeTruthy();
+    expect(container.querySelector("#kc-verification-receipt-enter")).toBeTruthy();
+  });
+
   it("shows the reason after a first rejection and lets the applicant fix and resubmit", async () => {
     const onResubmit = vi.fn().mockResolvedValue(true);
     render(

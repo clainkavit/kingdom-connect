@@ -280,7 +280,7 @@ export function ForgotPasswordForm({
   if (step === "code")
     return (
       <View className="gap-3">
-        <Text className="font-figtree text-[15px] leading-[22px] text-ink-2">
+        <Text className="kc-feedback-enter font-figtree text-[15px] leading-[22px] text-ink-2">
           {t.resetCodeSent}
         </Text>
         <CodeBoxes value={code} onChange={setCode} />

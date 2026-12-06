@@ -1,9 +1,18 @@
 import Eye from "lucide-react-native/icons/eye";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
 import EyeOff from "lucide-react-native/icons/eye-off";
 import Lock from "lucide-react-native/icons/lock";
 import type { FieldProblem, Strings } from "@kingdom-connect/shared";
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import {
+  ActivityIndicator,
+  Platform,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import { Reveal } from "./motion";
 import { useLanguage } from "../lib/language";
 import { usePalette } from "./palette";
@@ -28,7 +37,7 @@ function Label({ text }: { text: string }) {
 
 function Problem({ text }: { text: string | null }) {
   if (!text) return null;
-  return <Text className="font-figtree text-[13px] text-bad-text">{text}</Text>;
+  return <Text className="kc-feedback-enter font-figtree text-[13px] text-bad-text">{text}</Text>;
 }
 
 export function Field(props: {
@@ -178,9 +187,9 @@ export function Switch({
         {hint ? <Text className="font-figtree text-[13px] text-ink-2">{hint}</Text> : null}
       </View>
       <View
-        className={`h-7 w-12 justify-center rounded-full px-0.5 ${checked ? "items-end bg-blue" : "items-start bg-line"}`}
+        className={`kc-switch-track h-7 w-12 justify-center rounded-full px-0.5 ${checked ? "items-end bg-blue" : "items-start bg-line"}`}
       >
-        <View className="h-6 w-6 rounded-full bg-surface" />
+        <View className="kc-switch-thumb h-6 w-6 rounded-full bg-surface" />
       </View>
     </Pressable>
   );
@@ -191,7 +200,7 @@ export function Message({ text, tone = "bad" }: { text: string | null; tone?: "b
   return (
     <View
       role="alert"
-      className={`rounded-[18px] px-3 py-2.5 ${tone === "info" ? "bg-blue-soft" : "bg-bad-soft"}`}
+      className={`kc-feedback-enter rounded-[18px] px-3 py-2.5 ${tone === "info" ? "bg-blue-soft" : "bg-bad-soft"}`}
     >
       <Text
         className={`font-figtree text-[13px] leading-[19px] ${tone === "info" ? "text-info-text" : "text-bad-text"}`}
@@ -234,6 +243,24 @@ export function Checkbox({
   );
 }
 
+export function HorizontalChipScroll({ children }: { children: React.ReactNode }) {
+  if (Platform.OS === "web") {
+    return <View className="kc-horizontal-chips flex-none p-0.5">{children}</View>;
+  }
+  return (
+    <ScrollView
+      horizontal
+      directionalLockEnabled
+      nestedScrollEnabled
+      showsHorizontalScrollIndicator={false}
+      className="flex-none"
+      contentContainerClassName="p-0.5"
+    >
+      {children}
+    </ScrollView>
+  );
+}
+
 export function Chips<T extends string>({
   label,
   options,
@@ -241,6 +268,7 @@ export function Chips<T extends string>({
   onChange,
   problem,
   hideLabel,
+  horizontal = false,
 }: {
   label: string;
   options: { value: T; label: string }[];
@@ -249,31 +277,40 @@ export function Chips<T extends string>({
   problem?: string | null;
   /** The canvas shows some choice rows without a visible label; screen readers still hear it. */
   hideLabel?: boolean;
+  horizontal?: boolean;
 }) {
+  const choices = (
+    <View
+      role="radiogroup"
+      aria-label={label}
+      className={`flex-row gap-2 ${horizontal ? "" : "flex-wrap"}`}
+    >
+      {options.map((option) => {
+        const on = option.value === value;
+        return (
+          <Pressable
+            key={option.value}
+            role="radio"
+            aria-checked={on}
+            aria-label={option.label}
+            onPress={() => onChange(option.value)}
+            className={`min-h-[44px] justify-center rounded-full px-4 ${horizontal ? "shrink-0 " : ""}${on ? "bg-navy" : "border border-line bg-surface"}`}
+          >
+            <Text
+              numberOfLines={horizontal ? 1 : undefined}
+              className={`text-sm ${on ? "font-figtree-bold text-white" : "font-figtree-semibold text-ink"}`}
+            >
+              {option.label}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
   return (
     <View className="gap-1.5">
       {hideLabel ? null : <Label text={label} />}
-      <View role="radiogroup" aria-label={label} className="flex-row flex-wrap gap-2">
-        {options.map((option) => {
-          const on = option.value === value;
-          return (
-            <Pressable
-              key={option.value}
-              role="radio"
-              aria-checked={on}
-              aria-label={option.label}
-              onPress={() => onChange(option.value)}
-              className={`min-h-[44px] justify-center rounded-full px-4 ${on ? "bg-navy" : "border border-line bg-surface"}`}
-            >
-              <Text
-                className={`text-sm ${on ? "font-figtree-bold text-white" : "font-figtree-semibold text-ink"}`}
-              >
-                {option.label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      {horizontal ? <HorizontalChipScroll>{choices}</HorizontalChipScroll> : choices}
       <Problem text={problem ?? null} />
     </View>
   );
@@ -296,6 +333,7 @@ export function ChoiceList({
   disabled?: boolean;
 }) {
   const { t } = useLanguage();
+  const palette = usePalette();
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const chosen = options.find((o) => o.value === value)?.label;
@@ -309,11 +347,19 @@ export function ChoiceList({
         aria-expanded={open}
         disabled={disabled}
         onPress={() => setOpen(!open)}
-        className={`min-h-[44px] justify-center rounded-full border bg-surface px-3 ${problem ? "border-bad" : "border-field"} ${disabled ? "opacity-50" : ""}`}
+        className={`kc-choice-trigger min-h-[44px] flex-row items-center justify-between gap-2 rounded-full border bg-surface px-3 ${problem ? "border-bad" : "border-field"} ${disabled ? "opacity-50" : ""}`}
       >
-        <Text className={`font-figtree text-[15px] ${chosen ? "text-ink" : "text-ink-2"}`}>
+        <Text
+          className={`min-w-0 flex-1 font-figtree text-[15px] ${chosen ? "text-ink" : "text-ink-2"}`}
+        >
           {chosen ?? t.choose}
         </Text>
+        <ChevronDown
+          size={17}
+          color={palette.ink2}
+          aria-hidden
+          style={{ transform: [{ rotate: open ? "180deg" : "0deg" }] }}
+        />
       </Pressable>
       <Reveal
         show={open}

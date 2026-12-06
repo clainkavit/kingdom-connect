@@ -282,7 +282,10 @@ describe("Home on the combined canvas (U01)", () => {
         type: "job",
         title: "Accountant",
         closingAt: "2026-11-20",
-        reasons: [{ code: "skills", skills: ["tax"] }],
+        reasons: [
+          { code: "skills", skills: ["tax"] },
+          { code: "location", kind: "remote" },
+        ],
       },
       { id: "t1", type: "tender", title: "School uniforms", closingAt: "2026-12-02", reasons: [] },
     ]),
@@ -347,9 +350,11 @@ describe("Home on the combined canvas (U01)", () => {
   });
 
   it("lists jobs for the member's skills with the reasons, and tenders only for a businessperson", async () => {
-    await showHome(welcome({ categories: ["professional"] }));
+    await showHome(welcome({ categories: ["professional"] }), PHONE);
     expect(screen.getByRole("heading", { name: "Jobs for your skills" })).toBeTruthy();
     expect(screen.getByText("Job · Accountant")).toBeTruthy();
+    expect(screen.getByText("Remote work")).toBeTruthy();
+    expect(screen.queryByText(/Your skills: tax/)).toBeNull();
     expect(screen.queryByRole("heading", { name: "Tenders for your business" })).toBeNull();
     cleanup();
     await showHome(welcome({ categories: ["businessperson"] }));

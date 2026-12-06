@@ -6,9 +6,9 @@ import { POOL_PAGE, type IdeaSummary, type IdeasApi } from "../lib/ideas";
 import type { InvestorApi } from "../lib/investor";
 import { useLanguage } from "../lib/language";
 import { useLoad } from "./events";
-import { Button, Chips } from "./form";
+import { Button, Chips, HorizontalChipScroll } from "./form";
 import { AccessManager, DetailsLink, IdeaInterest } from "./idea-access";
-import { InPhoneBand } from "./phone-header";
+import { MobileDetailHero } from "./mobile-detail";
 import { InvestorPool } from "./investor";
 import { seekingLabel, stageLabel } from "./ideas";
 import ChevronLeft from "lucide-react-native/icons/chevron-left";
@@ -186,10 +186,39 @@ function MemberPool({ api, showApply }: { api: IdeasApi; showApply: boolean }) {
     setBusy(false);
   };
 
+  const actions = (
+    <View
+      className={phone ? "flex-row items-center gap-3" : "flex-row flex-wrap items-center gap-3"}
+    >
+      <LinkButton
+        href="/ideas/new"
+        label={t.ideasShare}
+        className="min-h-[48px] shrink-0 flex-row items-center justify-center gap-2 rounded-full bg-navy px-5"
+      >
+        <Lightbulb size={18} color={palette.navyInk} aria-hidden />
+        <Text className="font-figtree-semibold text-[15px] text-white">{t.ideasShare}</Text>
+      </LinkButton>
+      <LinkButton
+        href="/ideas/mine"
+        label={t.ideasMine}
+        className="min-h-[48px] shrink-0 items-center justify-center rounded-full border border-line-2 bg-surface px-5"
+      >
+        <Text className="font-figtree-semibold text-[15px] text-navy">{t.ideasMine}</Text>
+      </LinkButton>
+      <LinkButton
+        href="/plans"
+        label={t.plansTitle}
+        className="min-h-[48px] shrink-0 items-center justify-center rounded-full border border-line-2 bg-surface px-5"
+      >
+        <Text className="font-figtree-semibold text-[15px] text-navy">{t.plansTitle}</Text>
+      </LinkButton>
+    </View>
+  );
+
   return (
     <View className="gap-4">
-      <View className="flex-row flex-wrap items-start justify-between gap-4">
-        <View className="min-w-0 flex-1 basis-[420px] gap-1.5">
+      <View className={phone ? "gap-4" : "flex-row flex-wrap items-start justify-between gap-4"}>
+        <View className={phone ? "gap-1.5" : "min-w-0 flex-1 basis-[420px] gap-1.5"}>
           <Text
             role="heading"
             aria-level={1}
@@ -201,30 +230,7 @@ function MemberPool({ api, showApply }: { api: IdeasApi; showApply: boolean }) {
             {t.ideasPoolIntro}
           </Text>
         </View>
-        <View className="flex-row flex-wrap items-center gap-3">
-          <LinkButton
-            href="/ideas/new"
-            label={t.ideasShare}
-            className="min-h-[48px] flex-row items-center justify-center gap-2 rounded-full bg-navy px-5"
-          >
-            <Lightbulb size={18} color={palette.navyInk} aria-hidden />
-            <Text className="font-figtree-semibold text-[15px] text-white">{t.ideasShare}</Text>
-          </LinkButton>
-          <LinkButton
-            href="/ideas/mine"
-            label={t.ideasMine}
-            className="min-h-[48px] items-center justify-center rounded-full border border-line-2 bg-surface px-5"
-          >
-            <Text className="font-figtree-semibold text-[15px] text-navy">{t.ideasMine}</Text>
-          </LinkButton>
-          <LinkButton
-            href="/plans"
-            label={t.plansTitle}
-            className="min-h-[48px] items-center justify-center rounded-full border border-line-2 bg-surface px-5"
-          >
-            <Text className="font-figtree-semibold text-[15px] text-navy">{t.plansTitle}</Text>
-          </LinkButton>
-        </View>
+        {phone ? <HorizontalChipScroll>{actions}</HorizontalChipScroll> : actions}
       </View>
       {first.state === "failed" ? (
         <ErrorState message={t.ideasPoolLoadFailed} onRetry={() => setAttempt((a) => a + 1)} />
@@ -240,6 +246,7 @@ function MemberPool({ api, showApply }: { api: IdeasApi; showApply: boolean }) {
         <>
           <Chips
             hideLabel
+            horizontal={phone}
             label={t.ideasShow}
             options={[
               { value: "all", label: t.ideasAll },
@@ -310,14 +317,34 @@ export function IdeaSummaryScreen({
       />
     );
   }
-  const facts: [string, string | null][] = [
+  const categoryFacts: [string, string | null][] = [
     [t.ideaSectorLabel, language === "sw" ? idea.sectorSw : idea.sectorEn],
     [t.ideaStageLabel, stageLabel(t, idea.stage)],
+  ];
+  const facts: [string, string | null][] = [
+    ...(phone ? [] : categoryFacts),
     [t.ideaSeekingLabel, seekingLabel(t, idea.seeking)],
     [t.ideaInvestmentLabel, shortRange(t, idea)],
   ];
 
   const owner = idea.isMine ? t.ideaYours : (idea.ownerName ?? t.ideaVerifiedMember);
+  const stage = <ToneChip text={stageLabel(t, idea.stage)} tone={stageTone[idea.stage]} />;
+  const summaryBadges = (
+    <>
+      <ToneChip
+        text={language === "sw" ? idea.sectorSw : idea.sectorEn}
+        tone="bg-blue-soft text-navy"
+      />
+      {stage}
+    </>
+  );
+  const ownerBadges = (
+    <>
+      <ToneChip text={t.ideaYours} tone="bg-warn-soft text-warn-text" />
+      <ToneChip text={t.adminIdeaStatusPublished} tone="bg-good-soft text-good-text" />
+      {stage}
+    </>
+  );
   const side = idea.isMine ? (
     <View className="gap-4">
       <DetailsLink ideaId={idea.id} />
@@ -338,7 +365,12 @@ export function IdeaSummaryScreen({
     return (
       <View className="gap-5">
         {phone ? (
-          <InPhoneBand back={{ label: t.ideaBackToPool, href: "/ideas" }} title={idea.title} />
+          <MobileDetailHero
+            back={{ label: t.ideaBackToPool, href: "/ideas" }}
+            title={idea.title}
+            icon={Lightbulb}
+            badges={ownerBadges}
+          />
         ) : (
           <LinkButton
             href="/ideas"
@@ -353,11 +385,7 @@ export function IdeaSummaryScreen({
         )}
         <View className="flex-row flex-wrap items-end justify-between gap-4">
           <View className="min-w-0 flex-1 basis-[360px] gap-2">
-            <View className="flex-row flex-wrap gap-1.5">
-              <ToneChip text={t.ideaYours} tone="bg-warn-soft text-warn-text" />
-              <ToneChip text={t.adminIdeaStatusPublished} tone="bg-good-soft text-good-text" />
-              <ToneChip text={stageLabel(t, idea.stage)} tone={stageTone[idea.stage]} />
-            </View>
+            {phone ? null : <View className="flex-row flex-wrap gap-1.5">{ownerBadges}</View>}
             {phone ? null : (
               <Text
                 role="heading"
@@ -397,7 +425,12 @@ export function IdeaSummaryScreen({
   return (
     <View className="gap-4">
       {phone ? (
-        <InPhoneBand back={{ label: t.ideaBackToPool, href: "/ideas" }} title={idea.title} />
+        <MobileDetailHero
+          back={{ label: t.ideaBackToPool, href: "/ideas" }}
+          title={idea.title}
+          icon={Lightbulb}
+          badges={summaryBadges}
+        />
       ) : (
         <LinkButton
           href="/ideas"
@@ -413,13 +446,7 @@ export function IdeaSummaryScreen({
       <View className={phone ? "gap-4" : "flex-row items-start gap-4"}>
         <View className="min-w-0 flex-1 gap-4">
           <View className="gap-3 rounded-card border border-line bg-surface px-6 py-6">
-            <View className="flex-row flex-wrap gap-1.5">
-              <ToneChip
-                text={language === "sw" ? idea.sectorSw : idea.sectorEn}
-                tone="bg-blue-soft text-navy"
-              />
-              <ToneChip text={stageLabel(t, idea.stage)} tone={stageTone[idea.stage]} />
-            </View>
+            {phone ? null : <View className="flex-row flex-wrap gap-1.5">{summaryBadges}</View>}
             {phone ? null : (
               <Text
                 role="heading"
@@ -438,7 +465,7 @@ export function IdeaSummaryScreen({
                 value ? (
                   <View
                     key={label}
-                    className="min-w-[150px] flex-1 gap-0.5 rounded-[14px] bg-surface-2 px-3.5 py-3"
+                    className={`${phone ? "min-w-0 basis-[110px]" : "min-w-[150px]"} flex-1 gap-0.5 rounded-[14px] bg-surface-2 px-3.5 py-3`}
                   >
                     <Text className="font-figtree-bold text-[12px] text-ink">{label}</Text>
                     <Text className="font-figtree text-[15px] text-ink">{value}</Text>
@@ -446,15 +473,17 @@ export function IdeaSummaryScreen({
                 ) : null,
               )}
             </View>
-            <View className="flex-row items-center justify-between gap-2 border-t border-line pt-3">
+            <View className="flex-row flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-line pt-3">
               {idea.ownerId && !idea.isMine ? (
                 <LinkButton
                   href={`/profile/${idea.ownerId}`}
                   label={owner}
-                  className="min-h-[36px] flex-row items-center gap-2"
+                  className="min-h-[36px] min-w-0 max-w-full flex-row items-center gap-2"
                 >
                   <Avatar name={owner} url={null} size={32} />
-                  <Text className="font-figtree-semibold text-[14px] text-navy">{owner}</Text>
+                  <Text className="shrink font-figtree-semibold text-[14px] text-navy">
+                    {owner}
+                  </Text>
                 </LinkButton>
               ) : (
                 <View className="flex-row items-center gap-2">
@@ -464,9 +493,9 @@ export function IdeaSummaryScreen({
                   <Text className="font-figtree text-[13px] text-ink">{owner}</Text>
                 </View>
               )}
-              <View className="flex-row items-center gap-1.5">
+              <View className="min-w-0 max-w-full flex-row items-center gap-1.5">
                 <Star size={15} color={palette.ink} aria-hidden />
-                <Text className="font-figtree-bold text-[14px] text-ink">
+                <Text className="shrink font-figtree-bold text-[14px] text-ink">
                   {t.ideaMembersInterested(idea.interestCount)}
                 </Text>
               </View>

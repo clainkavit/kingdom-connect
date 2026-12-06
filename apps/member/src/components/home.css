@@ -22,6 +22,18 @@
   align-items: stretch;
 }
 
+.kc-horizontal-chips {
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+}
+
+.kc-horizontal-chips::-webkit-scrollbar {
+  display: none;
+}
+
 @media (max-width: 43.75rem) {
   .kc-home .kc-home-quick-actions {
     display: grid;

@@ -141,11 +141,11 @@ describe("OpportunitiesList (S16)", () => {
     expect(screen.getByText("Kilimanjaro Coffee Traders")).toBeTruthy();
     expect(screen.getByText("Moshi, Kilimanjaro")).toBeTruthy();
     expect(screen.getByText("Closes 20 Nov")).toBeTruthy();
-    expect(screen.getByText("Matches excel")).toBeTruthy();
+    expect(screen.getByText("1 matching skill")).toBeTruthy();
     expect(screen.getByText("Job")).toBeTruthy();
   });
 
-  it("marks a Verified Business poster and gives Scan's reasons in place of the skills line (18 Nov)", async () => {
+  it("uses match badges and avoids repeating remote location on a results card", async () => {
     await show(
       <OpportunitiesList
         api={fakeApi({
@@ -162,7 +162,8 @@ describe("OpportunitiesList (S16)", () => {
               id: "o2",
               title: "Plain post",
               posterName: "Plain Poster",
-              skillsMine: ["excel"],
+              remote: true,
+              reasons: [{ code: "location", kind: "remote" }],
             }),
           ]),
         })}
@@ -170,9 +171,11 @@ describe("OpportunitiesList (S16)", () => {
       />,
     );
     expect(screen.getAllByText("Verified business")).toHaveLength(1);
-    expect(screen.getByText("Your skills: excel")).toBeTruthy();
+    expect(screen.getByText("1 matching skill")).toBeTruthy();
     expect(screen.getByText("In your region")).toBeTruthy();
-    expect(screen.getAllByText("Matches excel")).toHaveLength(1);
+    expect(screen.queryByText("Your skills: excel")).toBeNull();
+    expect(screen.getByText("Remote")).toBeTruthy();
+    expect(screen.queryByText("Remote work")).toBeNull();
   });
 
   it("marks a post that closes within 3 days", async () => {
@@ -637,7 +640,7 @@ describe("Opportunities layout (13 Nov 2026 redesign)", () => {
       />,
     );
     expect(screen.getByRole("radio", { name: "Jobs" })).toBeTruthy();
-    expect(screen.getByText("You have 2 of 3 skills")).toBeTruthy();
+    expect(screen.getByText("2 matching skills")).toBeTruthy();
     expect(screen.getByRole("link", { name: en.scanTitle })).toBeTruthy();
     expect(screen.getByRole("link", { name: en.respMineTitle })).toBeTruthy();
     expect(screen.queryByRole("heading", { name: en.oppStaySafe })).toBeNull();

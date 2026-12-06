@@ -246,7 +246,12 @@ export function RegistrationWizard({
           <Text className="font-figtree-semibold text-sm text-blue">
             {t.stepOf(stepNumber, VERIFY_STEPS.length)}
           </Text>
-          <Text role="heading" aria-level={1} className={titleClass}>
+          <Text
+            key={step}
+            role="heading"
+            aria-level={1}
+            className={`kc-feedback-enter ${titleClass}`}
+          >
             {t[verifyStepTitles[step]!] as string}
           </Text>
         </View>
@@ -263,7 +268,7 @@ export function RegistrationWizard({
         {VERIFY_STEPS.map((value, index) => (
           <View
             key={value}
-            className={`h-1.5 flex-1 rounded-full ${index < stepNumber ? "bg-blue" : "bg-blue-soft"}`}
+            className={`kc-progress-step h-1.5 flex-1 rounded-full ${index < stepNumber ? "bg-blue" : "bg-blue-soft"}`}
           />
         ))}
       </View>

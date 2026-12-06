@@ -35,8 +35,14 @@ test("an applicant waiting for review looks around but cannot act (R27, PRD sect
   await page.goto(`/opportunities/${id}`);
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
   await page.getByRole("button", { name: "Apply", exact: true }).click();
-  await expect(page.getByText("Verify your identity to apply")).toBeVisible();
-  await page.getByRole("button", { name: "Not now" }).click();
+  const verification = page.getByRole("dialog", { name: "Verify your identity to apply" });
+  await expect(verification).toBeVisible();
+  await expect(verification.getByRole("button", { name: "Continue verification" })).toHaveCSS(
+    "background-color",
+    "rgb(74, 44, 130)",
+  );
+  expect((await verification.boundingBox())?.width).toBeLessThanOrEqual(576);
+  await verification.getByRole("button", { name: "Not now" }).click();
 
   await page.goto("/people");
   await expect(page.getByText("This opens once you are verified")).toBeVisible();

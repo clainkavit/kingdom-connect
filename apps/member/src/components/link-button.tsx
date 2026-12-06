@@ -18,7 +18,9 @@ export function LinkButton({ href, className, current, label, children }: LinkBu
       role="link"
       asChild
     >
-      <Pressable className={`active:opacity-80 ${className ?? ""}`}>{children}</Pressable>
+      <Pressable className={`kc-link-press active:opacity-80 ${className ?? ""}`}>
+        {children}
+      </Pressable>
     </Link>
   );
 }

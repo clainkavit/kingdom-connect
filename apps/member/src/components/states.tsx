@@ -47,8 +47,8 @@ function StatePanel({
     <View
       className={
         compact
-          ? "gap-1.5 border-t border-line py-3"
-          : "items-center gap-2 rounded-card border border-line bg-surface px-6 py-10"
+          ? "kc-feedback-enter gap-1.5 border-t border-line py-3"
+          : "kc-feedback-enter items-center gap-2 rounded-card border border-line bg-surface px-6 py-10"
       }
     >
       <Text
@@ -97,7 +97,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry: () 
   return (
     <View
       role="alert"
-      className="items-center gap-3 rounded-card border border-line bg-bad-soft px-6 py-8"
+      className="kc-feedback-enter items-center gap-3 rounded-card border border-line bg-bad-soft px-6 py-8"
     >
       <Text className="text-center font-figtree text-sm text-ink">{message}</Text>
       <Pressable
@@ -132,7 +132,7 @@ export function SlowConnectionBanner({ slow }: { slow: boolean }) {
   const { t } = useLanguage();
   if (!slow) return null;
   return (
-    <View role="status" className="rounded-md bg-warn-soft px-3 py-1.5">
+    <View role="status" className="kc-feedback-enter rounded-md bg-warn-soft px-3 py-1.5">
       <Text className="font-figtree-medium text-xs text-warn">{t.slowConnection}</Text>
     </View>
   );

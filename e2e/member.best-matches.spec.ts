@@ -31,13 +31,15 @@ test("a Member with skills sees the posts that fit them first, and can switch to
   );
   const firstCard = page.getByRole("link", { name: fit });
   await expect(firstCard).toBeVisible();
-  await expect(firstCard.getByText(/^Your skills: /)).toContainText(`weaving${stamp}`);
-  await expect(firstCard.getByText(/^Your skills: /)).toContainText(`dyeing${stamp}`);
-  await expect(firstCard.getByText("Remote work")).toBeVisible();
+  await expect(firstCard.getByText("2 matching skills", { exact: true })).toBeVisible();
+  await expect(firstCard.getByText("Remote", { exact: true })).toBeVisible();
   await expect(firstCard.getByText("Verified business")).toBeVisible();
   const cards = page.getByRole("link", { name: new RegExp(`${stamp}$`) });
   await expect(cards.first()).toHaveAccessibleName(fit);
 
   await page.getByRole("tab", { name: "Newest" }).click();
   await expect(page.getByRole("tab", { name: "Newest" })).toHaveAttribute("aria-selected", "true");
+  await firstCard.click();
+  await expect(page.getByText(`weaving${stamp}`, { exact: true }).first()).toBeVisible();
+  await expect(page.getByText(`dyeing${stamp}`, { exact: true }).first()).toBeVisible();
 });

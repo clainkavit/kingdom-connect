@@ -136,6 +136,7 @@ export function LatestItems({
     >
       <Chips
         hideLabel
+        horizontal={phone}
         label={t.latestShow}
         options={LATEST_TABS.map((k) => ({ value: k, label: tabLabel(t, k) }))}
         value={tab}
@@ -199,7 +200,7 @@ export function FeaturedList({ api }: { api: DashboardWidgetsApi }) {
             key={p.id}
             href={`/opportunities/${p.id}`}
             label={p.title}
-            className={`gap-1 rounded-[14px] border border-line bg-surface-2 p-3.5 ${phone ? "" : "min-w-[180px] flex-1"}`}
+            className={`kc-card-link gap-1 rounded-[14px] border border-line bg-surface-2 p-3.5 ${phone ? "" : "min-w-[180px] flex-1"}`}
           >
             <View className="flex-row items-center gap-1.5">
               <Star size={13} color={palette.warnText} aria-hidden />

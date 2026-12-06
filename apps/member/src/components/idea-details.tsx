@@ -12,6 +12,7 @@ import {
 import { useLanguage } from "../lib/language";
 import { useLoad } from "./events";
 import { Button, ConfirmButton, Message } from "./form";
+import { MobileDetailHero } from "./mobile-detail";
 import { Section } from "./profile";
 import { PageHeader } from "./screens";
 import { usePalette } from "./palette";
@@ -233,10 +234,18 @@ export function IdeaDetailsScreen({
 
   return (
     <View className="w-full max-w-[1200px] gap-4 self-center">
-      <PageHeader
-        back={{ label: t.ideaBackToPool, href: `/ideas/${ideaId}` }}
-        title={details.title}
-      />
+      {phone ? (
+        <MobileDetailHero
+          back={{ label: t.ideaBackToIdea, href: `/ideas/${ideaId}` }}
+          title={details.title}
+          icon={Lock}
+        />
+      ) : (
+        <PageHeader
+          back={{ label: t.ideaBackToPool, href: `/ideas/${ideaId}` }}
+          title={details.title}
+        />
+      )}
       <View className="flex-row items-start gap-2.5 rounded-[14px] bg-warn-soft px-4 py-3">
         <Lock size={15} color={palette.warnText} aria-hidden />
         <Text className="flex-1 font-figtree text-[14px] leading-5 text-warn-text">

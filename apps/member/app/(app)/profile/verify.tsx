@@ -73,6 +73,7 @@ export default function VerifyIdentityScreen() {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [failed, setFailed] = useState(false);
   const [round, setRound] = useState(0);
+  const [justSubmitted, setJustSubmitted] = useState(false);
   const api = useMemo(() => wizardApi(language), [language]);
   const phone = usePhone();
   const profileName = useProfileName();
@@ -109,11 +110,19 @@ export default function VerifyIdentityScreen() {
       )}
       {failed ? <ErrorState message={t.statusLoadFailed} onRetry={reload} /> : null}
       {!failed && loaded?.status.kind === "drafting" && loaded.draft ? (
-        <RegistrationWizard initial={loaded.draft} api={api} onSubmitted={reload} />
+        <RegistrationWizard
+          initial={loaded.draft}
+          api={api}
+          onSubmitted={() => {
+            setJustSubmitted(true);
+            reload();
+          }}
+        />
       ) : null}
       {!failed && (loaded?.status.kind === "under_review" || loaded?.status.kind === "rejected") ? (
         <RegistrationStatus
           status={loaded.status}
+          justSubmitted={justSubmitted}
           onResubmit={async () => {
             const ok = await registrationClient.startResubmission(await accessToken());
             if (ok) reload();

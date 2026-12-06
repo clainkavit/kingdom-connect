@@ -7,13 +7,17 @@ import {
   type Strings,
 } from "@kingdom-connect/shared";
 import { useRouter } from "expo-router";
+import CalendarDays from "lucide-react-native/icons/calendar-days";
+import MapPin from "lucide-react-native/icons/map-pin";
 import { useEffect, useState } from "react";
 import { Linking, Text, View } from "react-native";
 import { useLanguage } from "../lib/language";
 import type { EventItem, EventsApi, Registrant } from "../lib/events";
 import { Button, Field, Message } from "./form";
 import { LinkButton } from "./link-button";
+import { DetailMeta, MobileDetailHero, MobileDetailSection } from "./mobile-detail";
 import { ScreenTitle } from "./screens";
+import { usePhone } from "./sheet";
 import { EmptyState, ErrorState, LoadingRows, LockedState } from "./states";
 import { useAct } from "./look";
 import type { Loaded } from "../lib/cache";
@@ -116,7 +120,7 @@ export function EventsList({ api }: { api: EventsApi }) {
                 key={event.id}
                 href={`/events/${event.id}`}
                 label={event.title}
-                className="gap-1 rounded-card border border-line bg-surface px-5 py-[18px]"
+                className="kc-card-link gap-1 rounded-card border border-line bg-surface px-5 py-[18px]"
               >
                 <Text className="font-figtree-bold text-[16px] text-ink">{event.title}</Text>
                 <Text className="font-figtree text-[14px] text-ink">
@@ -177,6 +181,7 @@ export function Registrants({ load }: { load: () => Promise<Registrant[]> }) {
 /** S38: one event, with Register or the waitlist, Add to calendar, and the poster's registrant list. */
 export function EventDetail({ api, eventId }: { api: EventsApi; eventId: string }) {
   const { t, language } = useLanguage();
+  const phone = usePhone();
   const [attempt, setAttempt] = useState(0);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -215,24 +220,43 @@ export function EventDetail({ api, eventId }: { api: EventsApi; eventId: string 
   const full = event.registered >= event.capacity;
   const published = event.status === "published";
   const started = new Date(event.startsAt).getTime() <= Date.now();
+  const when = formatDateTime(new Date(event.startsAt), language);
+  const where = whereLine(t, event);
+  const description = event.details ? (
+    <Text className="font-figtree text-[15px] leading-6 text-ink">{event.details}</Text>
+  ) : null;
 
   return (
     <View className="gap-4">
-      <ScreenTitle>{event.title}</ScreenTitle>
-      <View className="gap-1">
-        <Text className="font-figtree-semibold text-[15px] text-ink">
-          {formatDateTime(new Date(event.startsAt), language)}
-        </Text>
-        <Text className="font-figtree text-[15px] text-ink">{whereLine(t, event)}</Text>
-        <StatusLine event={event} />
-      </View>
-      {event.details ? (
-        <Text className="font-figtree text-[15px] leading-6 text-ink">{event.details}</Text>
-      ) : null}
+      {phone ? (
+        <MobileDetailHero
+          back={{ href: "/events", label: t.eventsBack }}
+          title={event.title}
+          icon={CalendarDays}
+        >
+          <DetailMeta icon={CalendarDays} value={when} />
+          <DetailMeta icon={MapPin} value={where} />
+          <StatusLine event={event} />
+        </MobileDetailHero>
+      ) : (
+        <>
+          <ScreenTitle>{event.title}</ScreenTitle>
+          <View className="gap-1">
+            <Text className="font-figtree-semibold text-[15px] text-ink">{when}</Text>
+            <Text className="font-figtree text-[15px] text-ink">{where}</Text>
+            <StatusLine event={event} />
+          </View>
+        </>
+      )}
+      {phone && description ? (
+        <MobileDetailSection>{description}</MobileDetailSection>
+      ) : (
+        description
+      )}
       <Message text={problem} />
 
       {published && !started ? (
-        <View className="gap-2">
+        <View className={phone ? "gap-2 rounded-card border border-line bg-surface p-3" : "gap-2"}>
           {event.myStatus === null ? (
             <Button
               label={full ? t.eventsJoinWaitlist : t.eventsRegister}

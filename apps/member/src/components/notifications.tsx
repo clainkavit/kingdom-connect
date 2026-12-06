@@ -41,7 +41,7 @@ export function NotificationList({
   const { t, language, platformName } = useLanguage();
   if (items.length === 0) return <EmptyState title={t.nothingNew} message={t.nothingNewMessage} />;
   return (
-    <View className="rounded-card border border-line bg-surface">
+    <View className="kc-feedback-enter rounded-card border border-line bg-surface">
       {items.map((item, i) => {
         const text = notificationText(notificationCopy[item.kind], language, {
           ...item.payload,
@@ -54,11 +54,11 @@ export function NotificationList({
             role="link"
             aria-label={text.title}
             onPress={() => onOpen(item)}
-            className={`min-h-[52px] flex-row gap-3 px-4 py-3 ${i < items.length - 1 ? "border-b border-line" : ""} ${unread ? "bg-blue-soft" : ""}`}
+            className={`kc-notification-row min-h-[52px] flex-row gap-3 px-4 py-3 ${i < items.length - 1 ? "border-b border-line" : ""} ${unread ? "bg-blue-soft" : ""}`}
           >
             <View
               aria-label={unread ? t.unread : undefined}
-              className={`mt-1.5 h-2.5 w-2.5 rounded-full ${unread ? "bg-blue" : "bg-transparent"}`}
+              className={`kc-notification-dot mt-1.5 h-2.5 w-2.5 rounded-full ${unread ? "bg-blue" : "bg-transparent"}`}
             />
             <View className="flex-1 gap-0.5">
               <Text
@@ -118,9 +118,9 @@ export function EmailSwitches({
             >
               <Text className="flex-1 font-figtree text-[15px] text-ink">{label}</Text>
               <View
-                className={`h-7 w-12 justify-center rounded-full px-0.5 ${on ? "items-end bg-blue" : "items-start bg-field"}`}
+                className={`kc-switch-track h-7 w-12 justify-center rounded-full px-0.5 ${on ? "items-end bg-blue" : "items-start bg-field"}`}
               >
-                <View className="h-6 w-6 rounded-full bg-white" />
+                <View className="kc-switch-thumb h-6 w-6 rounded-full bg-white" />
               </View>
             </Pressable>
           );

@@ -15,7 +15,7 @@ import {
   type Strings,
   type TextKey,
 } from "@kingdom-connect/shared";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLanguage } from "@/lib/language";
 import type { Option } from "@/lib/opportunities";
 import type {
@@ -732,6 +732,7 @@ function Queue({ api }: { api: PublicListingsApi }) {
   const [busy, setBusy] = useState(false);
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(20);
+  const queueStart = useRef<HTMLDivElement>(null);
 
   const sources = useMemo(
     () =>
@@ -766,6 +767,24 @@ function Queue({ api }: { api: PublicListingsApi }) {
       return next;
     });
   const allShown = paged.length > 0 && paged.every((l) => selected.has(l.id));
+  const someShown = paged.some((l) => selected.has(l.id));
+
+  const goToPage = (next: number) => {
+    setPage(next);
+    const start = queueStart.current;
+    if (start && start.getBoundingClientRect().top < 0) start.scrollIntoView({ block: "start" });
+  };
+
+  const togglePage = (on: boolean) => {
+    setSelected((previous) => {
+      const next = new Set(previous);
+      for (const listing of paged) {
+        if (on) next.add(listing.id);
+        else next.delete(listing.id);
+      }
+      return next;
+    });
+  };
 
   const approveSelected = async () => {
     const ids = [...selected];
@@ -811,61 +830,85 @@ function Queue({ api }: { api: PublicListingsApi }) {
   if (!items) return <LoadingRows />;
 
   return (
-    <div className="flex flex-col gap-4">
-      <Notice tone={notice?.tone ?? "good"} text={notice?.text ?? null} />
+    <div ref={queueStart} className="flex flex-col gap-4">
       {items.length === 0 ? (
-        <EmptyState title={t.plEmptyTitle} message={t.plEmptyMessage} />
+        <>
+          <Notice tone={notice?.tone ?? "good"} text={notice?.text ?? null} />
+          <EmptyState title={t.plEmptyTitle} message={t.plEmptyMessage} />
+        </>
       ) : (
         <>
-          <div className="grid gap-3 min-[881px]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-            <Select
-              id="pl-source"
-              label={t.plFilterSource}
-              value={source}
-              onChange={(value) => {
-                setSource(value);
-                setPage(0);
-              }}
-              options={[{ value: "", label: t.plAllSources }, ...sources]}
-            />
-            <Field
-              id="pl-search"
-              label={t.plSearch}
-              value={query}
-              onChange={(value) => {
-                setQuery(value);
-                setPage(0);
-              }}
-            />
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <label className="flex min-h-[44px] items-center gap-3 text-sm font-semibold text-foreground">
-              <input
-                type="checkbox"
-                checked={allShown}
-                onChange={(e) => paged.forEach((l) => toggle(l.id, e.target.checked))}
-                className={checkboxClass}
+          <div className="admin-list-toolbar flex min-w-0 flex-col gap-2 rounded-xl border bg-card p-3 shadow-card sm:px-4">
+            <div className="grid min-w-0 grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-end gap-2 sm:gap-3">
+              <Field
+                id="pl-search"
+                label={t.plSearch}
+                type="search"
+                value={query}
+                onChange={(value) => {
+                  setQuery(value);
+                  setSelected(new Set());
+                  goToPage(0);
+                }}
               />
-              {t.plSelectAll}
-            </label>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                disabled={busy || selected.size === 0}
-                onClick={approveSelected}
-                className={buttonVariants()}
-              >
-                {t.plApproveSelected(selected.size)}
-              </button>
-              <button
-                type="button"
-                disabled={busy || selected.size === 0}
-                onClick={discardSelected}
-                className={buttonVariants({ variant: "outline" })}
-              >
-                {t.plDiscardSelected(selected.size)}
-              </button>
+              <Select
+                id="pl-source"
+                label={t.plFilterSource}
+                value={source}
+                onChange={(value) => {
+                  setSource(value);
+                  setSelected(new Set());
+                  goToPage(0);
+                }}
+                options={[{ value: "", label: t.plAllSources }, ...sources]}
+              />
             </div>
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t pt-2">
+              <div className="flex flex-wrap items-center gap-x-3">
+                <label className="flex min-h-10 items-center gap-2 text-sm font-semibold text-foreground">
+                  <input
+                    type="checkbox"
+                    checked={allShown}
+                    disabled={busy || paged.length === 0}
+                    ref={(input) => {
+                      if (input) input.indeterminate = someShown && !allShown;
+                    }}
+                    onChange={(e) => togglePage(e.target.checked)}
+                    className={checkboxClass}
+                  />
+                  {t.plSelectAll}
+                </label>
+                {selected.size ? (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => setSelected(new Set())}
+                    className="min-h-10 text-sm font-semibold text-primary underline underline-offset-4"
+                  >
+                    {language === "sw" ? "Ondoa uteuzi" : "Clear selection"}
+                  </button>
+                ) : null}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  disabled={busy || selected.size === 0}
+                  onClick={approveSelected}
+                  className={buttonVariants()}
+                >
+                  {t.plApproveSelected(selected.size)}
+                </button>
+                <button
+                  type="button"
+                  disabled={busy || selected.size === 0}
+                  onClick={discardSelected}
+                  className={buttonVariants({ variant: "outline" })}
+                >
+                  {t.plDiscardSelected(selected.size)}
+                </button>
+              </div>
+            </div>
+            <Notice tone={notice?.tone ?? "good"} text={notice?.text ?? null} />
           </div>
           <p className="text-[13px] text-ink-2">{t.plApproveHint}</p>
           {shown.length === 0 ? (
@@ -920,7 +963,7 @@ function Queue({ api }: { api: PublicListingsApi }) {
                   value={String(pageSize)}
                   onChange={(value) => {
                     setPageSize(Number(value));
-                    setPage(0);
+                    goToPage(0);
                   }}
                   options={[10, 20, 50].map((n) => ({ value: String(n), label: String(n) }))}
                 />
@@ -929,7 +972,7 @@ function Queue({ api }: { api: PublicListingsApi }) {
                 <button
                   type="button"
                   disabled={pageNow === 0}
-                  onClick={() => setPage(pageNow - 1)}
+                  onClick={() => goToPage(pageNow - 1)}
                   className={buttonVariants({ variant: "outline" })}
                 >
                   {t.plPrevious}
@@ -940,7 +983,7 @@ function Queue({ api }: { api: PublicListingsApi }) {
                 <button
                   type="button"
                   disabled={pageNow >= pages - 1}
-                  onClick={() => setPage(pageNow + 1)}
+                  onClick={() => goToPage(pageNow + 1)}
                   className={buttonVariants({ variant: "outline" })}
                 >
                   {t.plNext}

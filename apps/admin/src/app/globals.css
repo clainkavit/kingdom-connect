@@ -164,3 +164,11 @@
     @apply font-sans;
   }
 }
+
+@media (min-height: 36rem) {
+  .admin-list-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+}

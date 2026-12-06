@@ -130,6 +130,23 @@ describe("PublicListingsScreen queue (O20)", () => {
     expect(screen.queryByText("Mwandishi mwendesha ofisi daraja la II")).toBeNull();
   });
 
+  it("shows partial selection and clears it when the result filter changes", async () => {
+    await show(fakeApi());
+    const selectAll = screen.getByLabelText("Select all shown") as HTMLInputElement;
+    await act(async () =>
+      fireEvent.click(screen.getByLabelText("Select Constructions of Ikungi bus stand")),
+    );
+    expect(selectAll.indeterminate).toBe(true);
+    await click("Clear selection");
+    expect(selectAll.indeterminate).toBe(false);
+    await act(async () => fireEvent.click(selectAll));
+    await type("Source", "s-ajira");
+    expect(selectAll.checked).toBe(false);
+    expect(
+      (screen.getByRole("button", { name: "Discard selected (0)" }) as HTMLButtonElement).disabled,
+    ).toBe(true);
+  });
+
   it("discards the ticked listings at once", async () => {
     const api = fakeApi();
     await show(api);

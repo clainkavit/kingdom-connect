@@ -613,7 +613,7 @@ The figures below are proposed starting targets for the Technical Committee to c
 
 | Area | Requirement |
 |---|---|
-| Security | MFA on every login; passwords hashed (bcrypt/Argon2), minimum 8 characters with a number; TLS 1.2+ in transit; AES-256 at rest for documents and messages; role-based access enforced on the server, not just hidden in the UI |
+| Security | MFA on every login; passwords hashed (bcrypt/Argon2), minimum 8 characters with a number; TLS 1.2+ in transit; AES-256 at rest for documents and messages; role-based access enforced on the server, not just hidden in the UI. Sign-out after inactivity: members after 24 hours, staff after 30 minutes, with no hard limit; a warning 1 minute before with "Stay signed in" (R35, decided 5 Dec) |
 | Privacy and law | Comply with Tanzania's Personal Data Protection Act 2022: consent captured at registration, members can download or delete their data, hosted with a cloud provider in a region that meets the Act's rules on storing personal data |
 | Hosting (changed 15 Oct) | Development runs on managed Supabase with test data only; no real member data goes in until the hosting decision. The production provider and region (managed Supabase outside Africa, or self-hosted in Tanzania) are decided before the pilot, with a legal check against the Act |
 | Document storage | Identity and business documents in a separate encrypted store, visible to admins only, never in public URLs |
@@ -1109,6 +1109,12 @@ Year 1 targets come from the Project Plan v1.1; the product measures below show 
 - The face and ID photos are checked on the device before sending: no face, more than one face, too dark, blurry, or an ID with no readable text must be retaken. Nothing is rejected automatically and nothing leaves the device (#407). Reading the ID with AI and matching the face to the ID were not chosen.
 - Threads about admin posts show Kingdom Connect to the member, are answered by any staff account, close as member threads do, and are screened for contact details. The Opportunities and Members pages follow the details in #405 and #406. In the browser the ID text check loads only at the photo step; a member whose device cannot run the checks can still send, marked "Photo checks did not run" for the admin.
 
+**Decided on 5 December 2026 (sign-out after inactivity, Champion, [#426](https://github.com/clainkavit/kingdom-connect/issues/426); the collaborator's agreement is still pending)**
+- A member is signed out after 24 hours with nothing happening; a staff account after 30 minutes. Activity is any tap, key, scroll or touch in the app.
+- There is no hard limit: someone who keeps using the app stays signed in.
+- One minute before, a warning shows with "Stay signed in". After the sign-out, the log in page says why.
+- The server enforces it too: a session idle past its limit is not renewed, so an app closed for longer cannot come back signed in. A token already issued can stay valid for up to 1 hour.
+
 **Open.** Every open question is a ticket on the [wayfinder map](https://github.com/clainkavit/kingdom-connect/issues/1) and is linked where it applies above.
 
 **Outside this spec**
@@ -1191,6 +1197,7 @@ Year 1 targets come from the Project Plan v1.1; the product measures below show 
 | 15 Nov 2026 | Let Kingdom Connect pick: 3 days to answer an ask; suggestions ranked by a points table (#289) | 10 |
 | 18 Nov 2026 | Opportunities list cards show a Verified business chip and Scan's two reasons on posts Scan would list | 10, 18 |
 | 18 Nov 2026 | Staff forgot password approved by a Super Administrator, with Unlock for locked staff accounts (R30); Supabase Auth's own recovery emails carry no link | 18 |
+| 5 Dec 2026 | Sign-out after inactivity: 24 hours for members, 30 minutes for staff, warned 1 minute before (R35, #426) | 15, 18 |
 | 24 Nov 2026 | New passwords typed twice on every screen that sets one, and a show/hide eye on every password box (R31) | 18 |
 
 ## Appendix B: Source documents

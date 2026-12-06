@@ -2929,4 +2929,9 @@ export const sw: Strings = {
   plNeedTick: "Weka alama kwamba Watanzania wanaweza kuomba, baada ya kusoma tangazo rasmi.",
   plNeedLink: "Weka kiungo cha tangazo rasmi. Kinaanza na https://.",
   plNeedTitle: "Weka kichwa chenye herufi 5 hadi 120.",
+  idleWarnTitle: "Utatolewa kwenye akaunti baada ya dakika 1",
+  idleWarnBody: "Hakuna kilichofanyika kwa muda. Endelea kuwa ndani ili uendelee.",
+  idleStay: "Endelea kuwa ndani",
+  idleSignedOutMember: "Umetolewa kwenye akaunti kwa sababu hakuna kilichofanyika kwa saa 24.",
+  idleSignedOutStaff: "Umetolewa kwenye akaunti kwa sababu hakuna kilichofanyika kwa dakika 30.",
 };

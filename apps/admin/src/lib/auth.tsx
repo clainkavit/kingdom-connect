@@ -1,9 +1,11 @@
 "use client";
 
-import { routeFor, routePaths, userIdOf, type Session } from "@kingdom-connect/shared";
+import { routeFor, routePaths, sessionIdOf, userIdOf, type Session } from "@kingdom-connect/shared";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
+import { IdleTimeout } from "@/components/idle-timeout";
 import { AdminShell } from "@/components/shell";
+import { idleDeps } from "./idle";
 import { FORGOT_PASSWORD_PATH, SET_PASSWORD_PATH } from "./paths";
 import { demoLinks, supabase } from "./supabase";
 
@@ -102,9 +104,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       {pageRoute || open ? (
         children
       ) : (
-        <AdminShell onSignOut={value.signOut} superAdmin={value.superAdmin}>
-          {children}
-        </AdminShell>
+        <IdleTimeout account="staff" session={sessionIdOf(accessToken ?? "")} deps={idleDeps}>
+          <AdminShell onSignOut={value.signOut} superAdmin={value.superAdmin}>
+            {children}
+          </AdminShell>
+        </IdleTimeout>
       )}
     </AuthContext.Provider>
   );

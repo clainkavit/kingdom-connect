@@ -31,7 +31,7 @@ import { ScreenTitle } from "./screens";
 import { ErrorState, LoadingRows } from "./states";
 import { WeeklyMembersChart } from "./weekly-members-chart";
 
-const card = "rounded-[22px] border bg-card px-5 py-5 shadow-card";
+const card = "min-w-0 rounded-xl border bg-card p-4 shadow-card sm:p-5";
 
 const colours = {
   crimson: "var(--kc-crimson)",
@@ -413,22 +413,6 @@ export function AdminDashboard({
       : []),
   ];
   const pendingTotal = pendingParts.reduce((s, p) => s + p.value, 0);
-  const waitingParts: Part[] = [
-    { label: t.adminWaitVerification, value: pendingTotal, colour: colours.crimson },
-    ...(overview
-      ? [
-          {
-            label: t.adminWaitModeration,
-            value:
-              overview.moderation.opportunities +
-              overview.moderation.tenders +
-              overview.moderation.ideas,
-            colour: colours.gold,
-          },
-        ]
-      : []),
-    { label: t.adminWaitReports, value: stats.openReportCases, colour: colours.teal },
-  ];
   const quick: [string, string, LucideIcon][] = [
     [t.adminQuickPost, "/post", SquarePlus],
     [t.adminQuickNews, "/news", Newspaper],
@@ -436,38 +420,41 @@ export function AdminDashboard({
   ];
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-end justify-between gap-3 max-[880px]:-mx-5 max-[880px]:-mt-4 max-[880px]:flex-col-reverse max-[880px]:items-start max-[880px]:gap-1 max-[880px]:bg-sidebar max-[880px]:px-5 max-[880px]:pb-5">
-        <div className="flex flex-col gap-1">
-          <p className="text-sm text-ink-2 max-[880px]:text-navy-ink">{formatDate(at, language)}</p>
-          <h1 className="text-[30px] leading-9 font-extrabold text-primary max-[880px]:text-[22px] max-[880px]:leading-7 max-[880px]:text-white">
-            {overview?.staffName
-              ? greeting(overview.staffName.split(" ")[0]!)
-              : t.adminDashboardTitle}
-          </h1>
+    <div className="flex flex-col gap-5">
+      <header className="flex flex-col gap-5 rounded-2xl bg-sidebar p-5 text-white sm:p-7">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex min-w-0 flex-col gap-2">
+            <p className="text-sm text-navy-ink">{formatDate(at, language)}</p>
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+              {overview?.staffName
+                ? greeting(overview.staffName.split(" ")[0]!)
+                : t.adminDashboardTitle}
+            </h1>
+          </div>
+          {loadedAt ? (
+            <p className="flex items-center gap-1.5 text-xs text-navy-ink">
+              <RefreshCw size={13} aria-hidden />
+              {t.adminUpdatedAt(tanzaniaClock(loadedAt))}
+            </p>
+          ) : null}
         </div>
-        {loadedAt ? (
-          <p className="flex items-center gap-1.5 text-[13px] text-ink-2 max-[880px]:text-navy-ink">
-            <RefreshCw size={13} aria-hidden />
-            <span className="max-[880px]:hidden">
-              {t.adminCountsRefresh(tanzaniaClock(loadedAt))}
-            </span>
-            <span className="min-[881px]:hidden">{t.adminUpdatedAt(tanzaniaClock(loadedAt))}</span>
-          </p>
-        ) : null}
-      </div>
-      <div className="flex flex-wrap gap-2.5 max-[880px]:hidden">
-        {quick.map(([label, href, Icon]) => (
-          <Link
-            key={label}
-            href={href}
-            className="flex min-h-[46px] items-center gap-2 rounded-full border border-line-2 bg-card px-4 text-[15px] font-semibold text-foreground hover:bg-surface-2"
-          >
-            <Icon size={16} aria-hidden />
-            {label}
-          </Link>
-        ))}
-      </div>
+        <div className="flex flex-wrap gap-2">
+          {quick.map(([label, href, Icon], index) => (
+            <Link
+              key={label}
+              href={href}
+              className={`flex min-h-12 items-center gap-2 rounded-lg px-3 text-sm font-semibold ${
+                index === 0
+                  ? "bg-gold text-gold-ink hover:bg-gold/90"
+                  : "border border-white/30 text-white hover:bg-white/10"
+              }`}
+            >
+              <Icon size={16} aria-hidden />
+              {label}
+            </Link>
+          ))}
+        </div>
+      </header>
       <Notice tone="warn" text={failed ? t.adminStatsStale : null} />
       {overdue > 0 ? (
         <Link
@@ -481,7 +468,38 @@ export function AdminDashboard({
         </Link>
       ) : null}
       <SecurityAlerts api={api} />
-      <div className="grid grid-cols-2 gap-3 min-[881px]:gap-4 min-[1100px]:grid-cols-4">
+      <div className="grid items-start gap-4 min-[1000px]:grid-cols-2 min-[1380px]:grid-cols-3">
+        <section aria-label={t.adminStatPending} className={`flex flex-col gap-4 ${card}`}>
+          <CardHead title={t.adminStatPending} link={t.adminOpenQueue} href="/verification" />
+          <p className="font-heading text-3xl font-bold text-primary">{n(pendingTotal)}</p>
+          <Legend parts={pendingParts} n={n} />
+        </section>
+        {overview ? (
+          <section aria-label={t.adminWaitingModeration} className={`flex flex-col gap-4 ${card}`}>
+            <CardHead title={t.adminWaitingModeration} link={t.adminOpenQueue} href="/moderation" />
+            <Bars
+              n={n}
+              rows={[
+                { label: t.adminModOpportunities, value: overview.moderation.opportunities },
+                { label: t.adminModIdeas, value: overview.moderation.ideas },
+                { label: t.adminModTenders, value: overview.moderation.tenders },
+              ]}
+            />
+          </section>
+        ) : null}
+        <section aria-label={t.adminReportsCard} className={`flex flex-col gap-2 ${card}`}>
+          <CardHead title={t.adminReportsCard} link={t.adminStatReports} href="/reports" />
+          <ul className="flex flex-col divide-y">
+            <RowLink href="/reports" label={t.adminStatReports} value={n(stats.openReportCases)} />
+            <RowLink
+              href="/members?status=rejected"
+              label={t.adminStatRejected}
+              value={n(stats.rejectedMembers)}
+            />
+          </ul>
+        </section>
+      </div>
+      <div className="grid grid-cols-2 gap-3 min-[881px]:gap-4 min-[1200px]:grid-cols-4">
         <StatTile
           label={t.adminStatVerified}
           value={n(stats.verifiedMembers)}
@@ -543,31 +561,7 @@ export function AdminDashboard({
           )}
         </section>
       ) : null}
-      {phone && overview ? (
-        <section aria-label={t.adminWaitingForYou} className={`flex flex-col gap-3 ${card}`}>
-          <h2 className="text-[17px] font-bold text-foreground">{t.adminWaitingForYou}</h2>
-          <div className="flex items-center gap-4">
-            <Donut
-              parts={waitingParts}
-              total={n(waitingParts.reduce((s, p) => s + p.value, 0))}
-              unit={t.adminWaitingWord}
-            />
-            <ul className="flex flex-col gap-1.5 text-[15px]">
-              {waitingParts.map((p) => (
-                <li key={p.label} className="flex items-center gap-2">
-                  <span
-                    className="size-3 rounded-[3px]"
-                    style={{ background: p.colour }}
-                    aria-hidden
-                  />
-                  <span className="text-foreground">{p.label}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      ) : null}
-      <div className="grid items-start gap-4 min-[900px]:grid-cols-2">
+      <div className="grid items-start gap-4 min-[1080px]:grid-cols-2">
         <WeeklyMembersChart api={api} />
         {overview ? (
           <section aria-label={t.adminOpenByType} className={`flex flex-col gap-4 ${card}`}>
@@ -578,32 +572,14 @@ export function AdminDashboard({
             />
             <div className="flex flex-wrap items-center gap-6">
               <Donut parts={openParts} total={n(openTotal)} unit={t.adminOpenWord} />
-              <div className="min-w-[200px] flex-1">
+              <div className="min-w-0 basis-52 flex-1">
                 <Legend parts={openParts} n={n} />
               </div>
             </div>
           </section>
         ) : null}
       </div>
-      <div className="grid items-start gap-4 min-[900px]:grid-cols-2 min-[1200px]:grid-cols-3">
-        <section aria-label={t.adminStatPending} className={`flex flex-col gap-4 ${card}`}>
-          <CardHead title={t.adminStatPending} link={t.adminOpenQueue} href="/verification" />
-          <Donut parts={pendingParts} total={n(pendingTotal)} unit={t.adminWaitingWord} />
-          <Legend parts={pendingParts} n={n} />
-        </section>
-        {overview ? (
-          <section aria-label={t.adminWaitingModeration} className={`flex flex-col gap-4 ${card}`}>
-            <CardHead title={t.adminWaitingModeration} link={t.adminOpenQueue} href="/moderation" />
-            <Bars
-              n={n}
-              rows={[
-                { label: t.adminModOpportunities, value: overview.moderation.opportunities },
-                { label: t.adminModIdeas, value: overview.moderation.ideas },
-                { label: t.adminModTenders, value: overview.moderation.tenders },
-              ]}
-            />
-          </section>
-        ) : null}
+      <div className="grid items-start gap-4 ">
         {phone ? null : (
           <section aria-label={t.adminCapTitle} className={`flex flex-col gap-3 ${card}`}>
             <h2 className="text-[17px] font-bold text-foreground">{t.adminCapTitle}</h2>
@@ -639,17 +615,6 @@ export function AdminDashboard({
             ) : null}
           </section>
         )}
-        <section aria-label={t.adminReportsCard} className={`flex flex-col gap-2 ${card}`}>
-          <CardHead title={t.adminReportsCard} link={t.adminStatReports} href="/reports" />
-          <ul className="flex flex-col divide-y">
-            <RowLink href="/reports" label={t.adminStatReports} value={n(stats.openReportCases)} />
-            <RowLink
-              href="/members?status=rejected"
-              label={t.adminStatRejected}
-              value={n(stats.rejectedMembers)}
-            />
-          </ul>
-        </section>
       </div>
     </div>
   );

@@ -2,7 +2,7 @@ import ChevronLeft from "lucide-react-native/icons/chevron-left";
 import ShieldCheck from "lucide-react-native/icons/shield-check";
 import { Image, Pressable, ScrollView, Text, View } from "react-native";
 import hands from "../../assets/brand/joined-hands.jpg";
-import logo from "../../assets/brand/logo.jpg";
+import logo from "../../assets/brand/kc-crown-transparent.png";
 import { useLanguage } from "../lib/language";
 import { LanguageSwitch } from "./language-switch";
 import { LinkButton } from "./link-button";
@@ -42,8 +42,8 @@ export function AuthCard({
         <Image
           source={logo}
           accessibilityLabel={platformName}
-          resizeMode="cover"
-          style={{ width: 44, height: 40, borderRadius: 10 }}
+          resizeMode="contain"
+          style={{ width: 44, height: 44 }}
         />
         <LanguageSwitch pill />
       </View>

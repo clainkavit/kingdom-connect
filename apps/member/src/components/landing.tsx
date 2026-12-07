@@ -1,7 +1,7 @@
 import ShieldCheck from "lucide-react-native/icons/shield-check";
 import { Image, ScrollView, Text, View } from "react-native";
 import hands from "../../assets/brand/joined-hands.jpg";
-import logo from "../../assets/brand/logo.jpg";
+import logo from "../../assets/brand/kc-logo-purple.png";
 import { useLanguage } from "../lib/language";
 import { LegalLinks } from "./auth-card";
 import { LanguageSwitch } from "./language-switch";
@@ -51,8 +51,8 @@ export function Landing() {
     <Image
       source={logo}
       accessibilityLabel={platformName}
-      resizeMode="cover"
-      style={{ width: 44, height: 40, borderRadius: 10 }}
+      resizeMode="contain"
+      style={{ width: 64, height: 58, borderRadius: 10 }}
     />
   );
 

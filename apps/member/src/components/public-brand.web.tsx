@@ -1,20 +1,21 @@
 import { Image, StyleSheet } from "react-native";
-import horizontalLogo from "../../assets/brand/logos/kc-logo-horizontal.png";
-import reversedLogo from "../../assets/brand/logos/kc-logo-reversed.png";
+import crown from "../../assets/brand/kc-crown-transparent.png";
+import wordmark from "../../assets/brand/kc-purple-wordmark.png";
 
 export function PublicBrand({ label }: { label?: string }) {
   return (
     <div className="kc-public-brand" role={label ? "img" : undefined} aria-label={label}>
-      <div className="kc-public-brand-light" aria-hidden="true">
-        <Image source={horizontalLogo} resizeMode="contain" style={styles.logo} />
+      <div className="kc-public-brand-compact" aria-hidden="true">
+        <Image source={crown} resizeMode="contain" style={styles.crown} />
       </div>
-      <div className="kc-public-brand-dark" aria-hidden="true">
-        <Image source={reversedLogo} resizeMode="contain" style={styles.logo} />
+      <div className="kc-public-brand-wide" aria-hidden="true">
+        <Image source={wordmark} resizeMode="contain" style={styles.logo} />
       </div>
     </div>
   );
 }
 
 const styles = StyleSheet.create({
-  logo: { width: "100%", height: "100%" },
+  crown: { width: "100%", height: "100%" },
+  logo: { width: "100%", height: "100%", borderRadius: 8 },
 });

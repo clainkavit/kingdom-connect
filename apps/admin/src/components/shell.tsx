@@ -100,7 +100,7 @@ function Wordmark() {
     <div className="flex items-center gap-3">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/brand/kc-mark.png"
+        src="/brand/kc-crown-transparent.png"
         alt=""
         width={40}
         height={40}
@@ -175,7 +175,7 @@ export function AdminShell({
       <header className="flex items-center gap-3 bg-sidebar px-5 pt-4 pb-3 min-[881px]:hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/brand/kc-mark.png"
+          src="/brand/kc-crown-transparent.png"
           alt=""
           width={36}
           height={36}

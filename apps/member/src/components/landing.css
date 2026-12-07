@@ -355,19 +355,28 @@
 
 .kc-public-brand {
   display: block;
-  width: clamp(7.5rem, 18vw, 15rem);
-  aspect-ratio: 1200 / 214;
+  flex-shrink: 0;
 }
 
-.kc-public-brand-light,
-:root[data-theme="dark"] .kc-public-brand-dark {
-  display: block;
-  height: 100%;
+.kc-public-brand-compact {
+  width: 2.5rem;
+  aspect-ratio: 1;
 }
 
-.kc-public-brand-dark,
-:root[data-theme="dark"] .kc-public-brand-light {
+.kc-public-brand-wide {
   display: none;
+  width: clamp(10rem, 18vw, 14rem);
+  aspect-ratio: 660 / 152;
+}
+
+@media (min-width: 640px) {
+  .kc-public-brand-compact {
+    display: none;
+  }
+
+  .kc-public-brand-wide {
+    display: block;
+  }
 }
 
 .kc-public-tools {

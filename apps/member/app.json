@@ -19,7 +19,7 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./assets/brand/logos/kc-app-icon.png",
+      "favicon": "./assets/brand/kc-purple-icon.png",
       "bundler": "metro"
     },
     "plugins": ["expo-router", "expo-font"],

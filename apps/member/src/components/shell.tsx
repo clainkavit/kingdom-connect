@@ -1,5 +1,5 @@
 import { isCurrent, memberNav, memberPhoneTabs, type NavItem } from "@kingdom-connect/shared";
-import logo from "../../assets/brand/logos/kc-mark.png";
+import logo from "../../assets/brand/kc-crown-transparent.png";
 import { usePathname, useRouter } from "expo-router";
 import ArrowRight from "lucide-react-native/icons/arrow-right";
 import ChevronLeft from "lucide-react-native/icons/chevron-left";
@@ -38,7 +38,7 @@ function MemberBrand({ showName = true }: { showName?: boolean }) {
       label={name}
       className="min-h-[48px] flex-row items-center gap-2 rounded-xl"
     >
-      <Image source={logo} aria-hidden resizeMode="contain" style={{ width: 34, height: 34 }} />
+      <Image source={logo} aria-hidden resizeMode="contain" style={{ width: 32, height: 32 }} />
       {showName ? (
         <Text
           numberOfLines={1}

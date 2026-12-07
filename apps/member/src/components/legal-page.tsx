@@ -3,7 +3,7 @@ import { useRouter } from "expo-router";
 import ChevronLeft from "lucide-react-native/icons/chevron-left";
 import { useState } from "react";
 import { Image, Pressable, ScrollView, Text, View } from "react-native";
-import logo from "../../assets/brand/logo.jpg";
+import logo from "../../assets/brand/kc-crown-transparent.png";
 import { useLanguage } from "../lib/language";
 import type { PublicLegalText } from "../lib/legal";
 import { useLoad } from "./events";
@@ -102,8 +102,8 @@ export function LegalPage({ kind, read }: { kind: LegalKind; read: Reader }) {
             <Image
               source={logo}
               accessibilityLabel={platformName}
-              resizeMode="cover"
-              style={{ width: 44, height: 40, borderRadius: 10 }}
+              resizeMode="contain"
+              style={{ width: 44, height: 44 }}
             />
           )}
           {toggle}

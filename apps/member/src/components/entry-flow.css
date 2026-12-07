@@ -75,8 +75,7 @@
   outline-offset: 2px;
 }
 
-.kc-entry-flow-form [role="button"]:is(.bg-blue, .bg-surface),
-.kc-entry-flow .kc-public-header [role="button"] {
+.kc-entry-flow-form [role="button"]:is(.bg-blue, .bg-surface) {
   min-height: 48px;
   border-radius: 12px;
 }

@@ -27,21 +27,24 @@ export function AuthCard({
     <div className="grid min-h-dvh bg-background min-[881px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <div className="flex min-w-0 flex-col">
         <header className="flex flex-wrap items-center justify-between gap-3 border-b bg-card px-5 py-4 sm:px-8">
-          <span className="flex min-w-0 items-center gap-3">
+          <span className="flex min-w-0 items-center gap-3 sm:flex-col sm:items-start sm:gap-1">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/brand/kc-mark.png"
-              alt=""
-              width={40}
-              height={40}
-              className="size-10 shrink-0 object-contain"
+              src="/brand/kc-crown-transparent.png"
+              alt={platformName || "Kingdom Connect"}
+              width={44}
+              height={44}
+              className="size-11 shrink-0 object-contain sm:hidden"
             />
-            <span className="flex min-w-0 flex-col">
-              <span className="font-heading text-sm font-semibold">
-                {platformName || "Kingdom Connect"}
-              </span>
-              <span className="text-xs font-medium text-ink-2">{t.staffConsoleShort}</span>
-            </span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/brand/kc-purple-wordmark.png"
+              alt={platformName || "Kingdom Connect"}
+              width={198}
+              height={46}
+              className="hidden h-auto w-[198px] shrink-0 rounded-lg sm:block"
+            />
+            <span className="text-xs font-medium text-ink-2">{t.staffConsoleShort}</span>
           </span>
           <LanguageSwitch pill />
         </header>
@@ -67,11 +70,11 @@ export function AuthCard({
         <div className="flex items-center gap-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/brand/kc-logo-reversed.png"
+            src="/brand/kc-logo-purple.png"
             alt=""
-            width={180}
-            height={48}
-            className="h-auto w-40 object-contain"
+            width={160}
+            height={146}
+            className="h-auto w-40 rounded-xl object-contain"
           />
           <span className="text-[13px] font-extrabold tracking-[0.08em] text-gold uppercase">
             {t.staffConsoleTag}

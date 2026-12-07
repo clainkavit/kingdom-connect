@@ -20,7 +20,7 @@ export function LanguageSwitch({ onNavy, pill }: { onNavy?: boolean; pill?: bool
               aria-label={option.name}
               aria-pressed={on}
               onPress={() => setLanguage(option.code)}
-              className={`h-9 min-w-[44px] items-center justify-center rounded-full px-3 ${on ? "bg-navy" : ""}`}
+              className={`min-h-11 min-w-[44px] items-center justify-center rounded-full px-3 ${on ? "bg-navy" : ""}`}
             >
               <Text className={`font-figtree-bold text-[13px] ${on ? "text-white" : "text-ink-2"}`}>
                 {option.code.toUpperCase()}

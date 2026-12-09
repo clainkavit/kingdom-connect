@@ -6,7 +6,7 @@ import type { Language } from "./strings";
 export type App = "member" | "admin";
 export type Route = "login" | "verify" | "first" | "status" | "app" | "wrong_app";
 
-type Claims = { sub?: string; otp_verified?: boolean; user_status?: string };
+type Claims = { sub?: string; otp_verified?: boolean; user_status?: string; session_id?: string };
 
 function claimsOf(accessToken: string): Claims {
   const part = accessToken.split(".")[1] ?? "";
@@ -21,6 +21,10 @@ export function userStatusOf(accessToken: string): string | undefined {
 
 export function userIdOf(accessToken: string): string {
   return claimsOf(accessToken).sub ?? "";
+}
+
+export function sessionIdOf(accessToken: string): string {
+  return claimsOf(accessToken).session_id ?? "";
 }
 
 /** The standard local Supabase address and public anon key, the same on every machine and in CI. */

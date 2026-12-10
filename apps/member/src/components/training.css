@@ -1,0 +1,36 @@
+.kc-training [role="heading"] {
+  font-family: var(--kc-display-font);
+  overflow-wrap: anywhere;
+}
+
+.kc-training-heading {
+  background:
+    radial-gradient(ellipse at top left, var(--kc-blue-soft), transparent 70%), var(--kc-surface);
+}
+
+.kc-training-heading [role="heading"] {
+  margin-bottom: 0;
+}
+
+.kc-training-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+}
+
+.kc-training-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(16rem, 1fr) minmax(0, 2fr);
+  align-items: start;
+}
+
+.kc-training-detail-grid:has(> :only-child) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 881px) {
+  .kc-training-editor-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}

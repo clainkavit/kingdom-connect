@@ -75,6 +75,7 @@ export function PhoneSignIn({
             label={t.phoneNumberLabel}
             value={typed}
             keyboardType="phone-pad"
+            validate={(value) => (normalizePhone(value) ? null : t.phoneNotTanzanian)}
             placeholder="+255 7XX XXX XXX"
             onChange={setTyped}
           />

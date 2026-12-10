@@ -60,7 +60,8 @@ describe("TrainingList (S35)", () => {
   it("lists training with the provider, self-paced and seats left", async () => {
     await show(<TrainingList api={fakeApi()} />);
     expect(screen.getByText("By Mwanza Business Centre")).toBeTruthy();
-    expect(screen.getByText("Self-paced · Mkuyuni church hall")).toBeTruthy();
+    expect(screen.getByText("Self-paced")).toBeTruthy();
+    expect(screen.getByText("Mkuyuni church hall")).toBeTruthy();
     expect(screen.getByText("1 of 2 seats left")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Post a training" }).getAttribute("href")).toBe(
       "/training/new",

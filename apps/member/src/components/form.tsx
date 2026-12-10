@@ -2,8 +2,8 @@ import Eye from "lucide-react-native/icons/eye";
 import ChevronDown from "lucide-react-native/icons/chevron-down";
 import EyeOff from "lucide-react-native/icons/eye-off";
 import Lock from "lucide-react-native/icons/lock";
-import type { FieldProblem, Strings } from "@kingdom-connect/shared";
-import { useEffect, useRef, useState } from "react";
+import { emailProblem, eventStart, type FieldProblem, type Strings } from "@kingdom-connect/shared";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Platform,
@@ -35,9 +35,17 @@ function Label({ text }: { text: string }) {
   return <Text className="font-figtree-semibold text-sm text-ink">{text}</Text>;
 }
 
-function Problem({ text }: { text: string | null }) {
+function Problem({ text, id }: { text: string | null; id?: string }) {
   if (!text) return null;
-  return <Text className="kc-feedback-enter font-figtree text-[13px] text-bad-text">{text}</Text>;
+  return (
+    <Text
+      nativeID={id}
+      aria-live="polite"
+      className="kc-feedback-enter font-figtree text-[13px] text-bad-text"
+    >
+      {text}
+    </Text>
+  );
 }
 
 export function Field(props: {
@@ -50,25 +58,76 @@ export function Field(props: {
   privacy?: string;
   problem?: string | null;
   keyboardType?: "default" | "email-address" | "phone-pad" | "number-pad";
+  accept?: RegExp;
+  rejectedMessage?: string;
+  format?: "date" | "time" | "two-digit-time";
+  optional?: boolean;
+  normalize?: (value: string) => string;
+  validate?: (value: string) => string | null;
   multiline?: boolean;
   placeholder?: string;
 }) {
   const { t } = useLanguage();
   const palette = usePalette();
   const [shown, setShown] = useState(false);
+  const [touched, setTouched] = useState(false);
+  const [rejected, setRejected] = useState(false);
+  const problemId = useId();
+  const pattern =
+    props.accept ??
+    (props.keyboardType === "number-pad"
+      ? /^\d*$/
+      : props.keyboardType === "phone-pad"
+        ? /^\+?[\d\s()-]*$/
+        : undefined);
+  const value = props.value.trim();
+  let formatProblem: string | null = null;
+  if (value || !props.optional) {
+    if (props.format === "date" && !eventStart(value, "12:00")) {
+      formatProblem = t.fieldDateFormat;
+    } else if (
+      (props.format === "time" || props.format === "two-digit-time") &&
+      (!eventStart("2000-01-01", value) ||
+        (props.format === "two-digit-time" && !/^\d{2}:\d{2}$/.test(value)))
+    ) {
+      formatProblem = t.fieldTimeFormat;
+    }
+  }
+  const inlineProblem =
+    formatProblem ??
+    (props.validate
+      ? props.validate(props.value)
+      : props.keyboardType === "email-address"
+        ? problemText(t, emailProblem(props.value) ?? undefined)
+        : null);
+  const rejectedMessage =
+    props.rejectedMessage ??
+    (props.keyboardType === "phone-pad" ? t.fieldPhoneFormat : t.fieldNumberFormat);
+  const problem =
+    (rejected ? rejectedMessage : null) ?? props.problem ?? (touched ? inlineProblem : null);
   const input = (
     <TextInput
       aria-label={props.label}
-      aria-invalid={Boolean(props.problem)}
+      aria-invalid={Boolean(problem)}
+      aria-describedby={problem && Platform.OS === "web" ? problemId : undefined}
       value={props.value}
-      onChangeText={props.onChange}
+      onChangeText={(typed) => {
+        const value = props.normalize?.(typed) ?? typed;
+        const valid = !pattern || pattern.test(value);
+        setRejected(!valid);
+        if (valid) props.onChange(value);
+      }}
+      onBlur={() => {
+        setTouched(true);
+        setRejected(false);
+      }}
       secureTextEntry={props.secure && !shown}
       autoCapitalize="none"
       autoCorrect={false}
       keyboardType={props.keyboardType ?? "default"}
       multiline={props.multiline}
       placeholder={props.placeholder}
-      className={`border bg-surface font-figtree text-[15px] text-ink ${props.problem ? "border-bad" : "border-field"} ${props.multiline ? "min-h-[96px] rounded-[18px] px-4 py-3" : `min-h-[52px] rounded-full pl-5 ${props.secure ? "pr-14" : "pr-5"}`}`}
+      className={`border bg-surface font-figtree text-[15px] text-ink ${problem ? "border-bad" : "border-field"} ${props.multiline ? "min-h-[96px] rounded-[18px] px-4 py-3" : `min-h-[52px] rounded-full pl-5 ${props.secure ? "pr-14" : "pr-5"}`}`}
     />
   );
   const Icon = shown ? EyeOff : Eye;
@@ -90,10 +149,10 @@ export function Field(props: {
       ) : (
         input
       )}
-      {props.hint && !props.problem ? (
+      {props.hint && !problem ? (
         <Text className="font-figtree text-[13px] text-ink-2">{props.hint}</Text>
       ) : null}
-      <Problem text={props.problem ?? null} />
+      <Problem id={problemId} text={problem ?? null} />
       {props.privacy ? <PrivacyNote text={props.privacy} /> : null}
     </View>
   );

@@ -2,10 +2,12 @@ import {
   categoryFields,
   type CategoryDetails,
   draftCategories,
+  eventStart,
   type FieldProblem,
   idTypes,
   type IdType,
   type MemberCategory,
+  normalizePhone,
   type RegistrationDraft,
   selectableCategories,
   type Strings,
@@ -91,6 +93,7 @@ export function PersonalStep({
           value={draft.phone ?? ""}
           onChange={(phone) => update({ phone })}
           keyboardType="phone-pad"
+          validate={(value) => (normalizePhone(value) ? null : t.problemPhone)}
           problem={say(t, problems, "phone")}
         />
       ) : null}
@@ -129,8 +132,13 @@ export function PersonalStep({
       />
       <Field
         label={t.studyYear}
-        value={study.year ? String(study.year) : ""}
+        value={study.year?.toString() ?? ""}
         keyboardType="number-pad"
+        accept={/^\d{0,2}$/}
+        rejectedMessage={t.problemStudyYear}
+        validate={(value) =>
+          !value || (Number(value) >= 1 && Number(value) <= 10) ? null : t.problemStudyYear
+        }
         onChange={(year) =>
           update({ study: { ...study, year: year.trim() ? Number(year) : undefined } })
         }
@@ -319,6 +327,9 @@ export function IdentityStep({
   const { t } = useLanguage();
   const [idNumber, setIdNumber] = useState("");
   const [askedEarly, setAskedEarly] = useState(false);
+  const [attemptedExpiry, setAttemptedExpiry] = useState(false);
+  const expiry = draft.idExpiresOn?.trim() ?? "";
+  const invalidExpiry = Boolean(expiry && !eventStart(expiry, "12:00"));
   const ready = Boolean(draft.idType && idNumber.trim());
   return (
     <View className="gap-3">
@@ -339,14 +350,23 @@ export function IdentityStep({
       />
       <Field
         label={t.idExpiresOn}
+        format="date"
+        optional
         value={draft.idExpiresOn ?? ""}
-        onChange={(idExpiresOn) => update({ idExpiresOn, identitySaved: false })}
+        onChange={(idExpiresOn) =>
+          update({ idExpiresOn: idExpiresOn.trim(), identitySaved: false })
+        }
+        problem={attemptedExpiry && invalidExpiry ? t.fieldDateFormat : null}
       />
       <Message text={askedEarly && !ready ? t.needIdTypeAndNumber : idMessage} />
       <Button
         secondary
         label={t.saveId}
-        onPress={() => (ready ? onSaveId(idNumber) : setAskedEarly(true))}
+        onPress={() => {
+          if (invalidExpiry) setAttemptedExpiry(true);
+          else if (ready) onSaveId(idNumber);
+          else setAskedEarly(true);
+        }}
         disabled={busy}
       />
       <Text className="font-figtree text-[13px] text-ink-2">{t.photoRules}</Text>

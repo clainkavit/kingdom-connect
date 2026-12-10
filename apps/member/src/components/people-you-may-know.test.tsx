@@ -62,8 +62,9 @@ describe("PeopleYouMayKnow (S08, O08)", () => {
     expect(screen.queryByText(/mutual connections?:/i)).toBeNull();
   });
 
-  it("asks for a fuller profile when there is nothing to suggest", async () => {
+  it("shows an empty state without assuming the profile is incomplete", async () => {
     await show({ list: vi.fn().mockResolvedValue([]) });
-    expect(screen.getByText("Complete your profile to see suggestions")).toBeTruthy();
+    expect(screen.getByText("No suggestions yet")).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Complete your profile" })).toBeNull();
   });
 });

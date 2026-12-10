@@ -24,7 +24,8 @@ import type { ScanApi, ScanMatch } from "../lib/scan";
 import { PersonRow, ReceivedRequestRow } from "./connections";
 import { Message } from "./form";
 import { LinkButton } from "./link-button";
-import { Section } from "./profile";
+import { NextSteps, Section } from "./profile";
+import type { ProfileApi } from "../lib/profile";
 import { reasonText } from "../lib/scan";
 import { EmptyState, ErrorState, LoadingRows, SkeletonBlock } from "./states";
 import type { DashboardWidgetsApi } from "../lib/dashboard-widgets";
@@ -366,6 +367,7 @@ export function DashboardScreen({
   widgets,
   news,
   people,
+  profile,
   scan,
   activity,
   poster,
@@ -376,13 +378,20 @@ export function DashboardScreen({
   widgets?: DashboardWidgetsApi;
   news?: MemberNewsApi;
   people?: PeopleYouMayKnowApi;
+  profile?: Pick<ProfileApi, "load">;
   scan?: ScanApi;
   activity?: () => Promise<MyActivity>;
   poster?: React.ComponentProps<typeof PosterHome>["api"];
   today?: Date;
 }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const phone = usePhone();
+  const ownProfile = useCachedLoad(
+    ["home", "profile", language],
+    () => profile?.load(null, language) ?? Promise.resolve(null),
+    0,
+    { enabled: Boolean(profile) },
+  );
   const mine = useCachedLoad(["home", "activity"], () =>
     activity ? activity().catch(() => null) : Promise.resolve(null),
   );
@@ -546,6 +555,10 @@ export function DashboardScreen({
   const featured = widgets ? <FeaturedList api={widgets} /> : null;
   const updates = news ? <NewsPreview api={news} /> : null;
   const posterHome = poster && welcome.level >= POSTER_LEVEL ? <PosterHome api={poster} /> : null;
+  const profileChecklist =
+    ownProfile.state === "ready" && ownProfile.value ? (
+      <NextSteps profile={ownProfile.value} home />
+    ) : null;
   return (
     <View className="kc-brand-web kc-home gap-5">
       <HomeHeader welcome={welcome} today={today} />
@@ -558,26 +571,26 @@ export function DashboardScreen({
           {requests}
           {posterHome}
           {activityCard}
+          {profileChecklist}
           {featured}
           {updates}
         </>
       ) : (
-        <>
-          <View className="flex-row items-start gap-5">
-            <View className="min-w-0 flex-[1.65] gap-5">
-              {latest}
-              {matches}
-              {suggestions}
-              {posterHome}
-            </View>
-            <View className="min-w-0 flex-1 gap-5">
-              {requests}
-              {activityCard}
-              {featured}
-              {updates}
-            </View>
+        <View className="flex-row items-start gap-5">
+          <View className="min-w-0 flex-[1.65] gap-5">
+            {latest}
+            {matches}
+            {suggestions}
+            {posterHome}
           </View>
-        </>
+          <View className="min-w-0 flex-1 gap-5">
+            {requests}
+            {activityCard}
+            {profileChecklist}
+            {featured}
+            {updates}
+          </View>
+        </View>
       )}
     </View>
   );

@@ -49,12 +49,7 @@ export function PeopleYouMayKnow({ api }: { api: PeopleYouMayKnowApi }) {
       ) : loaded.state === "loading" ? (
         <LoadingRows rows={2} />
       ) : loaded.value.length === 0 ? (
-        <EmptyState
-          compact
-          title={t.pymkEmpty}
-          message={t.pymkEmptyHint}
-          action={{ label: t.pymkCompleteProfile, href: "/profile/edit" }}
-        />
+        <EmptyState compact title={t.pymkEmpty} message={t.pymkEmptyHint} />
       ) : (
         <View className={phone ? "gap-3" : "flex-row flex-wrap gap-3"}>
           {loaded.value.slice(0, SHOWN).map((s) => (

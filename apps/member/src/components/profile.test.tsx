@@ -2,7 +2,7 @@ import "../test-router";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Profile, ProfileApi } from "../lib/profile";
-import { ProfileEditor, ProfileView } from "./profile";
+import { NextSteps, ProfileEditor, ProfileView } from "./profile";
 
 afterEach(cleanup);
 
@@ -39,6 +39,18 @@ const fakeApi = (over: Partial<ProfileApi> = {}): ProfileApi => ({
 
 const click = (name: string) =>
   act(async () => fireEvent.click(screen.getByRole("button", { name })));
+
+it("shows only missing profile steps on Home, then removes the card when complete", () => {
+  const { rerender } = render(<NextSteps profile={profile()} home />);
+  expect(screen.getByRole("heading", { name: "Complete your profile" })).toBeTruthy();
+  expect(screen.getByText("Add a profile photo")).toBeTruthy();
+  expect(screen.queryByText("Add your skills")).toBeNull();
+  expect(screen.getByRole("link", { name: "Edit profile" }).getAttribute("href")).toBe(
+    "/profile/edit",
+  );
+  rerender(<NextSteps profile={profile({ photoUrl: "https://photos.test/me" })} home />);
+  expect(screen.queryByRole("heading", { name: "Complete your profile" })).toBeNull();
+});
 
 describe("ProfileView (S11)", () => {
   it("shows another member's profile with no contact details and no Edit", () => {

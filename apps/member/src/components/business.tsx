@@ -293,6 +293,11 @@ function BusinessFormView({
             value={form.tin}
             onChange={(v) => set("tin", v)}
             keyboardType="number-pad"
+            accept={/^[\d\s-]*$/}
+            rejectedMessage={t.businessInvalidTin}
+            validate={(value) =>
+              /^\d{9}$/.test(value.replace(/[\s-]/g, "")) ? null : t.businessInvalidTin
+            }
           />
         </Cell>
         <Cell>

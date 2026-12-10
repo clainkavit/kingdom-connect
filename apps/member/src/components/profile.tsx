@@ -150,7 +150,7 @@ function AddLink({ href, label }: { href: string; label: string }) {
 }
 
 /** What a member still needs on their own profile to be matched, ending in a scan for opportunities. */
-export function NextSteps({ profile }: { profile: Profile }) {
+export function NextSteps({ profile, home = false }: { profile: Profile; home?: boolean }) {
   const { t } = useLanguage();
   const steps = [
     { done: Boolean(profile.photoUrl), label: t.stepPhoto },
@@ -159,6 +159,29 @@ export function NextSteps({ profile }: { profile: Profile }) {
     { done: profile.skills.length > 0, label: t.stepSkills },
   ];
   const done = steps.filter((s) => s.done).length;
+  if (home && done === steps.length) return null;
+  if (home)
+    return (
+      <Section
+        title={t.pymkCompleteProfile}
+        action={{ label: t.editProfile, href: "/profile/edit" }}
+      >
+        <Muted text={t.stepsDone(done, steps.length)} />
+        <View aria-hidden className="h-1.5 overflow-hidden rounded-full bg-blue-soft">
+          <View
+            className="h-full rounded-full bg-blue"
+            style={{ width: `${(done / steps.length) * 100}%` }}
+          />
+        </View>
+        {steps
+          .filter((step) => !step.done)
+          .map((step) => (
+            <Text key={step.label} className="font-figtree text-sm text-ink">
+              {step.label}
+            </Text>
+          ))}
+      </Section>
+    );
   const scan = (
     <LinkButton
       href="/opportunities/scan"
@@ -480,6 +503,8 @@ export function ProfileEditor({
   const [tooLong, setTooLong] = useState<Partial<Record<TextField, boolean>>>({});
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
+  const studyYear = changes.study.year;
+  const invalidStudyYear = studyYear !== null && (studyYear < 1 || studyYear > 10);
 
   useEffect(() => {
     api.regions(language).then(setRegions);
@@ -516,7 +541,7 @@ export function ProfileEditor({
       textFields.map((f) => [f, changes[f].length > profileLimits[f]]),
     ) as Record<TextField, boolean>;
     setTooLong(over);
-    if (Object.values(over).some(Boolean)) return;
+    if (Object.values(over).some(Boolean) || invalidStudyYear) return;
     setBusy(true);
     const [saved, skillsSaved] = await Promise.all([api.save(changes), api.setSkills(skills)]);
     setBusy(false);
@@ -622,6 +647,9 @@ export function ProfileEditor({
           label={t.studyYear}
           value={changes.study.year?.toString() ?? ""}
           keyboardType="number-pad"
+          accept={/^\d{0,2}$/}
+          rejectedMessage={t.problemStudyYear}
+          problem={invalidStudyYear ? t.problemStudyYear : null}
           onChange={(year) =>
             update({
               study: { ...changes.study, year: /^\d{1,2}$/.test(year) ? Number(year) : null },

@@ -3,6 +3,7 @@ import {
   type RegistrationClient,
   type Session,
   type SignUpInput,
+  normalizePhone,
   signUpProblems,
 } from "@kingdom-connect/shared";
 import { useState } from "react";
@@ -88,6 +89,7 @@ export function SignUpForm({
         value={input.phone}
         onChange={set("phone")}
         keyboardType="phone-pad"
+        validate={(value) => (normalizePhone(value) ? null : t.problemPhone)}
         hint={t.phoneHint}
         problem={problemText(t, problems.phone)}
         privacy={t.privacyContact}

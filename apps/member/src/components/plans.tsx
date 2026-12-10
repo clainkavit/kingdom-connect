@@ -1,4 +1,4 @@
-import { formatDate, type Strings } from "@kingdom-connect/shared";
+import { eventStart, formatDate, type Strings } from "@kingdom-connect/shared";
 import { useRouter } from "expo-router";
 import ListChecks from "lucide-react-native/icons/list-checks";
 import { useState } from "react";
@@ -47,7 +47,7 @@ export const tanzaniaToday = (now = new Date()) =>
 
 export function checkStep(step: StepDraft, today: string): "title" | "date" | null {
   if (step.title.trim().length < 2 || step.title.trim().length > 120) return "title";
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(step.targetDate) || Number.isNaN(Date.parse(step.targetDate)))
+  if (!eventStart(step.targetDate, "12:00") || step.targetDate !== step.targetDate.trim())
     return "date";
   if (step.targetDate < today) return "date";
   return null;
@@ -242,8 +242,10 @@ export function ProposePlan({
             />
             <Field
               label={t.planStepDate}
+              format="date"
               value={step.targetDate}
-              onChange={(targetDate) => setStep(i, { targetDate })}
+              onChange={(targetDate) => setStep(i, { targetDate: targetDate.trim() })}
+              validate={(date) => (date < tanzaniaToday() ? t.planProblemDate : null)}
             />
             <Chips<"me" | "other">
               label={t.planStepResponsible}

@@ -157,6 +157,7 @@ function TenderFields({
       />
       <Field
         label={t.fieldTenderTime}
+        format="two-digit-time"
         value={tender.closingTime}
         onChange={(v) => set("closingTime", v.trim())}
         hint={t.tenderTimeHint}
@@ -166,6 +167,11 @@ function TenderFields({
         value={tender.estimatedValue}
         onChange={(v) => set("estimatedValue", v)}
         keyboardType="number-pad"
+        accept={/^[\d,\s]*$/}
+        rejectedMessage={t.tenderValueProblem}
+        validate={(value) =>
+          /^\d{0,13}$/.test(value.replace(/[\s,]/g, "")) ? null : t.tenderValueProblem
+        }
       />
       <View className="flex-row flex-wrap items-center gap-3">
         <Button
@@ -381,6 +387,7 @@ export function OpportunityFormScreen({
           />
           <Field
             label={t.fieldClosing}
+            format="date"
             value={form.closingOn}
             onChange={(v) => set("closingOn", v.trim())}
             hint={t.closingHint}
@@ -507,6 +514,7 @@ export function OpportunityFormScreen({
                 />
                 <Field
                   label={t.fieldClosing}
+                  format="date"
                   value={form.closingOn}
                   onChange={(v) => set("closingOn", v.trim())}
                   hint={t.closingHint}

@@ -12,6 +12,7 @@ import { memberResponsesApi } from "../../src/lib/responses-api";
 import { verifyProgress } from "@kingdom-connect/shared";
 import { accessToken, loadDraft } from "../../src/lib/registration";
 import { registrationClient } from "../../src/lib/supabase";
+import { memberProfileApi } from "../../src/lib/profile-api";
 
 const applicationStatus = async () => registrationClient.status(await accessToken());
 const stepsDone = async () => verifyProgress((await loadDraft()).data);
@@ -29,6 +30,7 @@ export default function DashboardPage() {
       widgets={dashboardWidgetsApi}
       news={memberNewsApi}
       people={peopleYouMayKnowApi}
+      profile={memberProfileApi}
       scan={scanApi}
       activity={loadMyActivity}
       poster={{ posts: opportunitiesApi.mine, responses: memberResponsesApi }}

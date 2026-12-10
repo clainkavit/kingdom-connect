@@ -30,9 +30,15 @@ describe("PhoneSignIn (S04b)", () => {
     const client = fakeClient({});
     await show(<PhoneSignIn client={client} onSignedIn={vi.fn()} onAnotherWay={vi.fn()} />);
     await type("Phone number", "+44 7700 900123");
+    const input = screen.getByLabelText("Phone number");
+    fireEvent.blur(input);
+    const error = screen.getByText("Use a Tanzanian number that starts with +255.");
+    expect(input.getAttribute("aria-describedby")).toBe(error.id);
     await press("Send me a code");
     expect(client.startPhoneSignIn).not.toHaveBeenCalled();
-    expect(screen.getByText("Use a Tanzanian number that starts with +255.")).toBeTruthy();
+    expect(screen.getAllByText("Use a Tanzanian number that starts with +255.")).toHaveLength(1);
+    await type("Phone number", "0712 345 412");
+    expect(screen.queryByText("Use a Tanzanian number that starts with +255.")).toBeNull();
   });
 
   it("sends the code, shows the number masked, and signs in with a right code", async () => {

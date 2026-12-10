@@ -31,11 +31,14 @@ export function PhoneSignIn({
 }) {
   const { t } = useLanguage();
   const [typed, setTyped] = useState("");
+  const [attemptedNumber, setAttemptedNumber] = useState(false);
   const [phone, setPhone] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const resend = useCountdown(0);
+  const number = normalizePhone(typed);
+  const numberProblem = number ? null : t.phoneNotTanzanian;
 
   const send = async (number: string) => {
     setBusy(true);
@@ -75,16 +78,22 @@ export function PhoneSignIn({
             label={t.phoneNumberLabel}
             value={typed}
             keyboardType="phone-pad"
+            validate={() => numberProblem}
+            problem={attemptedNumber ? numberProblem : null}
             placeholder="+255 7XX XXX XXX"
-            onChange={setTyped}
+            onChange={(value) => {
+              setTyped(value);
+              setMessage(null);
+            }}
           />
           <Message text={message} />
           <Button
             label={t.phoneSend}
             disabled={busy}
             onPress={() => {
-              const number = normalizePhone(typed);
-              if (!number) return setMessage(t.phoneNotTanzanian);
+              setAttemptedNumber(true);
+              setMessage(null);
+              if (!number) return;
               void send(number);
             }}
           />

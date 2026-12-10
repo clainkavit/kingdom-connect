@@ -191,11 +191,7 @@ export function InvestorPool({ ideas, investor }: { ideas: IdeasApi; investor: I
   const apply = () => {
     const min = draft.min ? parseTzs(draft.min) : null;
     const max = draft.max ? parseTzs(draft.max) : null;
-    if (
-      (draft.min && min === null) ||
-      (draft.max && max === null) ||
-      (min !== null && max !== null && min > max)
-    ) {
+    if (Number.isNaN(min) || Number.isNaN(max) || (min !== null && max !== null && min > max)) {
       return setProblem(t.ideaProblemRange);
     }
     setProblem(null);
@@ -235,6 +231,9 @@ export function InvestorPool({ ideas, investor }: { ideas: IdeasApi; investor: I
               label={t.investorMinLabel}
               value={draft.min}
               keyboardType="number-pad"
+              accept={/^[\d\s,._]*$/}
+              rejectedMessage={t.ideaProblemRange}
+              validate={(value) => (Number.isNaN(parseTzs(value)) ? t.ideaProblemRange : null)}
               onChange={(min) => setDraft({ ...draft, min })}
             />
           </View>
@@ -243,6 +242,15 @@ export function InvestorPool({ ideas, investor }: { ideas: IdeasApi; investor: I
               label={t.investorMaxLabel}
               value={draft.max}
               keyboardType="number-pad"
+              accept={/^[\d\s,._]*$/}
+              rejectedMessage={t.ideaProblemRange}
+              validate={(value) => {
+                const max = parseTzs(value);
+                const min = parseTzs(draft.min);
+                return Number.isNaN(max) || (min !== null && max !== null && max < min)
+                  ? t.ideaProblemRange
+                  : null;
+              }}
               onChange={(max) => setDraft({ ...draft, max })}
             />
           </View>

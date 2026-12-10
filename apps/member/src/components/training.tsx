@@ -8,7 +8,10 @@ import {
 } from "@kingdom-connect/shared";
 import { useRouter } from "expo-router";
 import BookOpen from "lucide-react-native/icons/book-open";
+import ChevronRight from "lucide-react-native/icons/chevron-right";
 import Clock from "lucide-react-native/icons/clock";
+import MapPin from "lucide-react-native/icons/map-pin";
+import Monitor from "lucide-react-native/icons/monitor";
 import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import { useLanguage } from "../lib/language";
@@ -18,18 +21,56 @@ import { Registrants, useLoad } from "./events";
 import { Button, Checkbox, Chips, Field, Message } from "./form";
 import { Materials } from "./materials";
 import { LinkButton } from "./link-button";
-import { DetailMeta, MobileDetailDescription, MobileDetailHero } from "./mobile-detail";
+import { DetailMeta, MobileDetailHero } from "./mobile-detail";
+import { usePalette } from "./palette";
 import { ScreenTitle } from "./screens";
 import { usePhone } from "./sheet";
 import { EmptyState, ErrorState, LoadingRows, LockedState } from "./states";
 import { useAct } from "./look";
 
-function whenLine(t: Strings, item: TrainingItem, language: "en" | "sw"): string {
-  const when = item.startsAt
-    ? formatDateTime(new Date(item.startsAt), language)
-    : t.trainingSelfPaced;
-  const how = item.format === "online" ? t.trainingOnline : (item.venue ?? t.trainingInPerson);
-  return `${when} · ${how}`;
+function trainingTime(t: Strings, item: TrainingItem, language: "en" | "sw"): string {
+  return item.startsAt ? formatDateTime(new Date(item.startsAt), language) : t.trainingSelfPaced;
+}
+
+function TrainingFacts({ item }: { item: TrainingItem }) {
+  const { t, language } = useLanguage();
+  const online = item.format === "online";
+  return (
+    <View className="gap-2">
+      <DetailMeta icon={Clock} value={trainingTime(t, item, language)} />
+      <DetailMeta
+        icon={online ? Monitor : MapPin}
+        value={online ? t.trainingOnline : (item.venue ?? t.trainingInPerson)}
+      />
+    </View>
+  );
+}
+
+function TrainingCard({ item }: { item: TrainingItem }) {
+  const { t } = useLanguage();
+  const palette = usePalette();
+  return (
+    <LinkButton
+      href={`/training/${item.id}`}
+      label={item.title}
+      className="kc-card-link min-w-0 gap-4 rounded-card border border-line bg-surface p-4 sm:p-5"
+    >
+      <View className="flex-row items-start gap-3">
+        <View className="h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-soft">
+          <BookOpen size={20} color={palette.navy} aria-hidden />
+        </View>
+        <View className="min-w-0 flex-1 gap-1">
+          <Text className="font-figtree-bold text-lg leading-6 text-ink">{item.title}</Text>
+          <Text className="font-figtree text-sm text-ink-2">{t.trainingBy(item.provider)}</Text>
+        </View>
+        <ChevronRight size={18} color={palette.ink2} aria-hidden />
+      </View>
+      <TrainingFacts item={item} />
+      <View className="mt-auto border-t border-line pt-3">
+        <StatusLine item={item} />
+      </View>
+    </LinkButton>
+  );
 }
 
 function StatusLine({ item }: { item: TrainingItem }) {
@@ -72,7 +113,7 @@ function StatusLine({ item }: { item: TrainingItem }) {
 
 /** S35: training from the community, and the member's own drafts and training waiting for review (T01). */
 export function TrainingList({ api }: { api: TrainingApi }) {
-  const { t, language } = useLanguage();
+  const { t } = useLanguage();
   const [attempt, setAttempt] = useState(0);
   const loaded = useLoad(
     () => Promise.all([api.feed(), api.canPost()]).then(([items, canPost]) => ({ items, canPost })),
@@ -80,45 +121,39 @@ export function TrainingList({ api }: { api: TrainingApi }) {
   );
 
   return (
-    <View>
-      <ScreenTitle>{t.navTraining}</ScreenTitle>
+    <View className="kc-brand-web kc-training gap-4">
+      <View className="kc-training-heading flex-row flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-surface p-4 sm:p-6">
+        <View className="min-w-0 gap-1">
+          <ScreenTitle>{t.navTraining}</ScreenTitle>
+          <Text className="font-figtree text-base text-ink-2">{t.growthTrainingHint}</Text>
+        </View>
+        {loaded.state === "ready" && loaded.value.canPost ? (
+          <LinkButton
+            href="/training/new"
+            label={t.trainingPost}
+            className="min-h-[48px] items-center justify-center rounded-xl bg-blue px-4"
+          >
+            <Text className="font-figtree-bold text-[15px] text-blue-ink">{t.trainingPost}</Text>
+          </LinkButton>
+        ) : null}
+      </View>
       {loaded.state === "failed" ? (
         <ErrorState message={t.trainingLoadFailed} onRetry={() => setAttempt((a) => a + 1)} />
       ) : loaded.state === "loading" ? (
         <LoadingRows />
       ) : (
         <View className="gap-3">
-          {loaded.value.canPost ? (
-            <LinkButton
-              href="/training/new"
-              label={t.trainingPost}
-              className="min-h-[48px] items-center justify-center rounded-full bg-blue px-4"
-            >
-              <Text className="font-figtree-bold text-[15px] text-blue-ink">{t.trainingPost}</Text>
-            </LinkButton>
-          ) : (
+          {!loaded.value.canPost ? (
             <Text className="font-figtree text-sm text-ink-2">{t.trainingPausedReason}</Text>
-          )}
+          ) : null}
           {loaded.value.items.length === 0 ? (
             <EmptyState title={t.trainingEmptyTitle} message={t.trainingEmptyMessage} />
           ) : (
-            loaded.value.items.map((item) => (
-              <LinkButton
-                key={item.id}
-                href={`/training/${item.id}`}
-                label={item.title}
-                className="kc-card-link gap-1 rounded-card border border-line bg-surface px-5 py-[18px]"
-              >
-                <Text className="font-figtree-bold text-[16px] text-ink">{item.title}</Text>
-                <Text className="font-figtree text-[14px] text-ink">
-                  {t.trainingBy(item.provider)}
-                </Text>
-                <Text className="font-figtree text-[14px] text-ink">
-                  {whenLine(t, item, language)}
-                </Text>
-                <StatusLine item={item} />
-              </LinkButton>
-            ))
+            <View className="kc-training-grid gap-3">
+              {loaded.value.items.map((item) => (
+                <TrainingCard key={item.id} item={item} />
+              ))}
+            </View>
           )}
         </View>
       )}
@@ -136,7 +171,7 @@ export function TrainingDetail({
   materials: MaterialsApi;
   trainingId: string;
 }) {
-  const { t, language } = useLanguage();
+  const { t } = useLanguage();
   const phone = usePhone();
   const [attempt, setAttempt] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -177,76 +212,74 @@ export function TrainingDetail({
   const published = item.status === "published";
   const started = item.startsAt !== null && new Date(item.startsAt).getTime() <= Date.now();
   const provider = t.trainingBy(item.provider);
-  const when = whenLine(t, item, language);
   const description = item.details ? (
-    <Text className="font-figtree text-[15px] leading-6 text-ink">{item.details}</Text>
+    <View className="gap-2 rounded-card border border-line bg-surface p-4 sm:p-6">
+      <Text role="heading" aria-level={2} className="font-figtree-bold text-lg text-navy">
+        {t.trainingAbout}
+      </Text>
+      <Text className="font-figtree text-base leading-6 text-ink">{item.details}</Text>
+    </View>
   ) : null;
 
   return (
-    <View className="gap-4">
-      {phone ? (
-        <MobileDetailHero
-          back={{ href: "/training", label: t.trainingBack }}
-          title={item.title}
-          icon={BookOpen}
-        >
-          <Text className="font-figtree-semibold text-[15px] text-ink">{provider}</Text>
-          <DetailMeta icon={Clock} value={when} />
+    <View className="kc-brand-web kc-training gap-4">
+      <MobileDetailHero
+        back={{ href: "/training", label: t.trainingBack }}
+        title={item.title}
+        icon={BookOpen}
+      >
+        <Text className="font-figtree-semibold text-[15px] text-ink">{provider}</Text>
+      </MobileDetailHero>
+      <View className={`gap-4 ${phone ? "" : "kc-training-detail-grid"}`}>
+        <View className="min-w-0 gap-3 rounded-card border border-line bg-surface p-4 sm:p-6">
+          <TrainingFacts item={item} />
           <StatusLine item={item} />
-        </MobileDetailHero>
-      ) : (
-        <>
-          <ScreenTitle>{item.title}</ScreenTitle>
-          <View className="gap-1">
-            <Text className="font-figtree-semibold text-[15px] text-ink">{provider}</Text>
-            <Text className="font-figtree text-[15px] text-ink">{when}</Text>
-            <StatusLine item={item} />
+          <Message text={problem} />
+          {published && !started ? (
+            item.myStatus === null ? (
+              <Button
+                label={full ? t.eventsJoinWaitlist : t.eventsRegister}
+                disabled={busy}
+                onPress={() => lookAct("register", () => act(() => api.register(item.id)))}
+              />
+            ) : (
+              <Button
+                secondary
+                label={item.myStatus === "registered" ? t.trainingCancel : t.eventsLeaveWaitlist}
+                disabled={busy}
+                onPress={() => act(() => api.cancel(item.id))}
+              />
+            )
+          ) : null}
+        </View>
+        {description || published || item.isMine ? (
+          <View className="min-w-0 gap-4">
+            {description}
+            {published || item.isMine ? (
+              <Materials
+                key={`${item.id}-${item.myStatus}`}
+                api={materials}
+                trainingId={item.id}
+                canOpen={item.isMine || item.myStatus === "registered"}
+                downloadsAllowed={item.downloadsAllowed}
+              />
+            ) : null}
+
+            {item.isMine && item.status === "draft" ? (
+              <LinkButton
+                href={`/training/new?id=${item.id}`}
+                label={t.eventsEdit}
+                className="min-h-[44px] items-center justify-center rounded-full border border-line-2 bg-surface px-4"
+              >
+                <Text className="font-figtree-semibold text-sm text-ink-2">{t.eventsEdit}</Text>
+              </LinkButton>
+            ) : null}
+            {item.isMine && published ? (
+              <Registrants load={() => api.registrants(item.id)} />
+            ) : null}
           </View>
-        </>
-      )}
-      {phone ? null : description}
-      <Message text={problem} />
-
-      {published && !started ? (
-        item.myStatus === null ? (
-          <Button
-            label={full ? t.eventsJoinWaitlist : t.eventsRegister}
-            disabled={busy}
-            onPress={() => lookAct("register", () => act(() => api.register(item.id)))}
-          />
-        ) : (
-          <Button
-            secondary
-            label={item.myStatus === "registered" ? t.trainingCancel : t.eventsLeaveWaitlist}
-            disabled={busy}
-            onPress={() => act(() => api.cancel(item.id))}
-          />
-        )
-      ) : null}
-      {phone && item.details ? (
-        <MobileDetailDescription>{item.details}</MobileDetailDescription>
-      ) : null}
-
-      {published || item.isMine ? (
-        <Materials
-          key={`${item.id}-${item.myStatus}`}
-          api={materials}
-          trainingId={item.id}
-          canOpen={item.isMine || item.myStatus === "registered"}
-          downloadsAllowed={item.downloadsAllowed}
-        />
-      ) : null}
-
-      {item.isMine && item.status === "draft" ? (
-        <LinkButton
-          href={`/training/new?id=${item.id}`}
-          label={t.eventsEdit}
-          className="min-h-[44px] items-center justify-center rounded-full border border-line-2 bg-surface px-4"
-        >
-          <Text className="font-figtree-semibold text-sm text-ink-2">{t.eventsEdit}</Text>
-        </LinkButton>
-      ) : null}
-      {item.isMine && published ? <Registrants load={() => api.registrants(item.id)} /> : null}
+        ) : null}
+      </View>
     </View>
   );
 }
@@ -378,65 +411,85 @@ export function TrainingForm({ api, trainingId }: { api: TrainingApi; trainingId
   };
 
   return (
-    <View className="gap-4">
-      <ScreenTitle>{trainingId ? t.trainingEditTitle : t.trainingPost}</ScreenTitle>
-      <Field label={t.eventTitleLabel} value={form.title} onChange={set("title")} />
-      <Field
-        label={t.trainingProviderLabel}
-        hint={t.trainingProviderHint}
-        value={form.provider}
-        onChange={set("provider")}
-      />
-      <Chips<TrainingFormat>
-        label={t.trainingFormatLabel}
-        options={[
-          { value: "in_person", label: t.trainingInPerson },
-          { value: "online", label: t.trainingOnline },
-        ]}
-        value={form.format}
-        onChange={(format) => setDraft({ ...form, format })}
-      />
-      {form.format === "in_person" ? (
-        <Field label={t.eventVenueLabel} value={form.venue} onChange={set("venue")} />
-      ) : null}
-      <Checkbox
-        label={t.trainingSelfPacedLabel}
-        checked={form.selfPaced}
-        onChange={(selfPaced) => setDraft({ ...form, selfPaced })}
-      />
-      {form.selfPaced ? null : (
-        <>
+    <View className="kc-brand-web kc-training gap-4">
+      <View className="kc-training-heading gap-1 rounded-card border border-line bg-surface p-4 sm:p-6">
+        <ScreenTitle>{trainingId ? t.trainingEditTitle : t.trainingPost}</ScreenTitle>
+      </View>
+      <View className="kc-training-editor-grid gap-4">
+        <View className="min-w-0 gap-4 rounded-card border border-line bg-surface p-4 sm:p-6">
+          <Field label={t.eventTitleLabel} value={form.title} onChange={set("title")} />
           <Field
-            label={t.eventDateLabel}
-            hint={t.eventDateHint}
-            value={form.date}
-            onChange={set("date")}
+            label={t.trainingProviderLabel}
+            hint={t.trainingProviderHint}
+            value={form.provider}
+            onChange={set("provider")}
           />
           <Field
-            label={t.eventTimeLabel}
-            hint={t.eventTimeHint}
-            value={form.time}
-            onChange={set("time")}
+            label={t.eventDetailsLabel}
+            value={form.details}
+            multiline
+            onChange={set("details")}
           />
-        </>
-      )}
-      <Field
-        label={t.trainingSeatsLabel}
-        value={form.seats}
-        keyboardType="number-pad"
-        onChange={set("seats")}
-      />
-      <Field label={t.eventDetailsLabel} value={form.details} multiline onChange={set("details")} />
-      <Checkbox
-        label={t.trainingDownloadsLabel}
-        checked={form.downloadsAllowed}
-        onChange={(downloadsAllowed) => setDraft({ ...form, downloadsAllowed })}
-      />
-      <Message text={problem} />
-      <Message text={notice} tone="info" />
-      <Text className="font-figtree text-[13px] text-ink-2">{t.trainingSubmitHint}</Text>
-      <Button label={t.eventSubmit} disabled={busy} onPress={() => save(true)} />
-      <Button secondary label={t.eventSaveDraft} disabled={busy} onPress={() => save(false)} />
+        </View>
+        <View className="min-w-0 gap-4 rounded-card border border-line bg-surface p-4 sm:p-6">
+          <Chips<TrainingFormat>
+            label={t.trainingFormatLabel}
+            options={[
+              { value: "in_person", label: t.trainingInPerson },
+              { value: "online", label: t.trainingOnline },
+            ]}
+            value={form.format}
+            onChange={(format) => setDraft({ ...form, format })}
+          />
+          {form.format === "in_person" ? (
+            <Field label={t.eventVenueLabel} value={form.venue} onChange={set("venue")} />
+          ) : null}
+          <Checkbox
+            label={t.trainingSelfPacedLabel}
+            checked={form.selfPaced}
+            onChange={(selfPaced) => setDraft({ ...form, selfPaced })}
+          />
+          {form.selfPaced ? null : (
+            <>
+              <Field
+                label={t.eventDateLabel}
+                format="date"
+                hint={t.eventDateHint}
+                value={form.date}
+                onChange={set("date")}
+              />
+              <Field
+                label={t.eventTimeLabel}
+                format="time"
+                hint={t.eventTimeHint}
+                value={form.time}
+                onChange={set("time")}
+              />
+            </>
+          )}
+          <Field
+            label={t.trainingSeatsLabel}
+            value={form.seats}
+            keyboardType="number-pad"
+            validate={(value) =>
+              Number(value) >= 1 && Number(value) <= 5000 ? null : t.trainingProblemSeats
+            }
+            onChange={set("seats")}
+          />
+          <Checkbox
+            label={t.trainingDownloadsLabel}
+            checked={form.downloadsAllowed}
+            onChange={(downloadsAllowed) => setDraft({ ...form, downloadsAllowed })}
+          />
+        </View>
+      </View>
+      <View className="gap-3 rounded-card border border-line bg-surface p-4 sm:p-6">
+        <Message text={problem} />
+        <Message text={notice} tone="info" />
+        <Text className="font-figtree text-[13px] text-ink-2">{t.trainingSubmitHint}</Text>
+        <Button label={t.eventSubmit} disabled={busy} onPress={() => save(true)} />
+        <Button secondary label={t.eventSaveDraft} disabled={busy} onPress={() => save(false)} />
+      </View>
     </View>
   );
 }

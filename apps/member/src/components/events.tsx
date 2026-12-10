@@ -432,12 +432,14 @@ export function EventForm({ api, eventId }: { api: EventsApi; eventId: string | 
       <Field label={t.eventTitleLabel} value={form.title} onChange={set("title")} />
       <Field
         label={t.eventDateLabel}
+        format="date"
         hint={t.eventDateHint}
         value={form.date}
         onChange={set("date")}
       />
       <Field
         label={t.eventTimeLabel}
+        format="time"
         hint={t.eventTimeHint}
         value={form.time}
         onChange={set("time")}
@@ -458,6 +460,9 @@ export function EventForm({ api, eventId }: { api: EventsApi; eventId: string | 
         label={t.eventCapacityLabel}
         value={form.capacity}
         keyboardType="number-pad"
+        validate={(value) =>
+          Number(value) >= 1 && Number(value) <= 5000 ? null : t.eventProblemCapacity
+        }
         onChange={set("capacity")}
       />
       <Field label={t.eventDetailsLabel} value={form.details} multiline onChange={set("details")} />

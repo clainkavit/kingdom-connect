@@ -2,6 +2,7 @@ import {
   checkIdea,
   IDEA_SEEKING,
   IDEA_STAGES,
+  parseTzs,
   type IdeaDraft,
   type IdeaProblem,
   type IdeaSeeking,
@@ -308,6 +309,12 @@ export function IdeaForm({ api, ideaId }: { api: IdeasApi; ideaId: string | null
                 label={t.ideaMinLabel}
                 value={form.investmentMin}
                 keyboardType="number-pad"
+                accept={/^[\d\s,._]*$/}
+                rejectedMessage={t.ideaProblemRange}
+                validate={(value) => {
+                  const min = parseTzs(value);
+                  return min !== null && !(min > 0) ? t.ideaProblemRange : null;
+                }}
                 onChange={set("investmentMin")}
               />
             </View>
@@ -316,6 +323,15 @@ export function IdeaForm({ api, ideaId }: { api: IdeasApi; ideaId: string | null
                 label={t.ideaMaxLabel}
                 value={form.investmentMax}
                 keyboardType="number-pad"
+                accept={/^[\d\s,._]*$/}
+                rejectedMessage={t.ideaProblemRange}
+                validate={(value) => {
+                  const max = parseTzs(value);
+                  const min = parseTzs(form.investmentMin);
+                  return max !== null && (!(max > 0) || (min !== null && max < min))
+                    ? t.ideaProblemRange
+                    : null;
+                }}
                 onChange={set("investmentMax")}
               />
             </View>

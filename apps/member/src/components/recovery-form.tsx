@@ -73,7 +73,9 @@ export function RecoveryForm({
       <Field
         label={t.recoveryDigits}
         value={digits}
-        onChange={(v) => setDigits(v.replace(/\D/g, "").slice(0, 4))}
+        onChange={setDigits}
+        normalize={(value) => value.replace(/\D/g, "").slice(0, 4)}
+        validate={(value) => (/^\d{4}$/.test(value) ? null : t.recoveryDigitsProblem)}
         keyboardType="number-pad"
       />
       <Pressable

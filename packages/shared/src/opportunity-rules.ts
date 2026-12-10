@@ -1,4 +1,5 @@
 /** Posting form rules, PRD section 10 and docs/screens.md S20. The database checks the same rules. */
+import { eventStart } from "./event-rules";
 
 export const opportunityTypes = ["job", "partnership", "collaboration", "investment"] as const;
 export type OpportunityType = (typeof opportunityTypes)[number];
@@ -159,7 +160,7 @@ export function opportunityProblem(
   if (description.length < opportunityLimits.descriptionMin) return "too_short";
   if (description.length > opportunityLimits.descriptionMax) return "too_long";
   if (
-    !/^\d{4}-\d{2}-\d{2}$/.test(input.closingOn) ||
+    !eventStart(input.closingOn, "12:00") ||
     !(closingDays > 0 && closingDays <= opportunityLimits.maxClosingDays)
   )
     return "invalid_closing";
@@ -188,7 +189,7 @@ export function draftProblem(
   if (input.closingOn !== "") {
     const closingDays = (Date.parse(input.closingOn) - Date.parse(today)) / DAY_MS;
     if (
-      !/^\d{4}-\d{2}-\d{2}$/.test(input.closingOn) ||
+      !eventStart(input.closingOn, "12:00") ||
       !(closingDays > 0 && closingDays <= opportunityLimits.maxClosingDays)
     )
       return "invalid_closing";

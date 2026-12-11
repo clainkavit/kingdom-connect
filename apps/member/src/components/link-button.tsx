@@ -1,15 +1,23 @@
 import { Link } from "expo-router";
-import { Pressable } from "react-native";
+import { Pressable, type PressableProps } from "react-native";
 
 type LinkButtonProps = {
   href: string;
   className?: string;
   current?: boolean;
   label?: string;
+  onLayout?: PressableProps["onLayout"];
   children: React.ReactNode;
 };
 
-export function LinkButton({ href, className, current, label, children }: LinkButtonProps) {
+export function LinkButton({
+  href,
+  className,
+  current,
+  label,
+  onLayout,
+  children,
+}: LinkButtonProps) {
   return (
     <Link
       href={href}
@@ -18,7 +26,10 @@ export function LinkButton({ href, className, current, label, children }: LinkBu
       role="link"
       asChild
     >
-      <Pressable className={`kc-link-press active:opacity-80 ${className ?? ""}`}>
+      <Pressable
+        onLayout={onLayout}
+        className={`kc-link-press active:opacity-80 ${className ?? ""}`}
+      >
         {children}
       </Pressable>
     </Link>

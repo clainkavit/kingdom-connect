@@ -152,3 +152,135 @@ export function EnterOnChange({
     </Animated.View>
   );
 }
+
+/** The two beats of a highlight moving between tabs: it stretches over both, then settles on the new one. */
+export const STRETCH_MS = 150;
+export const SETTLE_MS = 340;
+export const POP_MS = 420;
+
+type Slot = { x: number; y: number; width: number; height: number };
+
+/**
+ * One highlight shared by a row of tabs. When `index` changes it stretches from the old tab to the new one,
+ * then springs onto the new one with a small overshoot. Give each tab `onSlotLayout(i)` and draw the highlight
+ * with `thumbStyle` behind them; until every tab has been measured `ready` is false and the tab should draw its
+ * own background. An index of -1 hides it.
+ */
+export function useSlidingThumb(index: number, count: number) {
+  const reduced = useReducedMotion();
+  const slots = useRef<(Slot | undefined)[]>([]);
+  const left = useRef(new Animated.Value(0)).current;
+  const width = useRef(new Animated.Value(0)).current;
+  const squash = useRef(new Animated.Value(1)).current;
+  const [frame, setFrame] = useState<{ y: number; height: number } | null>(null);
+  const shown = useRef(-1);
+  const running = useRef<Animated.CompositeAnimation | null>(null);
+
+  const place = (i: number) => {
+    const slot = slots.current[i];
+    if (!slot) return;
+    running.current?.stop();
+    left.setValue(slot.x);
+    width.setValue(slot.width);
+    squash.setValue(1);
+    shown.current = i;
+  };
+
+  const onSlotLayout = (i: number) => (e: { nativeEvent: { layout: Slot } }) => {
+    const { x, y, width: w, height } = e.nativeEvent.layout;
+    slots.current[i] = { x, y, width: w, height };
+    const all = slots.current.filter(Boolean).length === count;
+    if (!all) return;
+    setFrame((f) => (f && f.y === y && f.height === height ? f : { y, height }));
+    if (i === index || shown.current < 0) place(index);
+  };
+
+  useEffect(() => {
+    const from = slots.current[shown.current];
+    const to = slots.current[index];
+    if (!to || !frame) return;
+    if (reduced || !from || shown.current === index) {
+      place(index);
+      return;
+    }
+    const start = Math.min(from.x, to.x);
+    const end = Math.max(from.x + from.width, to.x + to.width);
+    const stretch = {
+      duration: STRETCH_MS,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: false,
+    };
+    const settle = {
+      duration: SETTLE_MS,
+      easing: Easing.bezier(0.34, 1.5, 0.5, 1),
+      useNativeDriver: false,
+    };
+    shown.current = index;
+    const run = Animated.sequence([
+      Animated.parallel([
+        Animated.timing(left, { ...stretch, toValue: start }),
+        Animated.timing(width, { ...stretch, toValue: end - start }),
+        Animated.timing(squash, { ...stretch, toValue: 0.9 }),
+      ]),
+      Animated.parallel([
+        Animated.timing(left, { ...settle, toValue: to.x }),
+        Animated.timing(width, { ...settle, toValue: to.width }),
+        Animated.timing(squash, { ...settle, toValue: 1 }),
+      ]),
+    ]);
+    running.current?.stop();
+    running.current = run;
+    run.start();
+    return () => run.stop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index, reduced, frame]);
+
+  const ready = frame !== null && index >= 0;
+  const thumbStyle = {
+    position: "absolute" as const,
+    top: frame?.y ?? 0,
+    height: frame?.height ?? 0,
+    left,
+    width,
+    opacity: ready ? 1 : 0,
+    transform: [{ scaleY: squash }],
+  };
+  return { onSlotLayout, thumbStyle, ready };
+}
+
+/** A small press-in and bounce when `active` turns on, for the icon or label of the tab just chosen. */
+export function usePop(active: boolean, { low = 0.8, high = 1.16, lift = 3 } = {}) {
+  const reduced = useReducedMotion();
+  const scale = useRef(new Animated.Value(1)).current;
+  const was = useRef(active);
+  useEffect(() => {
+    const turnedOn = active && !was.current;
+    was.current = active;
+    if (!turnedOn || reduced) return;
+    const step = (toValue: number, share: number, easing: (t: number) => number) =>
+      Animated.timing(scale, {
+        toValue,
+        duration: POP_MS * share,
+        easing,
+        useNativeDriver: native,
+      });
+    const run = Animated.sequence([
+      step(low, 0.28, Easing.out(Easing.quad)),
+      step(high, 0.34, Easing.out(Easing.cubic)),
+      step(1, 0.38, Easing.inOut(Easing.quad)),
+    ]);
+    run.start();
+    return () => run.stop();
+  }, [active, reduced, scale, low, high]);
+  return {
+    transform: [
+      { scale },
+      {
+        translateY: scale.interpolate({
+          inputRange: [low, 1, high],
+          outputRange: [lift / 3, 0, -lift],
+        }),
+      },
+    ],
+  };
+}

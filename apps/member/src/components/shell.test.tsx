@@ -163,14 +163,14 @@ describe("MemberShell on a phone", () => {
     expect(document.body.classList.contains("kc-member-document-mode")).toBe(false);
   });
 
-  it("shows the five tabs with a word under each icon instead of the top bar menu", () => {
+  it("shows the five tabs as icons named for screen readers, instead of the top bar menu", () => {
     width(390);
     render(<MemberShell>content</MemberShell>);
     const tabs = within(screen.getByLabelText("Member tabs"));
     expect(memberPhoneTabs.map((t) => tabs.getByLabelText(en[t.key]).getAttribute("href"))).toEqual(
       memberPhoneTabs.map((t) => t.href),
     );
-    for (const t of memberPhoneTabs) expect(tabs.getByText(en[t.key])).toBeTruthy();
+    for (const t of memberPhoneTabs) expect(tabs.queryByText(en[t.key])).toBeNull();
     expect(screen.queryByLabelText("Member menu")).toBeNull();
   });
 
@@ -181,6 +181,8 @@ describe("MemberShell on a phone", () => {
     const tabs = within(screen.getByLabelText("Member tabs"));
     expect(tabs.getByLabelText("People").getAttribute("aria-current")).toBe("page");
     expect(tabs.getByLabelText("Home").getAttribute("aria-current")).toBeNull();
+    expect(within(tabs.getByLabelText("People")).getByTestId("tab-icon-users-fill")).toBeTruthy();
+    expect(within(tabs.getByLabelText("Home")).getByTestId("tab-icon-home-regular")).toBeTruthy();
   });
 });
 

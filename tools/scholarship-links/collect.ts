@@ -1,5 +1,6 @@
 import { chromium, type Page } from "@playwright/test";
 import { daadId, moeDeadline } from "./parse";
+import { withRetries } from "./retry";
 
 /**
  * O26: run daily by .github/workflows/scholarship-links.yml. Opens the Ministry of Education and DAAD scholarship
@@ -15,14 +16,60 @@ const MOE_LIST = "https://www.moe.go.tz/sw/scholarships";
 const DAAD_LIST =
   "https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database/?status=&origin=213&subjectGrps=&daad=&intention=&q=&back=1";
 const MAX_PAGES = 10;
+/** How long one try at a page may take to load and show its links. */
+const LOAD_TIMEOUT_MS = 30_000;
+/** The waits before the second and third tries, for a site that is slow or out of reach for a while. */
+const RETRY_WAITS_MS = [30_000, 60_000];
+/** How long a later page gets to show links before it counts as past the end of the list. */
+const LATER_PAGE_WAIT_MS = 15_000;
+/** How long to let the page settle once its links show; a site whose background requests never stop is not waited on. */
+const SETTLE_MS = 10_000;
+
+const firstLine = (error: unknown) =>
+  (error instanceof Error ? error.message : String(error)).split("\n")[0];
+
+/**
+ * Opens one page of a list and waits for its links. It does not wait for the network to go quiet, which never
+ * happened on some days on the DAAD site, and tries again when the site times out. The first page must show links;
+ * a later page with none is the end of the list.
+ */
+async function openList(
+  page: Page,
+  source: string,
+  url: string,
+  linkSelector: string,
+  first: boolean,
+) {
+  await withRetries(
+    async () => {
+      await page.goto(url, { waitUntil: "domcontentloaded", timeout: LOAD_TIMEOUT_MS });
+      const shown = page.waitForSelector(linkSelector, {
+        timeout: first ? LOAD_TIMEOUT_MS : LATER_PAGE_WAIT_MS,
+      });
+      if (first) await shown;
+      else if (!(await shown.catch(() => null))) return;
+      await page.waitForLoadState("networkidle", { timeout: SETTLE_MS }).catch(() => undefined);
+    },
+    {
+      waitsMs: RETRY_WAITS_MS,
+      onRetry: (error, attempt, waitMs) =>
+        console.warn(
+          `${source}: try ${attempt} failed (${firstLine(error)}), trying again in ${waitMs / 1000}s`,
+        ),
+    },
+  );
+}
 
 async function moeLinks(page: Page): Promise<Link[]> {
   const found = new Map<string, Link>();
   for (let n = 1; n <= MAX_PAGES; n++) {
-    await page.goto(n === 1 ? MOE_LIST : `${MOE_LIST}?page=${n}`, {
-      waitUntil: "networkidle",
-      timeout: 90_000,
-    });
+    await openList(
+      page,
+      "moe",
+      n === 1 ? MOE_LIST : `${MOE_LIST}?page=${n}`,
+      'a[href*="cms-media"]',
+      n === 1,
+    );
     const cards = await page.$$eval('a[href*="cms-media"]', (anchors) =>
       anchors.map((a) => {
         let card: Element | null = a;
@@ -47,7 +94,7 @@ async function moeLinks(page: Page): Promise<Link[]> {
 async function daadLinks(page: Page): Promise<Link[]> {
   const found = new Map<string, Link>();
   for (let n = 1; n <= MAX_PAGES; n++) {
-    await page.goto(`${DAAD_LIST}&page=${n}`, { waitUntil: "networkidle", timeout: 90_000 });
+    await openList(page, "daad", `${DAAD_LIST}&page=${n}`, 'a[href*="detail="]', n === 1);
     const anchors = await page.$$eval('a[href*="detail="]', (as) =>
       as.map((a) => ({ url: (a as HTMLAnchorElement).href, title: (a.textContent ?? "").trim() })),
     );

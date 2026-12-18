@@ -17,7 +17,7 @@ const DAAD_LIST =
   "https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database/?status=&origin=213&subjectGrps=&daad=&intention=&q=&back=1";
 const MAX_PAGES = 10;
 /** How long one try at a page may take to load and show its links. */
-const LOAD_TIMEOUT_MS = 30_000;
+const LOAD_TIMEOUT_MS = 45_000;
 /** The waits before the second and third tries, for a site that is slow or out of reach for a while. */
 const RETRY_WAITS_MS = [30_000, 60_000];
 /** How long a later page gets to show links before it counts as past the end of the list. */
@@ -42,7 +42,8 @@ async function openList(
 ) {
   await withRetries(
     async () => {
-      await page.goto(url, { waitUntil: "domcontentloaded", timeout: LOAD_TIMEOUT_MS });
+      // Let the listing links determine readiness; unrelated scripts can delay DOMContentLoaded.
+      await page.goto(url, { waitUntil: "commit", timeout: LOAD_TIMEOUT_MS });
       const shown = page.waitForSelector(linkSelector, {
         timeout: first ? LOAD_TIMEOUT_MS : LATER_PAGE_WAIT_MS,
       });
@@ -118,6 +119,7 @@ async function send(body: Record<string, unknown>) {
       "x-collector-key": process.env.SCHOLARSHIP_LINKS_KEY!,
     },
     body: JSON.stringify(body),
+    signal: AbortSignal.timeout(30_000),
   });
   const answer = await res.text();
   if (!res.ok) throw new Error(`receive-scholarship-links answered ${res.status}: ${answer}`);
@@ -128,26 +130,36 @@ async function main() {
   if (!process.env.SCHOLARSHIP_LINKS_URL || !process.env.SCHOLARSHIP_LINKS_KEY)
     throw new Error("Set SCHOLARSHIP_LINKS_URL and SCHOLARSHIP_LINKS_KEY");
   const browser = await chromium.launch();
-  const page = await browser.newPage();
-  let failed = false;
-  for (const [source, read] of [
-    ["moe", moeLinks],
-    ["daad", daadLinks],
-  ] as const) {
-    try {
-      const links = await read(page);
-      console.log(`${source}: ${links.length} links -> ${await send({ source, links })}`);
-    } catch (error) {
-      failed = true;
-      const message = error instanceof Error ? error.message : String(error);
-      console.error(`${source}: ${message}`);
-      await send({ source, error: message }).catch((e) =>
-        console.error(`${source}: report failed: ${e}`),
-      );
-    }
+  try {
+    // Give each source its own context, and don't make DAAD wait for a slow Ministry run.
+    const sources = [
+      ["moe", moeLinks],
+      ["daad", daadLinks],
+    ] as const;
+    const results = await Promise.allSettled(
+      sources.map(async ([source, read]) => {
+        try {
+          const page = await browser.newPage();
+          try {
+            const links = await read(page);
+            console.log(`${source}: ${links.length} links -> ${await send({ source, links })}`);
+          } finally {
+            await page.context().close();
+          }
+        } catch (error) {
+          const message = error instanceof Error ? error.message : String(error);
+          console.error(`${source}: ${message}`);
+          await send({ source, error: message }).catch((e) =>
+            console.error(`${source}: report failed: ${e}`),
+          );
+          throw error;
+        }
+      }),
+    );
+    if (results.some((result) => result.status === "rejected")) process.exitCode = 1;
+  } finally {
+    await browser.close();
   }
-  await browser.close();
-  if (failed) process.exit(1);
 }
 
 main();

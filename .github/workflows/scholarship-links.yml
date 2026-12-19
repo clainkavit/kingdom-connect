@@ -1,7 +1,7 @@
 name: Scholarship links
 
 # O26: reads the Ministry of Education and DAAD scholarship lists, which need JavaScript, and hands the notice links
-# to the receive-scholarship-links function. The daily import reads the notices at 05:55 and 06:00 Tanzania time.
+# to the receive-scholarship-links function. The database queues each import after storing that source's links.
 on:
   schedule:
     - cron: "20 2 * * *"

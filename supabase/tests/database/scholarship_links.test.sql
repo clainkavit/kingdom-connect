@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(14);
+select plan(13);
 
 select is(private.set_scholarship_links('moe', jsonb_build_array(
   jsonb_build_object('url', 'https://www.moe.go.tz/cms-media?a=1', 'key', 'ASSETONE0000000000000000AA',
@@ -49,9 +49,6 @@ select is((select last_error from public.public_listing_sources where key = 'daa
 select is((select count(*)::int from public.public_listing_sources
            where key in ('moe', 'daad') and active and reader_ready), 2,
   'the Ministry of Education and DAAD have readers and are switched on');
-select is((select count(*)::int from cron.job
-           where jobname in ('import-public-listings-moe', 'import-public-listings-daad')), 2,
-  'and are read daily');
 
 set local role authenticated;
 select set_config('request.jwt.claims', json_build_object('sub', gen_random_uuid(), 'role', 'authenticated')::text,

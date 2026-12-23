@@ -16,7 +16,11 @@ concurrency:
 
 jobs:
   collect:
-    name: Collect scholarship links
+    name: Collect scholarship links (${{ matrix.source }})
+    strategy:
+      fail-fast: false
+      matrix:
+        source: [moe, daad]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -30,7 +34,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm exec tsx tools/scholarship-links/collect.ts
+      - run: pnpm exec tsx tools/scholarship-links/collect.ts ${{ matrix.source }}
         env:
           SCHOLARSHIP_LINKS_URL: ${{ secrets.SCHOLARSHIP_LINKS_URL }}
           SCHOLARSHIP_LINKS_KEY: ${{ secrets.SCHOLARSHIP_LINKS_KEY }}

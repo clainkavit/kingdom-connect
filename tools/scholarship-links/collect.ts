@@ -1,6 +1,14 @@
 import { chromium, type Page } from "@playwright/test";
+import { pathToFileURL } from "node:url";
 import { daadId, moeDeadline } from "./parse";
 import { withRetries } from "./retry";
+import {
+  confirmedDaadOutage,
+  KnownSourceUnavailable,
+  runSource,
+  type Link,
+  type Source,
+} from "./source-state";
 
 /**
  * O26: run daily by .github/workflows/scholarship-links.yml. Opens the Ministry of Education and DAAD scholarship
@@ -9,8 +17,6 @@ import { withRetries } from "./retry";
  *
  * Needs SCHOLARSHIP_LINKS_URL (the function's address) and SCHOLARSHIP_LINKS_KEY (the shared key).
  */
-
-type Link = { url: string; title: string; closing_hint?: string };
 
 const MOE_LIST = "https://www.moe.go.tz/sw/scholarships";
 const DAAD_LIST =
@@ -33,9 +39,9 @@ const firstLine = (error: unknown) =>
  * happened on some days on the DAAD site, and tries again when the site times out. The first page must show links;
  * a later page with none is the end of the list.
  */
-async function openList(
+export async function openList(
   page: Page,
-  source: string,
+  source: Source,
   url: string,
   linkSelector: string,
   first: boolean,
@@ -43,7 +49,13 @@ async function openList(
   await withRetries(
     async () => {
       // Let the listing links determine readiness; unrelated scripts can delay DOMContentLoaded.
-      await page.goto(url, { waitUntil: "commit", timeout: LOAD_TIMEOUT_MS });
+      const response = await page.goto(url, { waitUntil: "commit", timeout: LOAD_TIMEOUT_MS });
+      if (response) {
+        const outage = confirmedDaadOutage(source, response.url(), response.status());
+        if (outage) throw outage;
+        if (!response.ok())
+          throw new Error(`${source}: HTTP ${response.status()} while opening list`);
+      }
       const shown = page.waitForSelector(linkSelector, {
         timeout: first ? LOAD_TIMEOUT_MS : LATER_PAGE_WAIT_MS,
       });
@@ -53,6 +65,7 @@ async function openList(
     },
     {
       waitsMs: RETRY_WAITS_MS,
+      shouldRetry: (error) => !(error instanceof KnownSourceUnavailable),
       onRetry: (error, attempt, waitMs) =>
         console.warn(
           `${source}: try ${attempt} failed (${firstLine(error)}), trying again in ${waitMs / 1000}s`,
@@ -129,6 +142,12 @@ async function send(body: Record<string, unknown>) {
 async function main() {
   if (!process.env.SCHOLARSHIP_LINKS_URL || !process.env.SCHOLARSHIP_LINKS_KEY)
     throw new Error("Set SCHOLARSHIP_LINKS_URL and SCHOLARSHIP_LINKS_KEY");
+  const requested = process.argv.slice(2);
+  if (
+    requested.length > 1 ||
+    (requested.length === 1 && requested[0] !== "moe" && requested[0] !== "daad")
+  )
+    throw new Error("Usage: collect.ts [moe|daad]");
   const browser = await chromium.launch();
   try {
     // Give each source its own context, and don't make DAAD wait for a slow Ministry run.
@@ -137,24 +156,22 @@ async function main() {
       ["daad", daadLinks],
     ] as const;
     const results = await Promise.allSettled(
-      sources.map(async ([source, read]) => {
-        try {
-          const page = await browser.newPage();
-          try {
-            const links = await read(page);
-            console.log(`${source}: ${links.length} links -> ${await send({ source, links })}`);
-          } finally {
-            await page.context().close();
-          }
-        } catch (error) {
-          const message = error instanceof Error ? error.message : String(error);
-          console.error(`${source}: ${message}`);
-          await send({ source, error: message }).catch((e) =>
-            console.error(`${source}: report failed: ${e}`),
+      sources
+        .filter(([source]) => requested.length === 0 || requested[0] === source)
+        .map(async ([source, read]) => {
+          await runSource(
+            source,
+            async () => {
+              const page = await browser.newPage();
+              try {
+                return await read(page);
+              } finally {
+                await page.context().close();
+              }
+            },
+            send,
           );
-          throw error;
-        }
-      }),
+        }),
     );
     if (results.some((result) => result.status === "rejected")) process.exitCode = 1;
   } finally {
@@ -162,4 +179,4 @@ async function main() {
   }
 }
 
-main();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) void main();

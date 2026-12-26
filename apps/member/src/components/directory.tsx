@@ -5,7 +5,7 @@ import UserPlus from "lucide-react-native/icons/user-plus";
 import { usePalette } from "./palette";
 import type { Language, Strings, TextKey } from "@kingdom-connect/shared";
 import { useState } from "react";
-import { Pressable, Text, useWindowDimensions, View } from "react-native";
+import { Animated, Pressable, Text, useWindowDimensions, View } from "react-native";
 import {
   noBusinessFilters,
   noFilters,
@@ -30,7 +30,7 @@ import {
   SearchBox,
   TextFilter,
 } from "./filter-menu";
-import { EnterOnChange } from "./motion";
+import { EnterOnChange, usePop, useSlidingThumb } from "./motion";
 import { FilterSheet, usePhone } from "./filter-sheet";
 import { LinkButton } from "./link-button";
 import { Avatar } from "./profile";
@@ -789,30 +789,61 @@ function Tabs({ value, onChange }: { value: Tab; onChange: (tab: Tab) => void })
     { key: "professionals", label: t.tabProfessionals },
     { key: "businesses", label: t.tabBusinesses },
   ];
+  const index = tabs.findIndex((tab) => tab.key === value);
+  const { onSlotLayout, thumbStyle, ready } = useSlidingThumb(index, tabs.length);
   return (
     <View
       role="tablist"
-      className="kc-people-tabs flex-row rounded-xl border border-line bg-bg p-1"
+      className="kc-people-tabs relative flex-row rounded-xl border border-line bg-bg p-1"
     >
-      {tabs.map((tab) => {
-        const selected = tab.key === value;
-        const look = `min-h-[48px] min-w-0 items-center justify-center rounded-lg px-2 sm:px-5 ${phone ? "flex-1" : ""} ${selected ? "bg-blue" : ""}`;
-        const text = selected
-          ? "font-figtree-bold text-blue-ink"
-          : "font-figtree-semibold text-ink-2";
-        return (
-          <Pressable
-            key={tab.key}
-            role="tab"
-            aria-selected={selected}
-            onPress={() => onChange(tab.key)}
-            className={look}
-          >
-            <Text className={`${phone ? "text-sm" : "text-[15px]"} ${text}`}>{tab.label}</Text>
-          </Pressable>
-        );
-      })}
+      <Animated.View aria-hidden pointerEvents="none" style={thumbStyle}>
+        <View className="h-full w-full rounded-lg bg-blue" />
+      </Animated.View>
+      {tabs.map((tab, i) => (
+        <SwitchTab
+          key={tab.key}
+          label={tab.label}
+          selected={i === index}
+          ownBackground={!ready}
+          phone={phone}
+          onPress={() => onChange(tab.key)}
+          onLayout={onSlotLayout(i)}
+        />
+      ))}
     </View>
+  );
+}
+
+function SwitchTab({
+  label,
+  selected,
+  ownBackground,
+  phone,
+  onPress,
+  onLayout,
+}: {
+  label: string;
+  selected: boolean;
+  ownBackground: boolean;
+  phone: boolean;
+  onPress: () => void;
+  onLayout: ReturnType<ReturnType<typeof useSlidingThumb>["onSlotLayout"]>;
+}) {
+  const pop = usePop(selected, { low: 0.92, high: 1.06, lift: 0 });
+  const look = `min-h-[48px] min-w-0 items-center justify-center rounded-lg px-2 sm:px-5 ${phone ? "flex-1" : ""} ${selected && ownBackground ? "bg-blue" : ""}`;
+  const text = selected ? "font-figtree-bold text-blue-ink" : "font-figtree-semibold text-ink-2";
+  return (
+    <Pressable
+      role="tab"
+      aria-selected={selected}
+      onPress={onPress}
+      onLayout={onLayout}
+      className={look}
+    >
+      <Animated.View style={pop}>
+        <Text className={`${phone ? "text-sm" : "text-[15px]"} ${text}`}>{label}</Text>
+      </Animated.View>
+    </Pressable>
   );
 }
 

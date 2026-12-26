@@ -41,6 +41,7 @@ export default defineConfig({
         test: {
           name: "member",
           include: ["apps/member/**/*.test.{ts,tsx}"],
+          server: { deps: { inline: ["phosphor-react-native"] } },
           setupFiles: ["apps/member/src/test-setup.ts"],
           exclude,
           environment: "jsdom",

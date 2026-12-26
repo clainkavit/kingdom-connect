@@ -20,7 +20,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        source: [moe, daad]
+        # Pause only DAAD during a confirmed external outage; unset/false keeps both sources.
+        source: ${{ fromJSON(vars.DAAD_COLLECTION_PAUSED == 'true' && '["moe"]' || '["moe","daad"]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

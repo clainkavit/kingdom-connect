@@ -8,6 +8,7 @@ import {
   moeAssetId,
   moeClosingHint,
   moeLanguage,
+  moeScholarshipListing,
   readDaadNotice,
   readScholarshipCheck,
   scholarshipListing,
@@ -64,6 +65,7 @@ describe("Ministry of Education notices (O26)", () => {
     expect(moeClosingHint("January 5, 2027")).toBe("2027-01-05");
     expect(moeClosingHint("-")).toBeNull();
     expect(moeClosingHint(undefined)).toBeNull();
+    expect(moeClosingHint("February 30, 2027")).toBeNull();
   });
 
   it("names a notice by its file, so the same PDF is never checked twice", () => {
@@ -73,6 +75,79 @@ describe("Ministry of Education notices (O26)", () => {
   it("tells a Swahili title from an English one", () => {
     expect(moeLanguage("UFADHILI WA MASOMO UNAOTOLEWA NA SERIKALI YA JAPAN")).toBe("sw");
     expect(moeLanguage("CALL FOR APPLICATIONS FOR SCHOLARSHIP OPPORTUNITIES")).toBe("en");
+  });
+});
+
+describe("Ministry card/PDF deadline reconciliation (O26, OPP-10)", () => {
+  const notice = {
+    url: MOE,
+    slug: "01M780AKYNMRE18S9KHETJZGJW",
+    title: "Nagoya G30 undergraduate scholarship",
+    text: "",
+    countries: null,
+  };
+  const checked = { eligibility: "yes" as const, closing_date: "2027-01-21", rolling: false };
+  const card = "2027-01-05";
+  const today = "2026-12-29";
+
+  it("keeps a matching deadline and the original listing identity", () => {
+    expect(
+      moeScholarshipListing(notice, { ...checked, closing_date: card }, card, today),
+    ).toMatchObject({ external_id: `${notice.slug}:${card}`, closing_on: card, details: {} });
+  });
+
+  it("keeps the Nagoya opening-date conflict visible with no automatic expiry", () => {
+    for (const date of [today, "2027-01-06"]) {
+      const made = moeScholarshipListing(notice, checked, card, date);
+      expect(made).toMatchObject({
+        external_id: `${notice.slug}:${card}`,
+        rolling: false,
+        details: {
+          deadline_review: { card_date: card, notice_date: "2027-01-21", notice_rolling: false },
+        },
+      });
+      if (typeof made === "string") throw new Error(made);
+      expect(made.closing_on).toBeUndefined();
+    }
+  });
+
+  it("does not trust a later card when the PDF deadline is already past", () => {
+    const made = moeScholarshipListing(
+      notice,
+      { ...checked, closing_date: "2026-12-20" },
+      card,
+      today,
+    );
+    expect(made).toMatchObject({
+      details: { deadline_review: { card_date: card, notice_date: "2026-12-20" } },
+      closing_on: undefined,
+    });
+  });
+
+  it("requires review when the PDF gives no valid closing date or claims rolling", () => {
+    for (const closing_date of [undefined, "2027-02-30"]) {
+      const made = moeScholarshipListing(notice, { ...checked, closing_date }, card, today);
+      expect(made).toMatchObject({
+        closing_on: undefined,
+        details: { deadline_review: { card_date: card, notice_date: null } },
+      });
+    }
+    expect(moeScholarshipListing(notice, { ...checked, rolling: true }, card, today)).toMatchObject(
+      {
+        closing_on: undefined,
+        rolling: false,
+        details: {
+          deadline_review: { notice_rolling: true },
+        },
+      },
+    );
+  });
+
+  it("does not queue genuinely expired or ineligible notices", () => {
+    expect(moeScholarshipListing(notice, checked, card, "2027-01-22")).toBe("not_open");
+    expect(moeScholarshipListing(notice, { ...checked, eligibility: "no" }, card, today)).toBe(
+      "filtered",
+    );
   });
 });
 
@@ -122,7 +197,7 @@ describe("the AI check with a PDF (O26)", () => {
                 text: JSON.stringify({
                   eligibility: "yes",
                   provider: "Nagoya University",
-                  closing_date: "2027-01-05",
+                  closing_date: "2027-01-21",
                   rolling: false,
                 }),
               },

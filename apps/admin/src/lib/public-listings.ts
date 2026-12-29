@@ -11,6 +11,8 @@ import { supabase } from "./supabase";
 
 export type SourceKind = "tenders" | "jobs" | "scholarships";
 
+type DeadlineReview = { card_date: string; notice_date: string | null; notice_rolling: boolean };
+
 export type PublicListing = {
   id: string;
   sourceId: string;
@@ -24,6 +26,7 @@ export type PublicListing = {
   originalUrl: string;
   language: Language;
   closingOn: string | null;
+  deadlineReview?: DeadlineReview | null;
   feeNote: string | null;
   translatedTitle: string | null;
   translatedSummary: string | null;
@@ -162,7 +165,7 @@ type ListingRow = {
   title: string;
   employer: string | null;
   summary: string | null;
-  details: { reference_no?: string; posts?: number } | null;
+  details: { reference_no?: string; posts?: number; deadline_review?: DeadlineReview } | null;
   original_url: string;
   language: Language;
   closing_on: string | null;
@@ -203,6 +206,7 @@ const listing = (r: ListingRow): PublicListing => ({
   originalUrl: r.original_url,
   language: r.language,
   closingOn: r.closing_on,
+  deadlineReview: r.source?.kind === "scholarships" ? (r.details?.deadline_review ?? null) : null,
   feeNote: r.fee_note,
   translatedTitle: r.translated_title,
   translatedSummary: r.translated_summary,

@@ -415,6 +415,33 @@ describe("PublicListingsScreen scholarships (O24, OPP-10)", () => {
     expect(screen.queryByLabelText("Region")).toBeNull();
   });
 
+  it("flags a deadline conflict and requires a closing date before approval", async () => {
+    const conflict = {
+      ...scholarship,
+      closingOn: null,
+      deadlineReview: {
+        card_date: "2027-01-05",
+        notice_date: "2027-01-21",
+        notice_rolling: false,
+      },
+    };
+    const api = fakeApi({ waiting: vi.fn().mockResolvedValue([conflict]) });
+    await show(api);
+    expect(screen.getByText("Deadline needs review")).toBeTruthy();
+    await click(/Commonwealth Master's Scholarships 2027/);
+    expect(screen.getByText("Date on the source card")).toBeTruthy();
+    expect(screen.getByText("Closing date from the notice")).toBeTruthy();
+    expect((screen.getByLabelText("Closing date") as HTMLInputElement).value).toBe("");
+    await click("Approve and publish");
+    expect(api.approveScholarship).not.toHaveBeenCalled();
+    await type("Closing date", "2027-03-01");
+    await click("Approve and publish");
+    expect(api.approveScholarship).toHaveBeenCalledWith(
+      "l3",
+      expect.objectContaining({ closingOn: "2027-03-01", rolling: false }),
+    );
+  });
+
   it("approves a scholarship with its own details", async () => {
     const api = fakeApi({ waiting: vi.fn().mockResolvedValue([scholarship]) });
     await show(api);

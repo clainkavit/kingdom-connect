@@ -30,6 +30,7 @@ import {
   geminiScholarshipRequest,
   moeClosingHint,
   moeLanguage,
+  moeScholarshipListing,
   type Notice,
   readCscukLinks,
   readCscukNotice,
@@ -220,12 +221,12 @@ async function checkNotice(notice: Notice, pdf: string | undefined, today: strin
 }
 
 /**
- * O26: a Ministry notice is a PDF. The deadline the Ministry shows on its list is the one used; a notice without
- * one (a list of names) never reaches the AI.
+ * O26: a Ministry notice is a PDF. A card deadline is a hint, which the PDF checker must corroborate.
+ * A notice without a hint (e.g. a list of names) never reaches the AI.
  */
 async function moeNotice(link: CollectedLink, today: string): Promise<Outcome> {
   const listed = moeClosingHint(link.closing_hint ?? undefined);
-  if (!listed || listed < today) return "not_open";
+  if (!listed) return "not_open";
   const notice: Notice = {
     url: link.url,
     slug: link.link_key,
@@ -237,7 +238,7 @@ async function moeNotice(link: CollectedLink, today: string): Promise<Outcome> {
   const pdf = await pdfBase64(link.url);
   if (!pdf) throw new Error("The Ministry PDF could not be fetched");
   const checked = await checkNotice(notice, pdf, today);
-  return scholarshipListing(notice, { ...checked, closing_date: listed, rolling: false }, today);
+  return moeScholarshipListing(notice, checked, listed, today);
 }
 
 /** O26: a DAAD page lists the countries that may apply; its deadline is in the announcement PDF it links. */

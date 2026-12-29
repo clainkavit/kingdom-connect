@@ -2844,6 +2844,11 @@ export const en = {
   plEligibilityYes: "Yes, says the notice",
   plEligibilityUnclearValue: "Unclear. Check the official notice before you approve.",
   plEligibilityQuote: "From the notice",
+  plDeadlineReview: "Deadline needs review",
+  plDeadlineCardDate: "Date on the source card",
+  plDeadlineNoticeDate: "Closing date from the notice",
+  plDeadlineReviewHint:
+    "The card and notice do not agree. Read the official notice and confirm the closing date before approving.",
   plProvider: "Provider",
   plLevel: "Level",
   levelUndergraduate: "Undergraduate",

@@ -176,6 +176,7 @@ export function geminiScholarshipRequest(notice: Notice, pdfBase64?: string, tod
               (today ? `Today is ${today}. ` : "") +
               "5. closing_date: the next closing date for applications as YYYY-MM-DD, only if it is stated and " +
               "applications are open or about to open; null if applications are closed or no date is given. " +
+              "Distinguish application opening, interview and decision dates from actual submission deadlines. " +
               "If the notice gives a deadline that repeats each year (for example 1 March each year), give its " +
               "next date after today. " +
               "rolling: true only if applications are accepted at any time.\n" +
@@ -287,7 +288,8 @@ export function moeClosingHint(hint: string | undefined): string | null {
   const m = hint?.match(/([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})/);
   const month = m ? MONTHS.indexOf(m[1]!.toLowerCase()) : -1;
   if (!m || month < 0) return null;
-  return `${m[3]}-${String(month + 1).padStart(2, "0")}-${m[2]!.padStart(2, "0")}`;
+  const date = `${m[3]}-${String(month + 1).padStart(2, "0")}-${m[2]!.padStart(2, "0")}`;
+  return validCalendarDate(date) ?? null;
 }
 
 /** The Ministry's file id in a download link, which names the notice. */
@@ -341,5 +343,58 @@ export function scholarshipListing(
     country: checked.place === "abroad" ? checked.country : undefined,
     pays: checked.pays,
     rolling: checked.rolling,
+  };
+}
+
+/** The card is a hint, not an authoritative deadline. Keep a real discrepancy in the staff queue
+ * with no default closing date so staff must consult the notice and explicitly enter a date.
+ * A missing card hint still excludes non-call PDFs (e.g. lists of successful applicants).
+ * Keep the card-derived external id used by O26, including for a conflict, to avoid duplicates.
+ */
+function validCalendarDate(date: string | undefined): string | undefined {
+  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return undefined;
+  const parsed = new Date(`${date}T00:00:00Z`);
+  return Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date
+    ? undefined
+    : date;
+}
+
+export function moeScholarshipListing(
+  notice: Notice,
+  checked: Checked,
+  listed: string,
+  today: string,
+): Listing | "filtered" | "not_open" {
+  const cardDate = validCalendarDate(listed);
+  if (!cardDate) return "not_open";
+  const noticeDate = validCalendarDate(checked.closing_date);
+  const futureCard = cardDate >= today;
+  const futureNotice = noticeDate !== undefined && noticeDate >= today;
+  if (!futureCard && !futureNotice && !checked.rolling) return "not_open";
+
+  if (noticeDate === cardDate && !checked.rolling)
+    return scholarshipListing(notice, { ...checked, closing_date: cardDate }, today);
+
+  // Neither an unconfirmed card nor an extracted PDF date can expire the review item.
+  // The base helper supplies eligibility and all other scholarship fields; staff resolve the deadline.
+  const candidate = futureCard ? cardDate : futureNotice ? noticeDate : today;
+  const draft = scholarshipListing(
+    notice,
+    { ...checked, closing_date: candidate, rolling: false },
+    today,
+  );
+  if (typeof draft === "string") return draft;
+  return {
+    ...draft,
+    external_id: `${notice.slug}:${cardDate}`,
+    closing_on: undefined,
+    details: {
+      ...draft.details,
+      deadline_review: {
+        card_date: cardDate,
+        notice_date: noticeDate ?? null,
+        notice_rolling: checked.rolling,
+      },
+    },
   };
 }

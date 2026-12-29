@@ -2901,6 +2901,11 @@ export const sw: Strings = {
   plEligibilityYes: "Ndiyo, kwa mujibu wa tangazo",
   plEligibilityUnclearValue: "Haijulikani. Soma tangazo rasmi kabla ya kuidhinisha.",
   plEligibilityQuote: "Kutoka kwenye tangazo",
+  plDeadlineReview: "Tarehe ya mwisho inahitaji uhakiki",
+  plDeadlineCardDate: "Tarehe kwenye orodha ya chanzo",
+  plDeadlineNoticeDate: "Tarehe ya mwisho kwenye tangazo",
+  plDeadlineReviewHint:
+    "Tarehe kwenye orodha na tangazo hazilingani. Soma tangazo rasmi na uhakikishe tarehe ya mwisho kabla ya kuidhinisha.",
   plProvider: "Mtoaji",
   plLevel: "Ngazi",
   levelUndergraduate: "Shahada ya kwanza",

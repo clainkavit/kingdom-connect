@@ -315,11 +315,30 @@ function ScholarshipReview({
           {listing.eligibilityQuote ? (
             <Row label={t.plEligibilityQuote} value={listing.eligibilityQuote} />
           ) : null}
+          {listing.deadlineReview ? (
+            <>
+              <Row
+                label={t.plDeadlineCardDate}
+                value={day(listing.deadlineReview.card_date, language)}
+              />
+              <Row
+                label={t.plDeadlineNoticeDate}
+                value={
+                  listing.deadlineReview.notice_date
+                    ? day(listing.deadlineReview.notice_date, language)
+                    : listing.deadlineReview.notice_rolling
+                      ? t.plRolling
+                      : t.plNoClosing
+                }
+              />
+            </>
+          ) : null}
           <Row
             label={t.plClosingDate}
             value={listing.closingOn ? day(listing.closingOn, language) : t.plNoClosing}
           />
         </dl>
+        {listing.deadlineReview ? <Notice tone="warn" text={t.plDeadlineReviewHint} /> : null}
         <div>
           <a
             href={listing.originalUrl}
@@ -935,6 +954,11 @@ function Queue({ api }: { api: PublicListingsApi }) {
                     {l.eligibility === "unclear" ? (
                       <span className="rounded-full bg-warn-soft px-2.5 py-0.5 text-xs font-semibold text-warn-text">
                         {t.plEligibilityUnclear}
+                      </span>
+                    ) : null}
+                    {l.deadlineReview ? (
+                      <span className="rounded-full bg-warn-soft px-2.5 py-0.5 text-xs font-semibold text-warn-text">
+                        {t.plDeadlineReview}
                       </span>
                     ) : null}
                     {l.translatedTitle ? (

@@ -6,6 +6,7 @@ import ChevronLeft from "lucide-react-native/icons/chevron-left";
 import Search from "lucide-react-native/icons/search";
 import { useEffect, useRef, useState, type ComponentRef } from "react";
 import {
+  Animated,
   Image,
   Platform,
   Pressable,
@@ -17,11 +18,11 @@ import {
 } from "react-native";
 import { useLanguage } from "../lib/language";
 import { LanguageMenu } from "./language-menu";
-import { EnterOnChange } from "./motion";
+import { EnterOnChange, usePop, useSlidingThumb } from "./motion";
+import { TabIcon } from "./tab-icon";
 import { LinkButton } from "./link-button";
 import { NotificationBell } from "./notifications";
 import { PhoneHeaderProvider, usePhoneHeaderSlot } from "./phone-header";
-import { NavIcon } from "./nav-icon";
 import { ProfileLink } from "./profile-link";
 import { usePalette } from "./palette";
 
@@ -209,25 +210,6 @@ function useNavLabel(unreadMessages: number) {
       : t[item.key];
 }
 
-function NavGlyph({
-  item,
-  color,
-  size,
-  unreadMessages,
-}: {
-  item: NavItem;
-  color: string;
-  size: number;
-  unreadMessages: number;
-}) {
-  return (
-    <View>
-      <NavIcon name={item.icon} size={size} color={color} />
-      {item.href === "/messages" ? <CountBadge count={unreadMessages} /> : null}
-    </View>
-  );
-}
-
 function TopBar({
   pathname,
   unread,
@@ -299,39 +281,63 @@ function TopBar({
 function TabBar({ pathname, unreadMessages }: { pathname: string; unreadMessages: number }) {
   const { t } = useLanguage();
   const label = useNavLabel(unreadMessages);
+  const index = memberPhoneTabs.findIndex((item) => isCurrent(pathname, item));
+  const { onSlotLayout, thumbStyle, ready } = useSlidingThumb(index, memberPhoneTabs.length);
   return (
     <View className="kc-member-dock bg-bg px-2 pb-2 pt-1.5">
       <View
         role="navigation"
         aria-label={t.memberTabs}
-        className="kc-brand-web kc-member-chrome kc-member-tabs flex-row gap-0.5 rounded-[22px] border border-line bg-surface p-1"
+        className="kc-brand-web kc-member-chrome kc-member-tabs relative flex-row gap-0.5 rounded-[22px] border border-line bg-surface p-1"
       >
-        {memberPhoneTabs.map((item) => {
-          const current = isCurrent(pathname, item);
-          return (
-            <LinkButton
-              key={item.href}
-              href={item.href}
-              current={current}
-              label={label(item)}
-              className={`kc-member-tab min-h-[54px] min-w-0 flex-1 items-center justify-center gap-1 rounded-xl ${current ? "bg-blue-soft" : ""}`}
-            >
-              <NavGlyph
-                item={item}
-                size={20}
-                color={current ? royal : muted}
-                unreadMessages={unreadMessages}
-              />
-              <Text
-                className={`kc-member-tab-label max-w-full text-center text-[11px] ${current ? "font-figtree-bold text-blue" : "font-figtree-medium text-ink-2"}`}
-              >
-                {t[item.key]}
-              </Text>
-            </LinkButton>
-          );
-        })}
+        <Animated.View aria-hidden pointerEvents="none" style={thumbStyle}>
+          <View className="h-full w-full rounded-[18px] bg-blue-soft" />
+        </Animated.View>
+        {memberPhoneTabs.map((item, i) => (
+          <PhoneTab
+            key={item.href}
+            item={item}
+            current={i === index}
+            ownBackground={!ready}
+            label={label(item)}
+            unreadMessages={unreadMessages}
+            onLayout={onSlotLayout(i)}
+          />
+        ))}
       </View>
     </View>
+  );
+}
+
+function PhoneTab({
+  item,
+  current,
+  ownBackground,
+  label,
+  unreadMessages,
+  onLayout,
+}: {
+  item: NavItem;
+  current: boolean;
+  ownBackground: boolean;
+  label: string;
+  unreadMessages: number;
+  onLayout: ReturnType<ReturnType<typeof useSlidingThumb>["onSlotLayout"]>;
+}) {
+  const pop = usePop(current);
+  return (
+    <LinkButton
+      href={item.href}
+      current={current}
+      label={label}
+      onLayout={onLayout}
+      className={`kc-member-tab min-h-[52px] min-w-0 flex-1 items-center justify-center rounded-[18px] ${current && ownBackground ? "bg-blue-soft" : ""}`}
+    >
+      <Animated.View style={pop}>
+        <TabIcon name={item.icon} size={26} color={current ? royal : muted} filled={current} />
+        {item.href === "/messages" ? <CountBadge count={unreadMessages} /> : null}
+      </Animated.View>
+    </LinkButton>
   );
 }
 
